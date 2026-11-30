@@ -102,7 +102,7 @@ function DashboardPage() {
   const handleCreateExercise = async (e) => {
     e.preventDefault()
 
-    if (!form.exercise_name.trim() || !session?.access_token) return
+    if (!form.exercise_name.trim() || !form.category || !session?.access_token) return
 
     try {
       const response = await authFetchRef.current('/exercises', {
@@ -202,7 +202,7 @@ function DashboardPage() {
           if (active) {
             setExerciseData({
               userId: user?.id,
-              items: result.exercises || [],
+              items: Array.isArray(result?.exercises) ? result.exercises : [],
               loaded: true,
               error: '',
             })
@@ -243,7 +243,7 @@ function DashboardPage() {
         if (active) {
           setFavoriteData({
             userId: user.id,
-            ids: result.exercise_ids || [],
+            ids: Array.isArray(result?.exercise_ids) ? result.exercise_ids : [],
             error: '',
           })
         }

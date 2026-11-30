@@ -434,19 +434,6 @@ export default function DashboardExerciseSection({
         <form onSubmit={handleCreateExercise} className="dash-create-form">
           <div className="dash-field">
 
-            <input
-              id="exercise_name"
-              type="text"
-              name="exercise_name"
-              value={formName}
-              onChange={handleChange}
-              placeholder="Exercise name"
-              required
-            />
-          </div>
-
-          <div className="dash-field">
-
             <div
               className="custom-select"
               ref={categorySelectRef}
@@ -503,6 +490,21 @@ export default function DashboardExerciseSection({
               )}
             </div>
           </div>
+
+          <div className="dash-field">
+
+            <input
+              id="exercise_name"
+              type="text"
+              disabled={!selectedCategory}
+              name="exercise_name"
+              value={formName}
+              onChange={handleChange}
+              placeholder={selectedCategory ? "Exercise name" : "Choose a category first"}
+              required
+            />
+          </div>
+
 
           <button type="submit" className="dash-btn">
             Add Exercise

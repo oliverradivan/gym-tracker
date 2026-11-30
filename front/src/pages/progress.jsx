@@ -147,7 +147,7 @@ function ProgressPage() {
         const response = await authFetch('/exercises')
         if (!response.ok) throw new Error('Unable to load exercises.')
         const result = await response.json()
-        const items = result.exercises || []
+        const items = Array.isArray(result?.exercises) ? result.exercises : []
         if (cancelled) return
         setExercises(items)
         const urlExercise = items.find((item) => String(item.id) === exerciseId)
@@ -185,7 +185,7 @@ function ProgressPage() {
         const result = await response.json()
         if (!cancelled) {
           loadedExerciseRef.current = selectedExerciseId
-          setProgress(result.progress || [])
+          setProgress(Array.isArray(result?.progress) ? result.progress : [])
         }
       } catch (error) {
         console.error(error)

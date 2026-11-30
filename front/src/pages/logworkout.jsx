@@ -11,6 +11,7 @@ import {
   getValidCardioDuration,
 } from '../lib/cardioDuration'
 import { sortExercisesByCategory } from '../utils/exerciseSorting'
+import { formatPace } from '../lib/progressSummary'
 import { useClickOutside } from '../hooks/useClickOutside'
 import LoadingSpinner from '@/components/LoadingSpinner'
 import './logworkout.css'
@@ -20,6 +21,7 @@ import LiquidGlassDefs from '../components/LiquidGlassDefs'
 // Minimum time the spinner stays visible, so a very fast save doesn't just flash.
 const MIN_SPINNER_MS = 450
 const SUCCESS_MESSAGE = 'Workout saved!'
+const CARDIO_DISTANCES_KM = [1, 2, 3, 5, 10, 15, 20, 25]
 
 const getTodayKey = () => {
   const date = new Date()
@@ -72,7 +74,7 @@ function LogWorkoutPage() {
         if (!response.ok) return
 
         const result = await response.json()
-        setExerciseOptions(result.exercises || [])
+        setExerciseOptions(Array.isArray(result?.exercises) ? result.exercises : [])
       } catch (error) {
         setMessage('Failed to load exercises. Please try again.')
         console.error('Failed to load exercises', error)
@@ -216,6 +218,11 @@ function LogWorkoutPage() {
   }
 
   const isSuccess = message === SUCCESS_MESSAGE
+  const previewDuration = getValidCardioDuration(form)
+  const previewDistance = getValidCardioDistanceKm(form.distanceKm)
+  const previewPace = previewDuration && previewDistance
+    ? formatPace(previewDuration / previewDistance)
+    : null
 
   return (
     // Tint the page with the selected exercise's category colour.
@@ -297,20 +304,23 @@ function LogWorkoutPage() {
                     ))}
                   </div>
                 </div>
-                <label className="field">
-                  <span className="field-label">Distance (km)</span>
-                  <input
-                    type="number"
-                    name="distanceKm"
-                    value={form.distanceKm}
-                    onChange={handleChange}
-                    placeholder="0"
-                    min="0"
-                    step="any"
-                    inputMode="decimal"
-                    required
-                  />
-                </label>
+                <div className="field">
+                  <span className="field-label">Distance</span>
+                  <div className="duration-inputs" role="group" aria-label="Distance in kilometers">
+                    {CARDIO_DISTANCES_KM.map((distance) => (
+                      <button
+                        key={distance}
+                        type="button"
+                        className={`dash-btn${Number(form.distanceKm) === distance ? ' selected' : ''}`}
+                        aria-pressed={Number(form.distanceKm) === distance}
+                        onClick={() => setForm((previous) => ({ ...previous, distanceKm: String(distance) }))}
+                      >
+                        {distance} km
+                      </button>
+                    ))}
+                  </div>
+                  {previewPace && <span className="field-hint">Pace: {previewPace}</span>}
+                </div>
               </>
             ) : (
               <div className="field-row">

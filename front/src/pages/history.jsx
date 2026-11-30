@@ -6,6 +6,7 @@ import {
   getExerciseCategory,
 } from '../utils/exerciseCategory'
 import { formatDuration } from '../utils/duration'
+import { formatPace, getPaceSecondsPerKm } from '../lib/progressSummary'
 import LoadingSpinner from '@/components/LoadingSpinner'
 import './history.css'
 import PageBackground from '../components/PageBackground'
@@ -313,6 +314,9 @@ function HistoryPage() {
                                       entry.distance_km == null
                                         ? 'Distance not recorded'
                                         : `${Number(entry.distance_km).toLocaleString('en-US', { maximumFractionDigits: 2 })} km`,
+                                      getPaceSecondsPerKm(entry) == null
+                                        ? null
+                                        : formatPace(getPaceSecondsPerKm(entry)),
                                     ].join(' · ')
                                   : (
                                     <>

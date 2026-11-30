@@ -36,7 +36,7 @@ export function WorkoutsProvider({ children }) {
       const data = await res.json()
       if (currentUserIdRef.current !== requestUserId) return
       setSessionsError('')
-      setSessions(data.sessions || [])
+      setSessions(Array.isArray(data?.sessions) ? data.sessions : [])
       setSessionsLoadedFor(requestUserId)
     } catch (err) {
       console.error(err)
@@ -56,7 +56,7 @@ export function WorkoutsProvider({ children }) {
       if (!res.ok) throw new Error('Failed to load dashboard workouts.')
       const data = await res.json()
       if (currentUserIdRef.current !== requestUserId) return
-      setDashboardSessions(data.sessions || [])
+      setDashboardSessions(Array.isArray(data?.sessions) ? data.sessions : [])
       setTotalDaysExercised(data.total_days_exercised || 0)
       setDashboardError('')
       setDashboardLoadedFor(requestUserId)
@@ -98,11 +98,11 @@ export function WorkoutsProvider({ children }) {
   // Save a workout and refresh compact dashboard data. Full history is fetched
   // only after History is opened, and refreshed in the background if loaded.
   const addLog = useCallback(
-    async ({ exercise_id, log_date, weight, reps, duration_seconds }) => {
+    async ({ exercise_id, log_date, weight, reps, duration_seconds, distance_km }) => {
       const res = await authFetchRef.current('/workout-logs', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ exercise_id, log_date, weight, reps, duration_seconds }),
+        body: JSON.stringify({ exercise_id, log_date, weight, reps, duration_seconds, distance_km }),
       })
       if (!res.ok) {
         const err = await res.json().catch(() => ({}))

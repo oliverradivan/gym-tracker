@@ -1,4 +1,6 @@
-import { lazy, Suspense } from 'react'
+import { Suspense } from 'react'
+import { lazyWithReload } from './components/lazyWithReload'
+import ErrorBoundary from './components/ErrorBoundary'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout'
 import { AuthProvider, useAuth } from './context/authContext'
@@ -7,10 +9,10 @@ import { ThemeProvider } from './context/themeContext'
 import './App.css'
 import { SpeedInsights } from '@vercel/speed-insights/react';
 
-const LoginPage = lazy(() => import('./pages/login'))
-const RegisterPage = lazy(() => import('./pages/register'))
-const NotFoundPage = lazy(() => import('./pages/404'))
-const SwipeDeck = lazy(() => import('./components/SwipeDeck'))
+const LoginPage = lazyWithReload(() => import('./pages/login'))
+const RegisterPage = lazyWithReload(() => import('./pages/register'))
+const NotFoundPage = lazyWithReload(() => import('./pages/404'))
+const SwipeDeck = lazyWithReload(() => import('./components/SwipeDeck'))
 
 function PageLoadingFallback() {
   return (
@@ -25,6 +27,7 @@ function AppRoutes() {
 
   return (
     <BrowserRouter>
+      <ErrorBoundary>
       <Routes>
         <Route
           path="/login"
@@ -57,7 +60,7 @@ function AppRoutes() {
             path="/dashboard"
             element={
               <Suspense fallback={<PageLoadingFallback />}>
-                <SwipeDeck />
+                <ErrorBoundary><SwipeDeck /></ErrorBoundary>
               </Suspense>
             }
           />
@@ -65,7 +68,7 @@ function AppRoutes() {
             path="/history"
             element={
               <Suspense fallback={<PageLoadingFallback />}>
-                <SwipeDeck />
+                <ErrorBoundary><SwipeDeck /></ErrorBoundary>
               </Suspense>
             }
           />
@@ -73,7 +76,7 @@ function AppRoutes() {
             path="/logworkout"
             element={
               <Suspense fallback={<PageLoadingFallback />}>
-                <SwipeDeck />
+                <ErrorBoundary><SwipeDeck /></ErrorBoundary>
               </Suspense>
             }
           />
@@ -81,7 +84,7 @@ function AppRoutes() {
             path="/progress"
             element={
               <Suspense fallback={<PageLoadingFallback />}>
-                <SwipeDeck />
+                <ErrorBoundary><SwipeDeck /></ErrorBoundary>
               </Suspense>
             }
           />
@@ -89,7 +92,7 @@ function AppRoutes() {
             path="/progress/:exerciseId"
             element={
               <Suspense fallback={<PageLoadingFallback />}>
-                <SwipeDeck />
+                <ErrorBoundary><SwipeDeck /></ErrorBoundary>
               </Suspense>
             }
           />
@@ -97,7 +100,7 @@ function AppRoutes() {
             path="/settings"
             element={
               <Suspense fallback={<PageLoadingFallback />}>
-                <SwipeDeck />
+                <ErrorBoundary><SwipeDeck /></ErrorBoundary>
               </Suspense>
             }
           />
@@ -113,6 +116,7 @@ function AppRoutes() {
           }
         />
       </Routes>
+      </ErrorBoundary>
     </BrowserRouter>
   )
 }

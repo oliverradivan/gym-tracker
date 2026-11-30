@@ -1,4 +1,6 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { Suspense, useEffect, useRef, useState } from 'react'
+import { lazyWithReload } from './lazyWithReload'
+import ErrorBoundary from './ErrorBoundary'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { navigateForSwipe } from './swipe-navigation'
 import { BackgroundShell } from './PageBackground'
@@ -14,11 +16,11 @@ const PAGES = [
 ]
 
 const PAGE_COMPONENTS = [
-  lazy(() => import('../pages/dashboard')),
-  lazy(() => import('../pages/history')),
-  lazy(() => import('../pages/logworkout')),
-  lazy(() => import('../pages/progress')),
-  lazy(() => import('../pages/settings')),
+  lazyWithReload(() => import('../pages/dashboard')),
+  lazyWithReload(() => import('../pages/history')),
+  lazyWithReload(() => import('../pages/logworkout')),
+  lazyWithReload(() => import('../pages/progress')),
+  lazyWithReload(() => import('../pages/settings')),
 ]
 
 const EDGE_RESISTANCE = 0.3
@@ -433,6 +435,7 @@ function SwipeDeck() {
             <div className="swipe-deck-page" key={PAGES[index]}>
               <BackgroundPageActive.Provider value={index === activeIndex}>
                 {(index === activeIndex || visitedPages.has(index)) && (
+                  <ErrorBoundary>
                   <Suspense
                     fallback={
                       <div className="swipe-deck-loading" role="status">
@@ -442,6 +445,7 @@ function SwipeDeck() {
                   >
                     <Page />
                   </Suspense>
+                  </ErrorBoundary>
                 )}
               </BackgroundPageActive.Provider>
             </div>
