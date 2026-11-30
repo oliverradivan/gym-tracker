@@ -306,9 +306,14 @@ function HistoryPage() {
 
                               <span>
                                 {category === EXERCISE_CATEGORIES.CARDIO
-                                  ? entry.duration_seconds == null
-                                    ? 'Time not recorded'
-                                    : formatDuration(entry.duration_seconds)
+                                  ? [
+                                      entry.duration_seconds == null
+                                        ? 'Time not recorded'
+                                        : formatDuration(entry.duration_seconds),
+                                      entry.distance_km == null
+                                        ? 'Distance not recorded'
+                                        : `${Number(entry.distance_km).toLocaleString('en-US', { maximumFractionDigits: 2 })} km`,
+                                    ].join(' · ')
                                   : (
                                     <>
                                       {entry.weight} kg

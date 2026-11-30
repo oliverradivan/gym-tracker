@@ -625,7 +625,7 @@
   border-color: rgba(77, 149, 96, 0.32);
 }
 
-.best-time-summary {
+.best-pace-summary {
   display: inline-flex;
   align-items: center;
   gap: 12px;
@@ -642,13 +642,13 @@
   font-weight: 650;
 }
 
-.dark .best-time-summary {
+.dark .best-pace-summary {
   background: rgba(255, 255, 255, 0.06);
   border-color: rgba(255, 255, 255, 0.10);
   box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.12), 0 2px 8px rgba(0, 0, 0, 0.20);
 }
 
-.best-time-summary strong {
+.best-pace-summary strong {
   color: var(--cardio-color);
   font-size: 1rem;
   font-variant-numeric: tabular-nums;
@@ -1022,7 +1022,7 @@
 
 .progress-table-loading.is-cardio .progress-table-loading-head,
 .progress-table-loading.is-cardio .progress-table-loading-row {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
 }
 
 @keyframes progress-skeleton-shimmer {

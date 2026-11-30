@@ -16,9 +16,14 @@ def build_progress_series(rows, is_cardio: bool = False):
             duration = row.get("duration_seconds")
             if not date_value or duration is None or int(duration) <= 0:
                 continue
+            distance = row.get("distance_km")
+            distance = float(distance) if distance is not None else None
+            if distance is not None and distance.is_integer():
+                distance = int(distance)
             result.append({
                 "date": date_value,
                 "duration_seconds": int(duration),
+                "distance_km": distance,
             })
         return result
 
@@ -88,6 +93,11 @@ def build_session_summary(rows):
         reps = int(reps_val) if reps_val.is_integer() else reps_val
         duration = row.get("duration_seconds") if is_cardio else None
         duration = int(duration) if duration is not None else None
+        distance = row.get("distance_km") if is_cardio else None
+        if distance is not None:
+            distance = float(distance)
+            if distance.is_integer():
+                distance = int(distance)
         volume = weight_val * reps_val
         if float(volume).is_integer():
             volume = int(volume)
@@ -108,6 +118,7 @@ def build_session_summary(rows):
                 "reps": None if is_cardio else reps,
                 "volume": volume,
                 "duration_seconds": duration,
+                "distance_km": distance,
             }
         )
 
@@ -128,7 +139,6 @@ def build_session_summary(rows):
 
 def build_dashboard_summary(rows):
     grouped = {}
-    latest_entry = None
 
     for row in rows or []:
         date_value = row.get("log_date")
@@ -152,20 +162,6 @@ def build_dashboard_summary(rows):
                 row.get("reps") or 0
             )
 
-        if latest_entry is None:
-            latest_entry = {
-                "date": date_value,
-                "exercise_id": row.get("exercise_id"),
-                "exercise_name": (
-                    exercise.get("name") if isinstance(exercise, dict) else None
-                )
-                or "Unknown Exercise",
-                "exercise_category": category,
-                "weight": row.get("weight"),
-                "reps": row.get("reps"),
-                "duration_seconds": row.get("duration_seconds"),
-            }
-
     sessions = []
     for session in sorted(grouped.values(), key=lambda item: item["date"], reverse=True):
         category = max(
@@ -184,7 +180,6 @@ def build_dashboard_summary(rows):
     return {
         "sessions": sessions,
         "total_days_exercised": len(sessions),
-        "latest_entry": latest_entry,
     }
 
 

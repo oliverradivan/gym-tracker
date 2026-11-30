@@ -1,5 +1,9 @@
 import { useMemo } from 'react'
 import { formatDuration } from '../../utils/duration'
+import {
+  formatPace,
+  getPaceSecondsPerKm,
+} from '../../lib/progressSummary'
 import { EXERCISE_CATEGORIES } from '../../utils/exerciseCategory'
 
 export default function ProgressHistoryTable({
@@ -10,30 +14,40 @@ export default function ProgressHistoryTable({
   const isCardio = category === EXERCISE_CATEGORIES.CARDIO
 
   // Newest first. Each row knows its change vs the previous session and
-  // whether it is the personal best (highest volume, or fastest time).
+  // whether it is the personal best (highest volume, or fastest pace).
   const rows = useMemo(() => {
-    const key = isCardio ? 'duration_seconds' : 'volume'
     const ascending = [...progress].sort((a, b) =>
       String(a.date).localeCompare(String(b.date))
     )
-    const values = ascending.map((p) => Number(p[key]) || 0)
+    const values = ascending.map((point) =>
+      isCardio
+        ? getPaceSecondsPerKm(point)
+        : Number(point.volume) || 0
+    )
     const positives = values.filter((v) => v > 0)
     const best = positives.length
-      ? isCardio
-        ? Math.min(...positives)
-        : Math.max(...positives)
+      ? isCardio ? Math.min(...positives) : Math.max(...positives)
       : null
-
     return ascending
       .map((point, i) => {
-        const delta = i === 0 ? null : values[i] - values[i - 1]
+        const value = values[i]
+        const previousValue = values
+          .slice(0, i)
+          .reverse()
+          .find((previous) => previous !== null) ?? null
+        const delta = value === null || previousValue === null
+          ? null
+          : value - previousValue
         const improved =
-          delta === null || delta === 0 ? null : isCardio ? delta < 0 : delta > 0
+          delta === null || delta === 0
+            ? null
+            : isCardio ? delta < 0 : delta > 0
         return {
           point,
+          value,
           delta,
           improved,
-          isBest: best !== null && values[i] === best,
+          isBest: best !== null && value === best,
         }
       })
       .reverse()
@@ -44,7 +58,7 @@ export default function ProgressHistoryTable({
       return <span className="delta delta--flat">–</span>
     }
     const text = isCardio
-      ? formatDuration(Math.abs(delta))
+      ? formatPace(Math.abs(delta))
       : Math.abs(delta).toFixed(1)
     return (
       <span className={`delta ${improved ? 'delta--up' : 'delta--down'}`}>
@@ -67,6 +81,8 @@ export default function ProgressHistoryTable({
           <tr>
             <th scope="col">Date</th>
             <th scope="col">Time</th>
+            <th scope="col">Distance</th>
+            <th scope="col">Pace</th>
             <th scope="col">vs last</th>
           </tr>
         ) : (
@@ -80,7 +96,7 @@ export default function ProgressHistoryTable({
         )}
       </thead>
       <tbody>
-        {rows.map(({ point, delta, improved, isBest }, index) => {
+        {rows.map(({ point, value, delta, improved, isBest }, index) => {
           const reps = Number(point.reps) || 0
           return (
             <tr
@@ -92,7 +108,15 @@ export default function ProgressHistoryTable({
                 {isBest && <span className="pr-badge">PR</span>}
               </td>
               {isCardio ? (
-                <td>{formatDuration(point.duration_seconds)}</td>
+                <>
+                  <td>{formatDuration(point.duration_seconds)}</td>
+                  <td>
+                    {point.distance_km == null
+                      ? '–'
+                      : `${Number(point.distance_km).toLocaleString('en-US', { maximumFractionDigits: 2 })} km`}
+                  </td>
+                  <td>{value === null ? '–' : formatPace(value)}</td>
+                </>
               ) : (
                 <>
                   <td>{Number(point.weight || 0).toFixed(1)}</td>

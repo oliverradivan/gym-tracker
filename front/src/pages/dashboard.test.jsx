@@ -21,7 +21,6 @@ vi.mock('../context/WorkoutsContext', () => ({
     dashboardLoading: false,
     dashboardError: '',
     totalDaysExercised: 0,
-    latestEntry: null,
     loading: false,
     notifyExerciseChange: mocks.notifyExerciseChange,
   }),

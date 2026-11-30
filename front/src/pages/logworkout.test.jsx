@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 
 const mocks = vi.hoisted(() => ({
@@ -32,7 +32,7 @@ afterEach(() => {
 })
 
 describe('log workout presets', () => {
-  it('prefills the most recent strength entry when repeating it', async () => {
+  it('prefills an exercise selected from the dashboard', async () => {
     Object.defineProperty(window, 'matchMedia', {
       configurable: true,
       value: vi.fn().mockImplementation((media) => ({
@@ -60,11 +60,7 @@ describe('log workout presets', () => {
           {
             pathname: '/logworkout',
             state: {
-              repeatEntry: {
-                exercise_id: 'exercise-1',
-                weight: 50,
-                reps: 8,
-              },
+              exerciseId: 'exercise-1',
             },
           },
         ]}
@@ -77,8 +73,60 @@ describe('log workout presets', () => {
 
     expect(await screen.findByRole('button', { name: /Bench Press/ })).toBeTruthy()
     await waitFor(() => {
-      expect(screen.getByLabelText('Weight (kg/notches)').value).toBe('50')
-      expect(screen.getByLabelText('Reps').value).toBe('8')
+      expect(screen.getByLabelText('Weight (kg/notches)').value).toBe('')
+      expect(screen.getByLabelText('Reps').value).toBe('')
+    })
+  })
+
+  it('saves cardio duration and distance in kilometers', async () => {
+    Object.defineProperty(window, 'matchMedia', {
+      configurable: true,
+      value: vi.fn().mockImplementation((media) => ({
+        matches: false,
+        media,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        dispatchEvent: vi.fn(),
+      })),
+    })
+    mocks.authFetch.mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        exercises: [
+          { id: 'run-1', name: 'Running', category: 'Cardio' },
+        ],
+      }),
+    })
+    mocks.addLog.mockResolvedValue()
+
+    render(
+      <MemoryRouter initialEntries={['/logworkout']}>
+        <Routes>
+          <Route path="/logworkout" element={<LogWorkoutPage />} />
+        </Routes>
+      </MemoryRouter>,
+    )
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Select an exercise' }))
+    fireEvent.mouseDown(screen.getByRole('option', { name: 'Running' }))
+    fireEvent.change(await screen.findByLabelText('Minutes'), {
+      target: { value: '25' },
+    })
+    fireEvent.change(screen.getByLabelText('Distance (km)'), {
+      target: { value: '5.25' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Save workout' }))
+
+    await waitFor(() => {
+      expect(mocks.addLog).toHaveBeenCalledWith(
+        expect.objectContaining({
+          exercise_id: 'run-1',
+          duration_seconds: 1500,
+          distance_km: 5.25,
+        }),
+      )
     })
   })
 })

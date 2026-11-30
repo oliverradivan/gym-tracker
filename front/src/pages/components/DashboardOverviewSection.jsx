@@ -21,7 +21,6 @@ export default function DashboardOverviewSection({
   loading = false,
   error = '',
   exerciseCountLoading = false,
-  latestEntry = null,
 }) {
   const hasToday = !loading && Boolean(todaySession)
 
@@ -92,22 +91,6 @@ export default function DashboardOverviewSection({
           </div>
           <Link to="/logworkout" className="dash-btn">
             Log a workout
-          </Link>
-        </aside>
-      )}
-
-      {!loading && latestEntry && (
-        <aside className="dash-nudge dash-repeat-nudge" aria-label="Repeat your last exercise">
-          <div>
-            <p className="dash-nudge-title">Last: {latestEntry.exercise_name}</p>
-            <p className="dash-nudge-sub">Pick up where you left off.</p>
-          </div>
-          <Link
-            to="/logworkout"
-            state={{ repeatEntry: latestEntry }}
-            className="dash-btn"
-          >
-            Repeat last exercise
           </Link>
         </aside>
       )}

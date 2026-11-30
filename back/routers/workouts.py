@@ -43,6 +43,7 @@ def create_workout_log(
             "weight": payload.weight,
             "reps": payload.reps,
             "duration_seconds": payload.duration_seconds,
+            "distance_km": payload.distance_km,
             "set_number": next_set_number,
         },
     )

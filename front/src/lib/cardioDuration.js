@@ -15,3 +15,8 @@ export function getValidCardioDuration(form) {
   const durationSeconds = toSeconds(form)
   return durationSeconds > 0 ? durationSeconds : null
 }
+
+export function getValidCardioDistanceKm(value) {
+  const distance = Number(value)
+  return Number.isFinite(distance) && distance > 0 ? distance : null
+}

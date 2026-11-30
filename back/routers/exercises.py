@@ -1,3 +1,4 @@
+import math
 import re
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -30,12 +31,20 @@ def validate_workout_log_payload(
     if category == CARDIO_CATEGORY:
         if payload.duration_seconds is None or payload.duration_seconds <= 0:
             raise ValueError("Duration must be greater than zero for cardio exercises.")
+        if (
+            payload.distance_km is None
+            or not math.isfinite(payload.distance_km)
+            or payload.distance_km <= 0
+        ):
+            raise ValueError("Distance must be greater than zero for cardio exercises.")
         if payload.weight is not None or payload.reps is not None:
             raise ValueError("Weight and reps are not accepted for cardio exercises.")
         return
 
     if payload.duration_seconds is not None:
         raise ValueError("Duration is only accepted for cardio exercises.")
+    if payload.distance_km is not None:
+        raise ValueError("Distance is only accepted for cardio exercises.")
     if payload.weight is None:
         raise ValueError("Weight is required for non-cardio exercises.")
     if payload.reps is None:

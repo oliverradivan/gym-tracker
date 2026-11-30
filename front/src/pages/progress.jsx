@@ -2,7 +2,10 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { useAuth } from '../context/authContext'
 import { useWorkouts } from '../context/WorkoutsContext'
-import { getBestTimePoint } from '../lib/progressSummary'
+import {
+  getBestPacePoint,
+  getPaceSecondsPerKm,
+} from '../lib/progressSummary'
 import {
   EXERCISE_CATEGORIES,
   getExerciseCategory,
@@ -19,8 +22,6 @@ import './progress.css'
 import PageBackground from '../components/PageBackground'
 
 const GRAPH_SCROLL_SETTING_KEY = 'workout-tracker-graph-scroll-enabled'
-const FLIP_CARDIO_Y_AXIS = false
-
 const METRICS = { volume: { label: 'Volume' }, weight: { label: 'Weight' }, reps: { label: 'Reps' } }
 
 const formatDisplayDate = (date) => {
@@ -79,7 +80,7 @@ function ProgressLoadingSkeleton({ category, exerciseName }) {
       >
         <div className="progress-table-loading-head">
           {(isCardio
-            ? ['table-date', 'table-time', 'table-vs']
+            ? ['table-date', 'table-time', 'table-distance', 'table-pace', 'table-vs']
             : ['table-date', 'table-weight', 'table-reps', 'table-volume', 'table-vs']
           ).map((item) => (
             <span className="progress-skeleton" key={item} />
@@ -88,7 +89,7 @@ function ProgressLoadingSkeleton({ category, exerciseName }) {
         {Array.from({ length: 4 }, (_, row) => (
           <div className="progress-table-loading-row" key={row}>
             {(isCardio
-              ? ['table-date', 'table-time', 'table-vs']
+              ? ['table-date', 'table-time', 'table-distance', 'table-pace', 'table-vs']
               : ['table-date', 'table-weight', 'table-reps', 'table-volume', 'table-vs']
             ).map((item, index) => (
               <span className="progress-skeleton" key={`${item}-${index}`} />
@@ -228,27 +229,31 @@ function ProgressPage() {
     return picks
   }, [sortedExercises])
 
-  const chartMetric = category === EXERCISE_CATEGORIES.CARDIO ? 'duration_seconds' : selectedMetric
-  const metricLabel = category === EXERCISE_CATEGORIES.CARDIO ? 'Time' : METRICS[chartMetric]?.label || 'Unknown'
+  const chartMetric = category === EXERCISE_CATEGORIES.CARDIO ? 'pace_seconds_per_km' : selectedMetric
+  const metricLabel = category === EXERCISE_CATEGORIES.CARDIO ? 'Pace (min/km)' : METRICS[chartMetric]?.label || 'Unknown'
 
-  const bestTimePoint = useMemo(
-    () => getBestTimePoint(progress, category === EXERCISE_CATEGORIES.CARDIO),
+  const bestPacePoint = useMemo(
+    () => getBestPacePoint(progress, category === EXERCISE_CATEGORIES.CARDIO),
     [category, progress]
   )
 
   const chartData = useMemo(() => {
-    return progress.map((point) => {
+    return progress.flatMap((point, progressIndex) => {
       const rawValue = category === EXERCISE_CATEGORIES.CARDIO
-        ? Number(point.duration_seconds || 0)
+        ? getPaceSecondsPerKm(point)
         : Number(point[chartMetric] || 0)
+      if (rawValue === null) return []
       return {
+        progressIndex,
         date: point.date ? new Date(`${point.date}T00:00:00Z`) : null,
-        actualValue: category === EXERCISE_CATEGORIES.CARDIO && FLIP_CARDIO_Y_AXIS ? -rawValue : rawValue,
+        actualValue: rawValue,
       }
     })
   }, [progress, chartMetric, category])
 
-  const bestTimeChartPoint = bestTimePoint ? chartData[bestTimePoint.index] : null
+  const bestPaceChartPoint = bestPacePoint
+    ? chartData.find((point) => point.progressIndex === bestPacePoint.index)
+    : null
 
   useEffect(() => {
     const node = chartScrollRef.current
@@ -277,7 +282,7 @@ function ProgressPage() {
       if (resizeObserver) resizeObserver.disconnect()
       cancelAnimationFrame(frame)
     }
-  }, [isMobile, graphScrollable, progress.length, chartMetric])
+  }, [isMobile, graphScrollable, chartData.length, chartMetric])
 
   const handleChartSliderChange = (event) => {
     const value = Number(event.target.value)
@@ -399,8 +404,8 @@ function ProgressPage() {
             )}
 
             <ProgressChartPanel
-              bestTimeChartPoint={bestTimeChartPoint}
-              bestTimePoint={bestTimePoint}
+              bestPaceChartPoint={bestPaceChartPoint}
+              bestPacePoint={bestPacePoint}
               category={category}
               chartData={chartData}
               chartMetric={chartMetric}
@@ -412,7 +417,7 @@ function ProgressPage() {
               handleChartSliderChange={handleChartSliderChange}
               isMobile={isMobile}
               metricLabel={metricLabel}
-              progressLength={progress.length}
+              progressLength={chartData.length}
             />
 
             <ProgressHistoryTable

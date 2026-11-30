@@ -60,16 +60,16 @@ def test_build_session_summary_groups_by_date_and_sums_volume():
 
     assert result == [
         {"date": "2026-01-03", "total_volume": 1190, "entries": [
-            {"log_id": "a1", "exercise_id": "ex-1", "exercise_name": "Bench Press", "exercise_category": "Push", "weight": 100, "reps": 5.5, "volume": 550, "duration_seconds": None},
-            {"log_id": "a2", "exercise_id": "ex-1", "exercise_name": "Bench Press", "exercise_category": "Push", "weight": 80, "reps": 8, "volume": 640, "duration_seconds": None},
+            {"log_id": "a1", "exercise_id": "ex-1", "exercise_name": "Bench Press", "exercise_category": "Push", "weight": 100, "reps": 5.5, "volume": 550, "duration_seconds": None, "distance_km": None},
+            {"log_id": "a2", "exercise_id": "ex-1", "exercise_name": "Bench Press", "exercise_category": "Push", "weight": 80, "reps": 8, "volume": 640, "duration_seconds": None, "distance_km": None},
         ]},
         {"date": "2026-01-01", "total_volume": 700, "entries": [
-            {"log_id": "b1", "exercise_id": "ex-2", "exercise_name": "Squat", "exercise_category": "Leg", "weight": 70, "reps": 10, "volume": 700, "duration_seconds": None},
+            {"log_id": "b1", "exercise_id": "ex-2", "exercise_name": "Squat", "exercise_category": "Leg", "weight": 70, "reps": 10, "volume": 700, "duration_seconds": None, "distance_km": None},
         ]},
     ]
 
 
-def test_build_dashboard_summary_returns_compact_sessions_and_latest_entry():
+def test_build_dashboard_summary_returns_compact_sessions():
     rows = [
         {
             "id": "latest-set",
@@ -102,15 +102,6 @@ def test_build_dashboard_summary_returns_compact_sessions_and_latest_entry():
             {"date": "2026-01-01", "total_volume": 700, "category": "Leg"},
         ],
         "total_days_exercised": 2,
-        "latest_entry": {
-            "date": "2026-01-03",
-            "exercise_id": "ex-cardio",
-            "exercise_name": "Run",
-            "exercise_category": "Cardio",
-            "weight": None,
-            "reps": None,
-            "duration_seconds": 1930,
-        },
     }
 
 
@@ -144,15 +135,6 @@ def test_workout_dashboard_endpoint_returns_compact_summary(monkeypatch):
             {"date": "2026-01-03", "total_volume": 200, "category": "Push"},
         ],
         "total_days_exercised": 1,
-        "latest_entry": {
-            "date": "2026-01-03",
-            "exercise_id": "ex-1",
-            "exercise_name": "Press",
-            "exercise_category": "Push",
-            "weight": 40,
-            "reps": 5,
-            "duration_seconds": None,
-        },
     }
 
 
@@ -345,9 +327,14 @@ def test_list_exercises_returns_the_backend_classification(monkeypatch):
     ]
 
 
-def test_cardio_payload_requires_duration_and_rejects_weight_or_reps():
+def test_cardio_payload_requires_duration_and_distance_and_rejects_weight_or_reps():
     validate_workout_log_payload(
-        WorkoutLogPayload(exercise_id="ex-cardio", log_date="2026-01-01", duration_seconds=1930),
+        WorkoutLogPayload(
+            exercise_id="ex-cardio",
+            log_date="2026-01-01",
+            duration_seconds=1930,
+            distance_km=5.25,
+        ),
         "Cardio",
     )
 
@@ -357,9 +344,47 @@ def test_cardio_payload_requires_duration_and_rejects_weight_or_reps():
             "Cardio",
         )
 
+    with pytest.raises(ValueError, match="Distance"):
+        validate_workout_log_payload(
+            WorkoutLogPayload(
+                exercise_id="ex-cardio",
+                log_date="2026-01-01",
+                duration_seconds=1930,
+                distance_km=0,
+            ),
+            "Cardio",
+        )
+
+    with pytest.raises(ValueError, match="Distance"):
+        validate_workout_log_payload(
+            WorkoutLogPayload(
+                exercise_id="ex-cardio",
+                log_date="2026-01-01",
+                duration_seconds=1930,
+                distance_km=float("inf"),
+            ),
+            "Cardio",
+        )
+
+    with pytest.raises(ValueError, match="Distance"):
+        validate_workout_log_payload(
+            WorkoutLogPayload(
+                exercise_id="ex-cardio",
+                log_date="2026-01-01",
+                duration_seconds=1930,
+            ),
+            "Cardio",
+        )
+
     with pytest.raises(ValueError, match="Weight and reps"):
         validate_workout_log_payload(
-            WorkoutLogPayload(exercise_id="ex-cardio", log_date="2026-01-01", weight=10, duration_seconds=1930),
+            WorkoutLogPayload(
+                exercise_id="ex-cardio",
+                log_date="2026-01-01",
+                weight=10,
+                duration_seconds=1930,
+                distance_km=5,
+            ),
             "Cardio",
         )
 
@@ -383,14 +408,36 @@ def test_non_cardio_payload_requires_weight_reps_and_rejects_duration():
         )
 
 
-def test_cardio_progress_keeps_time_points_and_ignores_legacy_rows_without_duration():
+def test_non_cardio_payload_rejects_distance():
+    with pytest.raises(ValueError, match="Distance is only accepted for cardio"):
+        validate_workout_log_payload(
+            WorkoutLogPayload(
+                exercise_id="ex-strength",
+                log_date="2026-01-01",
+                weight=50,
+                reps=8,
+                distance_km=1,
+            ),
+            "Push",
+        )
+
+
+def test_cardio_progress_keeps_distance_and_ignores_legacy_rows_without_duration():
     rows = [
-        {"log_date": "2026-01-01", "duration_seconds": 1930, "weight": 20, "reps": 10},
+        {
+            "log_date": "2026-01-01",
+            "duration_seconds": 1930,
+            "distance_km": 5.25,
+            "weight": 20,
+            "reps": 10,
+        },
+        {"log_date": "2026-01-02", "duration_seconds": 360, "distance_km": None},
         {"log_date": "2026-01-02", "duration_seconds": None, "weight": 20, "reps": 10},
     ]
 
     assert build_progress_series(rows, is_cardio=True) == [
-        {"date": "2026-01-01", "duration_seconds": 1930},
+        {"date": "2026-01-01", "duration_seconds": 1930, "distance_km": 5.25},
+        {"date": "2026-01-02", "duration_seconds": 360, "distance_km": None},
     ]
 
 
@@ -403,6 +450,7 @@ def test_cardio_session_entries_are_excluded_from_volume_and_keep_legacy_rows():
             "weight": 20,
             "reps": 10,
             "duration_seconds": 1930,
+            "distance_km": 5.25,
             "exercises": {            "name": "Morning movement", "category": "Cardio"},
         },
         {
@@ -429,6 +477,7 @@ def test_cardio_session_entries_are_excluded_from_volume_and_keep_legacy_rows():
                 "reps": None,
                 "volume": 0,
                 "duration_seconds": 1930,
+                "distance_km": 5.25,
             },
             {
                 "log_id": "strength-1",
@@ -439,6 +488,7 @@ def test_cardio_session_entries_are_excluded_from_volume_and_keep_legacy_rows():
                 "reps": 8,
                 "volume": 400,
                 "duration_seconds": None,
+                "distance_km": None,
             },
         ],
     }]
@@ -495,13 +545,13 @@ def test_workout_sessions_select_category_and_return_normalized_exercise_categor
     [
         (
             "Cardio",
-            {"duration_seconds": 1930},
-            {"weight": None, "reps": None, "duration_seconds": 1930},
+            {"duration_seconds": 1930, "distance_km": 5.25},
+            {"weight": None, "reps": None, "duration_seconds": 1930, "distance_km": 5.25},
         ),
         (
             "Push",
             {"weight": 50, "reps": 8},
-            {"weight": 50, "reps": 8, "duration_seconds": None},
+            {"weight": 50, "reps": 8, "duration_seconds": None, "distance_km": None},
         ),
     ],
 )

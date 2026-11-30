@@ -45,7 +45,6 @@ function DashboardPage() {
     dashboardLoading,
     dashboardError,
     totalDaysExercised,
-    latestEntry,
     notifyExerciseChange,
     exerciseVersion,
   } = useWorkouts()
@@ -344,7 +343,6 @@ function DashboardPage() {
           totalDaysExercised={totalDaysExercised}
           exerciseCount={exercises.length}
           exerciseCountLoading={exercisesLoading}
-          latestEntry={latestEntry}
         />
 
         <DashboardCalendarSection

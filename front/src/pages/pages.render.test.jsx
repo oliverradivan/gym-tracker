@@ -30,7 +30,6 @@ vi.mock('../context/WorkoutsContext', () => ({
     dashboardLoading: false,
     dashboardError: '',
     totalDaysExercised: 0,
-    latestEntry: null,
     version: 0,
     exerciseVersion: 0,
     notifyExerciseChange: vi.fn(),

@@ -62,3 +62,4 @@ class WorkoutLogPayload(BaseModel):
     weight: float | None = None
     reps: float | None = None
     duration_seconds: int | None = Field(default=None, strict=True)
+    distance_km: float | None = None

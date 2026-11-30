@@ -60,7 +60,7 @@ def list_user_session_logs(client: Client, user_id: str):
         _user_logs_query(
             client,
             user_id,
-            "id, exercise_id, log_date, weight, reps, duration_seconds, exercises(name, category)",
+            "id, exercise_id, log_date, weight, reps, duration_seconds, distance_km, exercises(name, category)",
         ).order("log_date", desc=True),
         "Failed to load workout sessions",
     )
@@ -88,7 +88,7 @@ def list_user_exercise_progress(
         _user_logs_query(
             client,
             user_id,
-            "log_date, weight, reps, duration_seconds, created_at",
+            "log_date, weight, reps, duration_seconds, distance_km, created_at",
         )
         .eq("exercise_id", exercise_id)
         .order("log_date", desc=False)

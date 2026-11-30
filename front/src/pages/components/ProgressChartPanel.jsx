@@ -1,5 +1,5 @@
 import { curveLinear } from '@visx/curve'
-import { formatDuration } from '../../utils/duration'
+import { formatPace } from '../../lib/progressSummary'
 import { EXERCISE_CATEGORIES } from '../../utils/exerciseCategory'
 import { useChartStable, useYScale } from '@/components/charts/chart-context'
 import LineChart from '@/components/charts/line-chart'
@@ -9,7 +9,7 @@ import XAxis from '@/components/charts/x-axis'
 import YAxis from '@/components/charts/y-axis'
 import ChartTooltip from '@/components/charts/tooltip/chart-tooltip'
 
-function BestTimeMarker({ point, color }) {
+function BestPaceMarker({ point, color }) {
   const { xScale, xAccessor } = useChartStable()
   const yScale = useYScale()
 
@@ -26,11 +26,11 @@ function BestTimeMarker({ point, color }) {
   )
 }
 
-BestTimeMarker.__isPostOverlay = true
+BestPaceMarker.__isPostOverlay = true
 
 export default function ProgressChartPanel({
-  bestTimeChartPoint,
-  bestTimePoint,
+  bestPaceChartPoint,
+  bestPacePoint,
   category,
   chartData,
   chartMetric,
@@ -60,11 +60,11 @@ export default function ProgressChartPanel({
       <Grid horizontal vertical intervalDays={4} />
       <Line dataKey="actualValue" stroke={chartStroke} curve={curveLinear} fadeEdges showHighlight={true} showMarkers />
       {category === EXERCISE_CATEGORIES.CARDIO && (
-        <BestTimeMarker point={bestTimeChartPoint} color={chartStroke} />
+        <BestPaceMarker point={bestPaceChartPoint} color={chartStroke} />
       )}
       <YAxis
         formatLargeNumbers={false}
-        formatValue={category === EXERCISE_CATEGORIES.CARDIO ? (value) => formatDuration(Math.abs(value)) : undefined}
+        formatValue={category === EXERCISE_CATEGORIES.CARDIO ? (value) => formatPace(Math.abs(value)) : undefined}
       />
       <XAxis tickMode="interval" intervalDays={4} />
       <ChartTooltip
@@ -75,7 +75,7 @@ export default function ProgressChartPanel({
           const value = point.value ?? point.actualValue ?? 0
           return [{
             label: metricLabel,
-            value: category === EXERCISE_CATEGORIES.CARDIO ? formatDuration(Math.abs(value)) : value,
+            value: category === EXERCISE_CATEGORIES.CARDIO ? formatPace(Math.abs(value)) : value,
             color: chartStroke,
           }]
         }}
@@ -85,13 +85,17 @@ export default function ProgressChartPanel({
 
   return (
     <div className="chart-box">
-      {category === EXERCISE_CATEGORIES.CARDIO && bestTimePoint && (
-        <p className="best-time-summary">
-          <span>Best time</span>
-          <strong>{formatDuration(bestTimePoint.duration)}</strong>
+      {category === EXERCISE_CATEGORIES.CARDIO && bestPacePoint && (
+        <p className="best-pace-summary">
+          <span>Best pace</span>
+          <strong>{formatPace(bestPacePoint.pace)}</strong>
         </p>
       )}
-      {isMobile && graphScrollable ? (
+      {category === EXERCISE_CATEGORIES.CARDIO && chartData.length === 0 ? (
+        <p className="status-message" role="status">
+          Log a cardio workout with distance to see your pace trend.
+        </p>
+      ) : isMobile && graphScrollable ? (
         <>
           <div className="chart-scroll-wrapper" ref={chartScrollRef} data-swipe-ignore>
             <div style={{ width: `${Math.max(800, progressLength * 45)}px`, height: '400px' }}>

@@ -26,6 +26,8 @@ The numbered sequence is:
    windows atomically in Supabase.
 8. `0008_user_exercise_favorites.sql` — stores account-owned pinned exercises
    with row-level security.
+9. `0009_add_cardio_distance.sql` — stores distance in kilometers with cardio
+   workout logs.
 
 After rebuilding a fresh project, verify the result against the live database:
 compare every table's columns and types, foreign keys and other constraints,

@@ -30,7 +30,7 @@ create table if not exists public.workouts (
   created_at timestamptz not null default now()
 );
 
--- Each row is either a strength set (weight + reps) or a cardio entry (duration only).
+-- Each row is either a strength set (weight + reps) or a cardio entry.
 create table if not exists public.workout_logs (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
@@ -41,8 +41,9 @@ create table if not exists public.workout_logs (
   set_number integer not null default 1 check (set_number >= 1),
   created_at timestamptz not null default now(),
   duration_seconds integer,
+  distance_km numeric check (distance_km > 0),
   constraint workout_logs_entry_type_check check (
-    (weight is not null and reps is not null and duration_seconds is null)
+    (weight is not null and reps is not null and duration_seconds is null and distance_km is null)
     or (duration_seconds > 0 and weight is null and reps is null)
   )
 );

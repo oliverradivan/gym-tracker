@@ -89,7 +89,6 @@ describe('shared workout data', () => {
         return jsonResponse({
           sessions: [{ date: '2026-10-06', total_volume: 400, category: 'Push' }],
           total_days_exercised: 1,
-          latest_entry: null,
         })
       }
       if (path === '/api/exercises') return jsonResponse({ exercises: [] })

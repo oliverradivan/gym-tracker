@@ -1,11 +1,27 @@
 import { describe, expect, it } from 'vitest'
-import { getValidCardioDuration } from './cardioDuration'
+import {
+  getValidCardioDistanceKm,
+  getValidCardioDuration,
+} from './cardioDuration'
 
 describe('getValidCardioDuration', () => {
   it('converts a positive valid duration to seconds', () => {
     expect(
       getValidCardioDuration({ hours: '1', minutes: '2', seconds: '3' })
     ).toBe(3723)
+  })
+
+  describe('getValidCardioDistanceKm', () => {
+    it('accepts a positive decimal distance', () => {
+      expect(getValidCardioDistanceKm('5.25')).toBe(5.25)
+    })
+
+    it.each(['', '0', '-1', 'abc', 'Infinity'])(
+      'rejects invalid distance %s',
+      (value) => {
+        expect(getValidCardioDistanceKm(value)).toBeNull()
+      }
+    )
   })
 
   it.each([

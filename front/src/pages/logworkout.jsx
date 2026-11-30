@@ -6,7 +6,10 @@ import {
   EXERCISE_CATEGORIES,
   getExerciseCategory,
 } from '../utils/exerciseCategory'
-import { getValidCardioDuration } from '../lib/cardioDuration'
+import {
+  getValidCardioDistanceKm,
+  getValidCardioDuration,
+} from '../lib/cardioDuration'
 import { sortExercisesByCategory } from '../utils/exerciseSorting'
 import { useClickOutside } from '../hooks/useClickOutside'
 import LoadingSpinner from '@/components/LoadingSpinner'
@@ -31,6 +34,7 @@ const buildInitialForm = () => ({
   hours: '',
   minutes: '',
   seconds: '',
+  distanceKm: '',
   date: getTodayKey(),
 })
 
@@ -83,19 +87,12 @@ function LogWorkoutPage() {
     location.pathname.startsWith('/logworkout')
   ) {
     setLastAppliedLocationKey(location.key)
-    const repeatEntry = location.state?.repeatEntry
-    const exerciseId = repeatEntry?.exercise_id || location.state?.exerciseId
+    const exerciseId = location.state?.exerciseId
 
     if (exerciseId) {
-      const duration = Number(repeatEntry?.duration_seconds) || 0
       setForm((previous) => ({
         ...previous,
         exercise_id: exerciseId,
-        weight: repeatEntry?.weight ?? '',
-        reps: repeatEntry?.reps ?? '',
-        hours: String(Math.floor(duration / 3600)),
-        minutes: String(Math.floor((duration % 3600) / 60)),
-        seconds: String(duration % 60),
       }))
     }
   }
@@ -127,6 +124,7 @@ function LogWorkoutPage() {
           hours: '',
           minutes: '',
           seconds: '',
+          distanceKm: '',
         }),
     }))
     setSelectOpen(false)
@@ -172,6 +170,11 @@ function LogWorkoutPage() {
       setMessage('Enter a duration greater than zero.')
       return
     }
+    const distanceKm = getValidCardioDistanceKm(form.distanceKm)
+    if (selectedCategory === EXERCISE_CATEGORIES.CARDIO && distanceKm === null) {
+      setMessage('Enter a distance greater than zero.')
+      return
+    }
 
     setMessage('')
     setIsSaving(true)
@@ -186,6 +189,7 @@ function LogWorkoutPage() {
       }
       if (selectedCategory === EXERCISE_CATEGORIES.CARDIO) {
         logPayload.duration_seconds = durationSeconds
+        logPayload.distance_km = distanceKm
       } else {
         logPayload.weight = Number(form.weight)
         logPayload.reps = Number(form.reps)
@@ -264,34 +268,50 @@ function LogWorkoutPage() {
               </div>
             </div>
 
-            {/* Numbers: duration for cardio, weight + reps for everything else */}
+            {/* Numbers: time and distance for cardio, weight + reps otherwise */}
             {selectedCategory === EXERCISE_CATEGORIES.CARDIO ? (
-              <div className="field">
-                <span className="field-label">Duration</span>
-                <div className="duration-inputs">
-                  {[
-                    { name: 'hours', label: 'Hours', unit: 'hr', min: 0 },
-                    { name: 'minutes', label: 'Minutes', unit: 'min', min: 0, max: 59 },
-                    { name: 'seconds', label: 'Seconds', unit: 'sec', min: 0, max: 59 },
-                  ].map(({ name, label, unit, min, max }) => (
-                    <label key={name} className="unit-field">
-                      <input
-                        type="number"
-                        name={name}
-                        value={form[name]}
-                        onChange={handleChange}
-                        min={min}
-                        max={max}
-                        step="1"
-                        inputMode="numeric"
-                        placeholder="0"
-                        aria-label={label}
-                      />
-                      <span className="unit" aria-hidden="true">{unit}</span>
-                    </label>
-                  ))}
+              <>
+                <div className="field">
+                  <span className="field-label">Duration</span>
+                  <div className="duration-inputs">
+                    {[
+                      { name: 'hours', label: 'Hours', unit: 'hr', min: 0 },
+                      { name: 'minutes', label: 'Minutes', unit: 'min', min: 0, max: 59 },
+                      { name: 'seconds', label: 'Seconds', unit: 'sec', min: 0, max: 59 },
+                    ].map(({ name, label, unit, min, max }) => (
+                      <label key={name} className="unit-field">
+                        <input
+                          type="number"
+                          name={name}
+                          value={form[name]}
+                          onChange={handleChange}
+                          min={min}
+                          max={max}
+                          step="1"
+                          inputMode="numeric"
+                          placeholder="0"
+                          aria-label={label}
+                        />
+                        <span className="unit" aria-hidden="true">{unit}</span>
+                      </label>
+                    ))}
+                  </div>
                 </div>
-              </div>
+                <label className="field">
+                  <span className="field-label">Distance (km)</span>
+                  <input
+                    type="number"
+                    name="distanceKm"
+                    value={form.distanceKm}
+                    onChange={handleChange}
+                    placeholder="0"
+                    min="0"
+                    step="any"
+                    inputMode="decimal"
+                    required
+                  />
+                </label>
+              </>
             ) : (
               <div className="field-row">
                 <label className="field">

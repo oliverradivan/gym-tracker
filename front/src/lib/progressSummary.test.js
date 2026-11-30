@@ -1,23 +1,32 @@
 import { describe, expect, it } from 'vitest'
-import { getBestTimePoint } from './progressSummary'
+import {
+  formatPace,
+  getBestPacePoint,
+  getPaceSecondsPerKm,
+} from './progressSummary'
 
-describe('getBestTimePoint', () => {
+describe('cardio pace helpers', () => {
   it('returns no best point for non-cardio or empty history', () => {
-    expect(getBestTimePoint([{ duration_seconds: 30 }], false)).toBeNull()
-    expect(getBestTimePoint([], true)).toBeNull()
+    expect(getBestPacePoint([{ duration_seconds: 30, distance_km: 1 }], false)).toBeNull()
+    expect(getBestPacePoint([], true)).toBeNull()
   })
 
-  it('ignores zero and invalid durations and selects the shortest positive time', () => {
+  it('calculates and formats pace as minutes per kilometer', () => {
+    expect(getPaceSecondsPerKm({ duration_seconds: 1500, distance_km: 5 })).toBe(300)
+    expect(formatPace(300)).toBe('5:00 /km')
+  })
+
+  it('ignores entries without valid distance and selects the fastest pace', () => {
     expect(
-      getBestTimePoint(
+      getBestPacePoint(
         [
-          { duration_seconds: 0 },
-          { duration_seconds: 'invalid' },
-          { duration_seconds: 42 },
-          { duration_seconds: 30 },
+          { duration_seconds: 1800, distance_km: null },
+          { duration_seconds: 0, distance_km: 1 },
+          { duration_seconds: 1500, distance_km: 5 },
+          { duration_seconds: 3000, distance_km: 10 },
         ],
         true
       )
-    ).toEqual({ duration: 30, index: 3 })
+    ).toEqual({ pace: 300, index: 2 })
   })
 })

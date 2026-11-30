@@ -14,7 +14,6 @@ export function WorkoutsProvider({ children }) {
   const [dashboardLoadedFor, setDashboardLoadedFor] = useState(null)
   const [dashboardError, setDashboardError] = useState('')
   const [totalDaysExercised, setTotalDaysExercised] = useState(0)
-  const [latestEntry, setLatestEntry] = useState(null)
   // Bumps whenever a workout is logged or deleted, so pages that keep
   // their own fetches (like Progress) know when to refetch.
   const [version, setVersion] = useState(0)
@@ -59,7 +58,6 @@ export function WorkoutsProvider({ children }) {
       if (currentUserIdRef.current !== requestUserId) return
       setDashboardSessions(data.sessions || [])
       setTotalDaysExercised(data.total_days_exercised || 0)
-      setLatestEntry(data.latest_entry || null)
       setDashboardError('')
       setDashboardLoadedFor(requestUserId)
     } catch (err) {
@@ -147,7 +145,6 @@ export function WorkoutsProvider({ children }) {
       dashboardError,
       totalDaysExercised:
         dashboardLoadedFor === userId ? totalDaysExercised : 0,
-      latestEntry: dashboardLoadedFor === userId ? latestEntry : null,
       version,
       exerciseVersion,
       addLog,
@@ -157,7 +154,7 @@ export function WorkoutsProvider({ children }) {
     [
       sessions, sessionsLoadedFor, userId, loading, sessionsError, refreshSessions, loadSessions,
       dashboardSessions, dashboardLoadedFor, dashboardLoading, dashboardError,
-      totalDaysExercised, latestEntry, version, exerciseVersion,
+      totalDaysExercised, version, exerciseVersion,
       addLog, deleteLog, notifyExerciseChange,
     ],
   )
