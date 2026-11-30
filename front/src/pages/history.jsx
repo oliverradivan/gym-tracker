@@ -71,12 +71,18 @@ function HistoryPage() {
    * doesn't toggle `loading`, so the list stays mounted and keeps its
    * scroll position.
    */
-  const { sessions, loading, sessionsError, deleteLog } = useWorkouts()
+  const { sessions, loading, sessionsError, loadSessions, deleteLog } = useWorkouts()
   const location = useLocation()
   const historyShellRef = useRef(null)
   const lastScrolledLocationRef = useRef(null)
   const [message, setMessage] = useState('')
   const [deletingId, setDeletingId] = useState(null)
+
+  useEffect(() => {
+    if (location.pathname.startsWith('/history')) {
+      void loadSessions()
+    }
+  }, [loadSessions, location.pathname])
 
   useLayoutEffect(() => {
     if (loading || location.pathname !== '/history') return

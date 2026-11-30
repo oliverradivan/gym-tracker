@@ -21,6 +21,13 @@ export default function DashboardExerciseSection({
   form = {},
   handleChange,
   handleCreateExercise,
+  loading = false,
+  loadError = '',
+  favoriteIds = [],
+  favoriteBusyIds = [],
+  favoriteLoading = false,
+  favoriteError = '',
+  onToggleFavorite,
 }) {
   const exerciseList = Array.isArray(exercises) ? exercises : []
   const sortedExerciseList = Array.isArray(sortedExercises)
@@ -113,6 +120,7 @@ export default function DashboardExerciseSection({
 
   // Group the (already category-sorted) list, keeping the sort order.
   const normalizedQuery = query.trim().toLowerCase()
+  const favoriteSet = new Set(favoriteIds)
   const exerciseGroups = []
   sortedExerciseList
     .filter(
@@ -129,6 +137,17 @@ export default function DashboardExerciseSection({
       }
       group.items.push(exercise)
     })
+  exerciseGroups.forEach(({ items }) =>
+    items.sort((left, right) =>
+      Number(favoriteSet.has(right.id)) - Number(favoriteSet.has(left.id))
+    )
+  )
+  const pinnedExercises = exerciseList.filter(
+    (exercise) =>
+      favoriteSet.has(exercise.id) &&
+      (!normalizedQuery ||
+        String(exercise.name ?? '').toLowerCase().includes(normalizedQuery))
+  )
 
   return (
     <>
@@ -199,13 +218,57 @@ export default function DashboardExerciseSection({
         className="dash-exercises"
         aria-labelledby="dash-library-title"
       >
+        {loadError && (
+          <p className="dash-load-error" role="alert">{loadError}</p>
+        )}
+        {favoriteError && (
+          <p className="dash-load-error" role="alert">{favoriteError}</p>
+        )}
+
+        {pinnedExercises.length > 0 && (
+          <section className="dash-pinned" aria-labelledby="dash-pinned-title">
+            <h3 id="dash-pinned-title" className="dash-group-title">
+              Pinned for quick logging
+            </h3>
+            <div className="dash-pinned-list">
+              {pinnedExercises.map((exercise) => (
+                <div className="dash-pinned-item" key={exercise.id}>
+                  <Link
+                    to="/logworkout"
+                    state={{ exerciseId: exercise.id }}
+                    className="dash-pinned-link"
+                    aria-label={`Quick log ${exercise.name}`}
+                  >
+                    <span className="dash-row-tile" aria-hidden="true">
+                      <ExerciseCategoryIcon category={getSafeCategory(exercise)} />
+                    </span>
+                    <span>{exercise.name}</span>
+                  </Link>
+                  <button
+                    type="button"
+                    className="dash-favorite-btn is-pinned"
+                    aria-label={`Unpin ${exercise.name}`}
+                    aria-pressed="true"
+                    disabled={favoriteLoading || favoriteBusyIds.includes(exercise.id)}
+                    onClick={() => onToggleFavorite?.(exercise)}
+                  >
+                    <FavoriteIcon />
+                  </button>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
         <p className="dash-sr-only" role="status">
-          {normalizedQuery
+          {!loading && normalizedQuery
             ? `${exerciseGroups.reduce((n, g) => n + g.items.length, 0)} exercises found`
             : ''}
         </p>
 
-        {exerciseGroups.length > 0 ? (
+        {loading ? (
+          <p className="dash-empty-note" role="status">Loading exercises…</p>
+        ) : exerciseGroups.length > 0 ? (
           exerciseGroups.map(({ category, items }) => (
             <div
               key={category}
@@ -294,6 +357,17 @@ export default function DashboardExerciseSection({
                           >
                             {name}
                           </Link>
+
+                          <button
+                            type="button"
+                            className={`dash-favorite-btn${favoriteSet.has(exercise.id) ? ' is-pinned' : ''}`}
+                            aria-label={`${favoriteSet.has(exercise.id) ? 'Unpin' : 'Pin'} ${name}`}
+                            aria-pressed={favoriteSet.has(exercise.id)}
+                            disabled={favoriteLoading || favoriteBusyIds.includes(exercise.id)}
+                            onClick={() => onToggleFavorite?.(exercise)}
+                          >
+                            <FavoriteIcon />
+                          </button>
 
                           {canRemove && (
                             <button
@@ -424,5 +498,19 @@ export default function DashboardExerciseSection({
         </form>
       </section>
     </>
+  )
+}
+
+function FavoriteIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width="18"
+      height="18"
+      fill="currentColor"
+      aria-hidden="true"
+    >
+      <path d="m12 2.8 2.8 5.7 6.3.9-4.55 4.43 1.08 6.27L12 17.14l-5.63 2.96 1.08-6.27L2.9 9.4l6.3-.9L12 2.8Z" />
+    </svg>
   )
 }

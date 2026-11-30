@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import { useAuth } from '../context/authContext'
 import { useWorkouts } from '../context/WorkoutsContext'
 import { toLocalDateKey } from '../lib/dashboardCalendar'
-import { EXERCISE_CATEGORIES } from '../utils/exerciseCategory'
 import { sortExercisesByCategory } from '../utils/exerciseSorting'
 import { useDashboardCalendar } from '../hooks/useDashboardCalendar'
 import { useDashboardWeekScroll } from '../hooks/useDashboardWeekScroll'
@@ -10,7 +10,6 @@ import DashboardCalendarSection from './components/DashboardCalendarSection'
 import DashboardExerciseSection from './components/DashboardExerciseSection'
 import DashboardHeaderSection from './components/DashboardHeaderSection'
 import DashboardOverviewSection from './components/DashboardOverviewSection'
-import LoadingSpinner from '@/components/LoadingSpinner'
 import './dashboard.css'
 import PageBackground from '../components/PageBackground'
 import LiquidGlassDefs from '../components/LiquidGlassDefs'
@@ -19,32 +18,77 @@ const initialForm = {
   exercise_name: '',
   category: '',
 }
+const EMPTY_EXERCISES = []
 
 function DashboardPage() {
   const [form, setForm] = useState(initialForm)
   const [daysBeforeWeek, setDaysBeforeWeek] = useState(28)
   const [calendarExpanded, setCalendarExpanded] = useState(false)
+  const [favoriteData, setFavoriteData] = useState({
+    userId: null,
+    ids: [],
+    error: '',
+  })
+  const [favoriteBusyIds, setFavoriteBusyIds] = useState([])
   const { user, session, authFetch } = useAuth()
+  const location = useLocation()
   const authFetchRef = useRef(authFetch)
 
   useEffect(() => {
     authFetchRef.current = authFetch
   }, [authFetch])
 
-  /*
-   * Workout sessions live in the shared store, so logging or deleting a
-   * workout elsewhere updates this page without a reload. Only the exercise
-   * library is still fetched here.
-   */
+  // The dashboard context keeps its compact workout summary separate from
+  // the full history, which is loaded only when the History page is opened.
   const {
-    sessions: allSessions,
-    loading: sessionsLoading,
+    dashboardSessions,
+    dashboardLoading,
+    dashboardError,
+    totalDaysExercised,
+    latestEntry,
     notifyExerciseChange,
+    exerciseVersion,
   } = useWorkouts()
-  const [exercises, setExercises] = useState([])
-  const [exercisesLoading, setExercisesLoading] = useState(true)
+  const [exerciseData, setExerciseData] = useState({
+    userId: null,
+    items: [],
+    loaded: false,
+    error: '',
+  })
+  const exercises =
+    exerciseData.userId === user?.id
+      ? exerciseData.items
+      : EMPTY_EXERCISES
+  const exercisesLoading = Boolean(
+    user?.id &&
+      (exerciseData.userId !== user.id || !exerciseData.loaded)
+  )
+  const exerciseLoadError =
+    exerciseData.userId === user?.id ? exerciseData.error : ''
+  const favoriteIds =
+    favoriteData.userId === user?.id ? favoriteData.ids : []
+  const favoriteLoading = Boolean(
+    user?.id && favoriteData.userId !== user.id
+  )
+  const favoriteError =
+    favoriteData.userId === user?.id ? favoriteData.error : ''
 
-  const pageLoading = exercisesLoading || sessionsLoading
+  const updateExercises = useCallback(
+    (update) => {
+      setExerciseData((previous) => {
+        const currentItems =
+          previous.userId === user?.id ? previous.items : []
+        return {
+          userId: user?.id,
+          items:
+            typeof update === 'function' ? update(currentItems) : update,
+          loaded: true,
+          error: '',
+        }
+      })
+    },
+    [user?.id],
+  )
 
   const username =
     user?.user_metadata?.username ||
@@ -77,7 +121,7 @@ function DashboardPage() {
       if (response.ok) {
         const data = await response.json()
 
-        setExercises((prev) => [
+        updateExercises((prev) => [
           ...prev,
           data.exercise || data,
         ])
@@ -121,7 +165,7 @@ function DashboardPage() {
       )
 
       if (response.ok) {
-        setExercises((prev) =>
+        updateExercises((prev) =>
           prev.filter((item) => item.id !== exercise.id)
         )
         notifyExerciseChange()
@@ -141,14 +185,14 @@ function DashboardPage() {
   }
 
   useEffect(() => {
-    const loadExercises = async () => {
-      if (!session?.access_token) {
-        setExercisesLoading(false)
-        return
-      }
+    if (!location.pathname.startsWith('/dashboard') || !session?.access_token) {
+      return
+    }
 
+    let active = true
+    const loadExercises = async () => {
       try {
-        const response = await authFetch('/exercises', {
+        const response = await authFetchRef.current('/exercises', {
           headers: {
             Authorization: `Bearer ${session.access_token}`,
           },
@@ -156,34 +200,116 @@ function DashboardPage() {
 
         if (response.ok) {
           const result = await response.json()
-          setExercises(result.exercises || [])
+          if (active) {
+            setExerciseData({
+              userId: user?.id,
+              items: result.exercises || [],
+              loaded: true,
+              error: '',
+            })
+          }
+        } else {
+          throw new Error('Failed to load exercises.')
         }
-      } catch {
-        // Exercise load error handled silently
-      } finally {
-        setExercisesLoading(false)
+      } catch (error) {
+        console.error('Failed to load exercises:', error)
+        if (active) {
+          setExerciseData({
+            userId: user?.id,
+            items: [],
+            loaded: true,
+            error: 'Unable to load exercises.',
+          })
+        }
       }
     }
 
     loadExercises()
-  }, [session])
+    return () => {
+      active = false
+    }
+  }, [session, location.pathname, user?.id, exerciseVersion])
+
+  useEffect(() => {
+    if (!location.pathname.startsWith('/dashboard') || !session?.access_token) {
+      return
+    }
+
+    let active = true
+    const loadFavorites = async () => {
+      try {
+        const response = await authFetchRef.current('/exercise-favorites')
+        if (!response.ok) throw new Error('Failed to load pinned exercises.')
+        const result = await response.json()
+        if (active) {
+          setFavoriteData({
+            userId: user.id,
+            ids: result.exercise_ids || [],
+            error: '',
+          })
+        }
+      } catch (error) {
+        console.error('Failed to load pinned exercises:', error)
+        if (active) {
+          setFavoriteData({
+            userId: user.id,
+            ids: [],
+            error: 'Unable to load pinned exercises.',
+          })
+        }
+      }
+    }
+
+    loadFavorites()
+    return () => {
+      active = false
+    }
+  }, [session, location.pathname, user?.id])
+
+  const handleToggleFavorite = async (exercise) => {
+    if (favoriteBusyIds.includes(exercise.id)) return
+
+    const wasPinned = favoriteIds.includes(exercise.id)
+    const nextIds = wasPinned
+      ? favoriteIds.filter((id) => id !== exercise.id)
+      : [...favoriteIds, exercise.id]
+    setFavoriteData({ userId: user.id, ids: nextIds, error: '' })
+    setFavoriteBusyIds((ids) => [...ids, exercise.id])
+
+    try {
+      const response = await authFetch(
+        `/exercise-favorites/${encodeURIComponent(exercise.id)}`,
+        { method: wasPinned ? 'DELETE' : 'PUT' },
+      )
+      if (!response.ok) throw new Error('Failed to update pinned exercises.')
+    } catch (error) {
+      console.error('Failed to update pinned exercise:', error)
+      setFavoriteData((previous) => {
+        const ids =
+          previous.userId === user?.id ? previous.ids : []
+        return {
+          userId: user?.id,
+          ids: wasPinned
+            ? [...new Set([...ids, exercise.id])]
+            : ids.filter((id) => id !== exercise.id),
+          error: 'Could not update pinned exercises. Please try again.',
+        }
+      })
+    } finally {
+      setFavoriteBusyIds((ids) => ids.filter((id) => id !== exercise.id))
+    }
+  }
 
   /*
-   * Today's session and the total number of training days, derived from the
-   * shared sessions. They recompute whenever a workout is logged or deleted.
+   * Today's summary comes from the compact dashboard response.
    */
   const todaySession = useMemo(() => {
     const todayKey = toLocalDateKey(new Date())
 
     return (
-      allSessions.find((sessionItem) => sessionItem.date === todayKey) || null
+      dashboardSessions.find((sessionItem) => sessionItem.date === todayKey) || null
     )
-  }, [allSessions])
-
-  const totalDaysExercised = useMemo(
-    () => new Set(allSessions.map((sessionItem) => sessionItem.date)).size,
-    [allSessions]
-  )
+  }, [dashboardSessions])
 
   const sortedExercises = useMemo(
     () => sortExercisesByCategory(exercises),
@@ -195,7 +321,7 @@ function DashboardPage() {
    * (no extra request). The week starts on Sunday.
    */
   const { weekStats, calendarDays, calendarTrained } = useDashboardCalendar(
-    allSessions,
+    dashboardSessions,
     daysBeforeWeek
   )
   const { weekScrollRef, loadEarlierDays } = useDashboardWeekScroll(
@@ -208,118 +334,48 @@ function DashboardPage() {
    <PageBackground>
     <LiquidGlassDefs />
     <div className="dash-page">
-      {pageLoading ? (
-        <main
-          className="dash-shell dash-loading-shell"
-          aria-label="Loading dashboard"
-          aria-busy="true"
-        >
-          <div className="dash-loading-header" aria-hidden="true">
-            <span className="dash-skeleton dash-skeleton-title" />
-            <span className="dash-skeleton dash-skeleton-subtitle" />
-          </div>
+      <main className="dash-shell">
+        <DashboardHeaderSection username={username} />
 
-          <section className="dash-stats" aria-label="Loading overview">
-            <article
-              className="dash-stat dash-loading-stat"
-              data-tone="orange"
-              aria-hidden="true"
-            >
-              <span className="dash-loading-lines">
-                <span className="dash-skeleton dash-skeleton-label" />
-                <span className="dash-skeleton dash-skeleton-value" />
-                <span className="dash-skeleton dash-skeleton-unit" />
-              </span>
-            </article>
-            <article className="dash-stat dash-loading-stat" data-tone="teal">
-              <div className="dash-loading-indicator">
-                <LoadingSpinner size={44} label="Loading dashboard..." />
-                <span className="dash-loading-tagline">
-                  Make muscles, not excuses
-                </span>
-              </div>
-            </article>
-            <article
-              className="dash-stat dash-loading-stat"
-              data-tone="indigo"
-              aria-hidden="true"
-            >
-              <span className="dash-loading-lines">
-                <span className="dash-skeleton dash-skeleton-label" />
-                <span className="dash-skeleton dash-skeleton-value" />
-                <span className="dash-skeleton dash-skeleton-unit" />
-              </span>
-            </article>
-          </section>
+        <DashboardOverviewSection
+          loading={dashboardLoading}
+          error={dashboardError}
+          todaySession={todaySession}
+          totalDaysExercised={totalDaysExercised}
+          exerciseCount={exercises.length}
+          exerciseCountLoading={exercisesLoading}
+          latestEntry={latestEntry}
+        />
 
-          <section className="dash-loading-section" aria-hidden="true">
-            <div className="dash-loading-section-head">
-              <span className="dash-skeleton dash-skeleton-section-title" />
-              <span className="dash-skeleton dash-skeleton-toggle" />
-            </div>
-            <div className="dash-card dash-loading-calendar">
-              <span className="dash-skeleton dash-skeleton-label" />
-              <span className="dash-skeleton dash-skeleton-value" />
-              <span className="dash-skeleton dash-skeleton-progress" />
-              <div className="dash-loading-week">
-                {Array.from({ length: 7 }, (_, index) => (
-                  <span className="dash-skeleton" key={index} />
-                ))}
-              </div>
-            </div>
-          </section>
+        <DashboardCalendarSection
+          loading={dashboardLoading}
+          calendarDays={calendarDays}
+          calendarExpanded={calendarExpanded}
+          calendarTrained={calendarTrained}
+          loadEarlierDays={loadEarlierDays}
+          setCalendarExpanded={setCalendarExpanded}
+          weekScrollRef={weekScrollRef}
+          weekStats={weekStats}
+        />
 
-          <section className="dash-loading-section" aria-hidden="true">
-            <div className="dash-loading-section-head">
-              <span className="dash-skeleton dash-skeleton-section-title" />
-              <span className="dash-skeleton dash-skeleton-toggle" />
-            </div>
-            <div className="dash-loading-library">
-              {Array.from({ length: 4 }, (_, index) => (
-                <div className="dash-row dash-loading-exercise" key={index}>
-                  <span className="dash-skeleton dash-skeleton-exercise-icon" />
-                  <span className="dash-skeleton dash-skeleton-exercise-name" />
-                </div>
-              ))}
-            </div>
-          </section>
-        </main>
-      ) : (
-        <main className="dash-shell">
-
-          <DashboardHeaderSection username={username} />
-
-          <DashboardOverviewSection
-            todaySession={todaySession}
-            totalDaysExercised={totalDaysExercised}
-            exerciseCount={exercises.length}
-          />
-
-
-          <DashboardCalendarSection
-            calendarDays={calendarDays}
-            calendarExpanded={calendarExpanded}
-            calendarTrained={calendarTrained}
-            loadEarlierDays={loadEarlierDays}
-            setCalendarExpanded={setCalendarExpanded}
-            weekScrollRef={weekScrollRef}
-            weekStats={weekStats}
-          />
-
-
-          <DashboardExerciseSection
-            exercises={exercises}
-            sortedExercises={sortedExercises}
-            user={user}
-            handleDeleteExercise={handleDeleteExercise}
-            deletingExerciseId={deletingExerciseId}
-            form={form}
-            handleChange={handleChange}
-            handleCreateExercise={handleCreateExercise}
-          />
-
-        </main>
-      )}
+        <DashboardExerciseSection
+          exercises={exercises}
+          sortedExercises={sortedExercises}
+          user={user}
+          handleDeleteExercise={handleDeleteExercise}
+          deletingExerciseId={deletingExerciseId}
+          form={form}
+          handleChange={handleChange}
+          handleCreateExercise={handleCreateExercise}
+          loading={exercisesLoading}
+          loadError={exerciseLoadError}
+          favoriteIds={favoriteIds}
+          favoriteBusyIds={favoriteBusyIds}
+          favoriteLoading={favoriteLoading}
+          favoriteError={favoriteError}
+          onToggleFavorite={handleToggleFavorite}
+        />
+      </main>
     </div>
    </PageBackground>
   )

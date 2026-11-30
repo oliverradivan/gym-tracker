@@ -24,6 +24,8 @@ The numbered sequence is:
    workouts, and workout logs.
 7. `0007_persistent_auth_rate_limits.sql` — stores authentication rate-limit
    windows atomically in Supabase.
+8. `0008_user_exercise_favorites.sql` — stores account-owned pinned exercises
+   with row-level security.
 
 After rebuilding a fresh project, verify the result against the live database:
 compare every table's columns and types, foreign keys and other constraints,

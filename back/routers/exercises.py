@@ -3,6 +3,7 @@ import re
 from fastapi import APIRouter, Depends, HTTPException
 from ..data_access import get_admin_client
 from ..data import exercises as exercise_data
+from ..data import exercise_favorites
 from ..dependencies import UserContext, get_current_user_context
 from ..exercise_categories import (
     CARDIO_CATEGORY,
@@ -67,6 +68,44 @@ def list_exercises(
     result = exercise_data.list_visible_exercises(client, user.id)
 
     return {"exercises": [serialize_exercise(exercise) for exercise in (result.data or [])]}
+
+
+@router.get("/exercise-favorites")
+def list_favorite_exercises(
+    user_context: UserContext = Depends(get_current_user_context),
+):
+    client, user = user_context
+    result = exercise_favorites.list_user_favorite_exercises(client, user.id)
+    return {"exercise_ids": [row["exercise_id"] for row in (result.data or [])]}
+
+
+@router.put("/exercise-favorites/{exercise_id}")
+def pin_exercise(
+    exercise_id: str,
+    user_context: UserContext = Depends(get_current_user_context),
+):
+    client, user = user_context
+    existing = exercise_data.get_exercise(
+        client,
+        exercise_id,
+        "id",
+        "Failed to verify exercise",
+    )
+    if not existing.data:
+        raise HTTPException(status_code=404, detail="Exercise not found.")
+
+    exercise_favorites.add_user_favorite_exercise(client, user.id, exercise_id)
+    return {"exercise_id": exercise_id, "pinned": True}
+
+
+@router.delete("/exercise-favorites/{exercise_id}")
+def unpin_exercise(
+    exercise_id: str,
+    user_context: UserContext = Depends(get_current_user_context),
+):
+    client, user = user_context
+    exercise_favorites.remove_user_favorite_exercise(client, user.id, exercise_id)
+    return {"exercise_id": exercise_id, "pinned": False}
 
 
 @router.post("/exercises")

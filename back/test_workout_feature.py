@@ -17,6 +17,7 @@ from back.schemas import ExercisePayload, WorkoutLogPayload
 
 build_progress_series = sessions.build_progress_series
 build_session_summary = sessions.build_session_summary
+build_dashboard_summary = sessions.build_dashboard_summary
 normalize_exercise_name = exercises.normalize_exercise_name
 serialize_exercise = exercises.serialize_exercise
 validate_workout_log_payload = exercises.validate_workout_log_payload
@@ -65,6 +66,143 @@ def test_build_session_summary_groups_by_date_and_sums_volume():
         {"date": "2026-01-01", "total_volume": 700, "entries": [
             {"log_id": "b1", "exercise_id": "ex-2", "exercise_name": "Squat", "exercise_category": "Leg", "weight": 70, "reps": 10, "volume": 700, "duration_seconds": None},
         ]},
+    ]
+
+
+def test_build_dashboard_summary_returns_compact_sessions_and_latest_entry():
+    rows = [
+        {
+            "id": "latest-set",
+            "exercise_id": "ex-cardio",
+            "log_date": "2026-01-03",
+            "duration_seconds": 1930,
+            "exercises": {"name": "Run", "category": "Cardio"},
+        },
+        {
+            "id": "strength-set",
+            "exercise_id": "ex-push",
+            "log_date": "2026-01-03",
+            "weight": 50,
+            "reps": 8,
+            "exercises": {"name": "Bench Press", "category": "Push"},
+        },
+        {
+            "id": "older-set",
+            "exercise_id": "ex-leg",
+            "log_date": "2026-01-01",
+            "weight": 70,
+            "reps": 10,
+            "exercises": {"name": "Squat", "category": "Leg"},
+        },
+    ]
+
+    assert build_dashboard_summary(rows) == {
+        "sessions": [
+            {"date": "2026-01-03", "total_volume": 400, "category": "Cardio"},
+            {"date": "2026-01-01", "total_volume": 700, "category": "Leg"},
+        ],
+        "total_days_exercised": 2,
+        "latest_entry": {
+            "date": "2026-01-03",
+            "exercise_id": "ex-cardio",
+            "exercise_name": "Run",
+            "exercise_category": "Cardio",
+            "weight": None,
+            "reps": None,
+            "duration_seconds": 1930,
+        },
+    }
+
+
+def test_workout_dashboard_endpoint_returns_compact_summary(monkeypatch):
+    database = SimpleNamespace()
+    monkeypatch.setattr(
+        sessions.workout_logs,
+        "list_user_dashboard_logs",
+        lambda client, user_id: SimpleNamespace(data=[
+            {
+                "id": "set-1",
+                "exercise_id": "ex-1",
+                "log_date": "2026-01-03",
+                "weight": 40,
+                "reps": 5,
+                "exercises": {"name": "Press", "category": "Push"},
+            },
+        ]),
+    )
+    monkeypatch.setitem(
+        app.dependency_overrides,
+        get_current_user_context,
+        lambda: (database, SimpleNamespace(id="user-1")),
+    )
+
+    response = TestClient(app).get("/api/workout-dashboard")
+
+    assert response.status_code == 200
+    assert response.json() == {
+        "sessions": [
+            {"date": "2026-01-03", "total_volume": 200, "category": "Push"},
+        ],
+        "total_days_exercised": 1,
+        "latest_entry": {
+            "date": "2026-01-03",
+            "exercise_id": "ex-1",
+            "exercise_name": "Press",
+            "exercise_category": "Push",
+            "weight": 40,
+            "reps": 5,
+            "duration_seconds": None,
+        },
+    }
+
+
+def test_exercise_favorite_routes_are_user_scoped_and_idempotent(monkeypatch):
+    database = SimpleNamespace()
+    user = SimpleNamespace(id="user-1")
+    saved = []
+    monkeypatch.setattr(
+        exercises.exercise_data,
+        "get_exercise",
+        lambda *_args: SimpleNamespace(data=[{"id": "exercise-1"}]),
+    )
+    monkeypatch.setattr(
+        exercises.exercise_favorites,
+        "list_user_favorite_exercises",
+        lambda client, user_id: SimpleNamespace(data=[
+            {"exercise_id": "exercise-1"},
+        ]),
+    )
+    monkeypatch.setattr(
+        exercises.exercise_favorites,
+        "add_user_favorite_exercise",
+        lambda client, user_id, exercise_id: saved.append(
+            ("pin", user_id, exercise_id)
+        ),
+    )
+    monkeypatch.setattr(
+        exercises.exercise_favorites,
+        "remove_user_favorite_exercise",
+        lambda client, user_id, exercise_id: saved.append(
+            ("unpin", user_id, exercise_id)
+        ),
+    )
+    monkeypatch.setitem(
+        app.dependency_overrides,
+        get_current_user_context,
+        lambda: (database, user),
+    )
+
+    client = TestClient(app)
+    list_response = client.get("/api/exercise-favorites")
+    pin_response = client.put("/api/exercise-favorites/exercise-1")
+    unpin_response = client.delete("/api/exercise-favorites/exercise-1")
+
+    assert list_response.json() == {"exercise_ids": ["exercise-1"]}
+    assert pin_response.json() == {"exercise_id": "exercise-1", "pinned": True}
+    assert unpin_response.json() == {"exercise_id": "exercise-1", "pinned": False}
+    assert saved == [
+        ("pin", "user-1", "exercise-1"),
+        ("unpin", "user-1", "exercise-1"),
     ]
 
 

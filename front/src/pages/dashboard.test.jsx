@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 
@@ -17,7 +17,11 @@ vi.mock('../context/authContext', () => ({
 
 vi.mock('../context/WorkoutsContext', () => ({
   useWorkouts: () => ({
-    sessions: [],
+    dashboardSessions: [],
+    dashboardLoading: false,
+    dashboardError: '',
+    totalDaysExercised: 0,
+    latestEntry: null,
     loading: false,
     notifyExerciseChange: mocks.notifyExerciseChange,
   }),
@@ -30,6 +34,21 @@ afterEach(() => {
   vi.restoreAllMocks()
   mocks.authFetch.mockReset()
   mocks.notifyExerciseChange.mockReset()
+})
+
+beforeEach(() => {
+  Object.defineProperty(window, 'matchMedia', {
+    configurable: true,
+    value: vi.fn().mockImplementation((media) => ({
+      matches: false,
+      media,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    })),
+  })
 })
 
 describe('dashboard exercise creation', () => {
@@ -87,5 +106,41 @@ describe('dashboard exercise creation', () => {
       expect(alert).toHaveBeenCalledWith('exercise already exists')
     })
     expect(mocks.notifyExerciseChange).not.toHaveBeenCalled()
+  })
+
+  it('pins an exercise and opens its quick-log form', async () => {
+    mocks.authFetch.mockImplementation(async (path, options) => {
+      if (path === '/exercises') {
+        return {
+          ok: true,
+          json: async () => ({
+            exercises: [
+              { id: 'exercise-1', name: 'Bench Press', category: 'Push' },
+            ],
+          }),
+        }
+      }
+      if (path === '/exercise-favorites') {
+        return { ok: true, json: async () => ({ exercise_ids: [] }) }
+      }
+      if (path === '/exercise-favorites/exercise-1' && options.method === 'PUT') {
+        return { ok: true }
+      }
+      throw new Error(`Unexpected request: ${path}`)
+    })
+
+    render(
+      <MemoryRouter initialEntries={['/dashboard']}>
+        <DashboardPage />
+      </MemoryRouter>
+    )
+
+    const pinButton = await screen.findByRole('button', { name: 'Pin Bench Press' })
+    fireEvent.click(pinButton)
+
+    const quickLogLink = await screen.findByRole('link', {
+      name: 'Quick log Bench Press',
+    })
+    expect(quickLogLink.getAttribute('href')).toBe('/logworkout')
   })
 })

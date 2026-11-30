@@ -66,6 +66,19 @@ def list_user_session_logs(client: Client, user_id: str):
     )
 
 
+def list_user_dashboard_logs(client: Client, user_id: str):
+    return execute_query(
+        _user_logs_query(
+            client,
+            user_id,
+            "id, exercise_id, log_date, weight, reps, duration_seconds, created_at, exercises(name, category)",
+        )
+        .order("log_date", desc=True)
+        .order("created_at", desc=True),
+        "Failed to load dashboard workouts",
+    )
+
+
 def list_user_exercise_progress(
     client: Client,
     user_id: str,

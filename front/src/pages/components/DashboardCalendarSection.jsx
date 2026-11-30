@@ -9,11 +9,36 @@ export default function DashboardCalendarSection({
   setCalendarExpanded,
   weekScrollRef,
   weekStats,
+  loading = false,
   weeklyGoal = 7,
 }) {
   const trainedCount = calendarExpanded ? calendarTrained : weekStats.trained
   const target = calendarExpanded ? 30 : weeklyGoal
   const percent = Math.min(100, Math.max(0, (trainedCount / target) * 100))
+
+  if (loading) {
+    return (
+      <section aria-labelledby="dash-week-title" aria-busy="true">
+        <div className="dash-section-head">
+          <h2 id="dash-week-title" className="dash-section-title">
+            Your week at a glance
+          </h2>
+        </div>
+        <div className="dash-week-cards" aria-hidden="true">
+          <article className="dash-card dash-loading-calendar">
+            <span className="dash-skeleton dash-skeleton-label" />
+            <span className="dash-skeleton dash-skeleton-value" />
+            <span className="dash-skeleton dash-skeleton-progress" />
+            <div className="dash-loading-week">
+              {Array.from({ length: 7 }, (_, index) => (
+                <span className="dash-skeleton" key={index} />
+              ))}
+            </div>
+          </article>
+        </div>
+      </section>
+    )
+  }
 
   return (
     <section aria-labelledby="dash-week-title">

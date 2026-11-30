@@ -126,6 +126,68 @@ def build_session_summary(rows):
     return result
 
 
+def build_dashboard_summary(rows):
+    grouped = {}
+    latest_entry = None
+
+    for row in rows or []:
+        date_value = row.get("log_date")
+        if not date_value:
+            continue
+
+        exercise = row.get("exercises")
+        category = normalize_exercise_category(
+            exercise.get("category") if isinstance(exercise, dict) else None
+        )
+        session = grouped.setdefault(
+            date_value,
+            {"date": date_value, "total_volume": 0.0, "categories": {}},
+        )
+        session["categories"][category] = (
+            session["categories"].get(category, 0) + 1
+        )
+
+        if category != CARDIO_CATEGORY:
+            session["total_volume"] += float(row.get("weight") or 0) * float(
+                row.get("reps") or 0
+            )
+
+        if latest_entry is None:
+            latest_entry = {
+                "date": date_value,
+                "exercise_id": row.get("exercise_id"),
+                "exercise_name": (
+                    exercise.get("name") if isinstance(exercise, dict) else None
+                )
+                or "Unknown Exercise",
+                "exercise_category": category,
+                "weight": row.get("weight"),
+                "reps": row.get("reps"),
+                "duration_seconds": row.get("duration_seconds"),
+            }
+
+    sessions = []
+    for session in sorted(grouped.values(), key=lambda item: item["date"], reverse=True):
+        category = max(
+            session["categories"],
+            key=session["categories"].get,
+        )
+        volume = session["total_volume"]
+        sessions.append(
+            {
+                "date": session["date"],
+                "total_volume": int(volume) if volume.is_integer() else volume,
+                "category": category,
+            }
+        )
+
+    return {
+        "sessions": sessions,
+        "total_days_exercised": len(sessions),
+        "latest_entry": latest_entry,
+    }
+
+
 @router.get("/workout-sessions")
 def get_workout_sessions(
     user_context: UserContext = Depends(get_current_user_context),
@@ -135,6 +197,15 @@ def get_workout_sessions(
     result = workout_logs.list_user_session_logs(client, user.id)
 
     return {"sessions": build_session_summary(result.data or [])}
+
+
+@router.get("/workout-dashboard")
+def get_workout_dashboard(
+    user_context: UserContext = Depends(get_current_user_context),
+):
+    client, user = user_context
+    result = workout_logs.list_user_dashboard_logs(client, user.id)
+    return build_dashboard_summary(result.data or [])
 
 
 @router.get("/workout-logs/progress")

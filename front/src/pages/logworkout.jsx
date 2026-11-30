@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/authContext'
 import { useWorkouts } from '../context/WorkoutsContext'
 import {
@@ -35,7 +35,9 @@ const buildInitialForm = () => ({
 })
 
 function LogWorkoutPage() {
+  const location = useLocation()
   const [form, setForm] = useState(buildInitialForm)
+  const [lastAppliedLocationKey, setLastAppliedLocationKey] = useState(null)
   const [exerciseOptions, setExerciseOptions] = useState([])
   const [message, setMessage] = useState('')
   const [selectOpen, setSelectOpen] = useState(false)
@@ -55,6 +57,7 @@ function LogWorkoutPage() {
 
   useEffect(() => {
     const loadExercises = async () => {
+      if (!location.pathname.startsWith('/logworkout')) return
       if (!session?.access_token) return
 
       try {
@@ -73,7 +76,29 @@ function LogWorkoutPage() {
     }
 
     loadExercises()
-  }, [session, exerciseVersion])
+  }, [session, exerciseVersion, location.pathname])
+
+  if (
+    location.key !== lastAppliedLocationKey &&
+    location.pathname.startsWith('/logworkout')
+  ) {
+    setLastAppliedLocationKey(location.key)
+    const repeatEntry = location.state?.repeatEntry
+    const exerciseId = repeatEntry?.exercise_id || location.state?.exerciseId
+
+    if (exerciseId) {
+      const duration = Number(repeatEntry?.duration_seconds) || 0
+      setForm((previous) => ({
+        ...previous,
+        exercise_id: exerciseId,
+        weight: repeatEntry?.weight ?? '',
+        reps: repeatEntry?.reps ?? '',
+        hours: String(Math.floor(duration / 3600)),
+        minutes: String(Math.floor((duration % 3600) / 60)),
+        seconds: String(duration % 60),
+      }))
+    }
+  }
 
   const handleChange = (event) => {
     const { name, value } = event.target

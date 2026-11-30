@@ -18,10 +18,12 @@ export default function DashboardOverviewSection({
   todaySession,
   totalDaysExercised,
   exerciseCount,
-  // Set this to your real "Log workout" route.
-  logHref = '/log',
+  loading = false,
+  error = '',
+  exerciseCountLoading = false,
+  latestEntry = null,
 }) {
-  const hasToday = Boolean(todaySession)
+  const hasToday = !loading && Boolean(todaySession)
 
   return (
     <section className="dash-stats" aria-label="Overview">
@@ -33,10 +35,10 @@ export default function DashboardOverviewSection({
         </span>
         <span className="dash-stat-label">Today</span>
         <strong className="dash-stat-value">
-          {hasToday ? formatVolume(todaySession.total_volume) : '–'}
+          {loading ? '–' : hasToday ? formatVolume(todaySession.total_volume) : '–'}
         </strong>
         <span className="dash-stat-unit">
-          {hasToday ? 'kg lifted' : 'not logged yet'}
+          {loading ? 'Loading summary' : hasToday ? 'kg lifted' : 'not logged yet'}
         </span>
       </article>
 
@@ -48,9 +50,15 @@ export default function DashboardOverviewSection({
           </DashboardIcon>
         </span>
         <span className="dash-stat-label">Trained</span>
-        <strong className="dash-stat-value">{totalDaysExercised}</strong>
+        <strong className="dash-stat-value">
+          {loading ? '–' : totalDaysExercised}
+        </strong>
         <span className="dash-stat-unit">
-          {totalDaysExercised === 1 ? 'day logged' : 'days logged'}
+          {loading
+            ? 'Loading summary'
+            : totalDaysExercised === 1
+              ? 'day logged'
+              : 'days logged'}
         </span>
       </article>
 
@@ -64,13 +72,19 @@ export default function DashboardOverviewSection({
           </DashboardIcon>
         </span>
         <span className="dash-stat-label">Library</span>
-        <strong className="dash-stat-value">{exerciseCount}</strong>
+        <strong className="dash-stat-value">
+          {exerciseCountLoading ? '–' : exerciseCount}
+        </strong>
         <span className="dash-stat-unit">
-          {exerciseCount === 1 ? 'exercise' : 'exercises'}
+          {exerciseCountLoading
+            ? 'Loading library'
+            : exerciseCount === 1
+              ? 'exercise'
+              : 'exercises'}
         </span>
       </article>
 
-      {!hasToday && (
+      {!loading && !hasToday && (
         <aside className="dash-nudge" aria-label="Log today's workout">
           <div>
             <p className="dash-nudge-title">Nothing logged yet today</p>
@@ -80,6 +94,28 @@ export default function DashboardOverviewSection({
             Log a workout
           </Link>
         </aside>
+      )}
+
+      {!loading && latestEntry && (
+        <aside className="dash-nudge dash-repeat-nudge" aria-label="Repeat your last exercise">
+          <div>
+            <p className="dash-nudge-title">Last: {latestEntry.exercise_name}</p>
+            <p className="dash-nudge-sub">Pick up where you left off.</p>
+          </div>
+          <Link
+            to="/logworkout"
+            state={{ repeatEntry: latestEntry }}
+            className="dash-btn"
+          >
+            Repeat last exercise
+          </Link>
+        </aside>
+      )}
+
+      {error && (
+        <p className="dash-load-error" role="status">
+          {error}
+        </p>
       )}
     </section>
   )

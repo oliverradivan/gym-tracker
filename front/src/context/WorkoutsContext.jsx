@@ -10,6 +10,11 @@ export function WorkoutsProvider({ children }) {
   const [sessions, setSessions] = useState([])
   const [sessionsLoadedFor, setSessionsLoadedFor] = useState(null)
   const [sessionsError, setSessionsError] = useState('')
+  const [dashboardSessions, setDashboardSessions] = useState([])
+  const [dashboardLoadedFor, setDashboardLoadedFor] = useState(null)
+  const [dashboardError, setDashboardError] = useState('')
+  const [totalDaysExercised, setTotalDaysExercised] = useState(0)
+  const [latestEntry, setLatestEntry] = useState(null)
   // Bumps whenever a workout is logged or deleted, so pages that keep
   // their own fetches (like Progress) know when to refetch.
   const [version, setVersion] = useState(0)
@@ -23,7 +28,7 @@ export function WorkoutsProvider({ children }) {
     authFetchRef.current = authFetch
   }, [authFetch])
 
-  const refresh = useCallback(async () => {
+  const refreshSessions = useCallback(async () => {
     const requestUserId = currentUserIdRef.current
     if (!requestUserId) return
     try {
@@ -43,6 +48,39 @@ export function WorkoutsProvider({ children }) {
     }
   }, [])
 
+  const refreshDashboard = useCallback(async () => {
+    const requestUserId = currentUserIdRef.current
+    if (!requestUserId) return
+
+    try {
+      const res = await authFetchRef.current('/workout-dashboard')
+      if (!res.ok) throw new Error('Failed to load dashboard workouts.')
+      const data = await res.json()
+      if (currentUserIdRef.current !== requestUserId) return
+      setDashboardSessions(data.sessions || [])
+      setTotalDaysExercised(data.total_days_exercised || 0)
+      setLatestEntry(data.latest_entry || null)
+      setDashboardError('')
+      setDashboardLoadedFor(requestUserId)
+    } catch (err) {
+      console.error(err)
+      if (currentUserIdRef.current === requestUserId) {
+        setDashboardError('Unable to load workout summary.')
+        setDashboardLoadedFor(requestUserId)
+      }
+    }
+  }, [])
+
+  const loadSessions = useCallback(async () => {
+    if (
+      sessionsLoadedFor === currentUserIdRef.current &&
+      !sessionsError
+    ) {
+      return
+    }
+    await refreshSessions()
+  }, [refreshSessions, sessionsError, sessionsLoadedFor])
+
   const notifyExerciseChange = useCallback(() => {
     setExerciseVersion((current) => current + 1)
   }, [])
@@ -52,15 +90,15 @@ export function WorkoutsProvider({ children }) {
   useEffect(() => {
     currentUserIdRef.current = userId
     if (userId) {
-      refresh()
-    } else {
-      setSessionsLoadedFor(null)
+      refreshDashboard()
     }
-  }, [userId, refresh])
+  }, [userId, refreshDashboard])
 
   const loading = Boolean(userId && sessionsLoadedFor !== userId)
+  const dashboardLoading = Boolean(userId && dashboardLoadedFor !== userId)
 
-  // Save a workout, then refetch so Dashboard, History and Progress all update
+  // Save a workout and refresh compact dashboard data. Full history is fetched
+  // only after History is opened, and refreshed in the background if loaded.
   const addLog = useCallback(
     async ({ exercise_id, log_date, weight, reps, duration_seconds }) => {
       const res = await authFetchRef.current('/workout-logs', {
@@ -72,10 +110,13 @@ export function WorkoutsProvider({ children }) {
         const err = await res.json().catch(() => ({}))
         throw new Error(err.detail || 'Failed to save workout.')
       }
-      await refresh()
+      await refreshDashboard()
+      if (sessionsLoadedFor === currentUserIdRef.current) {
+        void refreshSessions()
+      }
       setVersion((v) => v + 1)
     },
-    [refresh],
+    [refreshDashboard, refreshSessions, sessionsLoadedFor],
   )
 
   const deleteLog = useCallback(
@@ -87,10 +128,10 @@ export function WorkoutsProvider({ children }) {
         const err = await res.json().catch(() => ({}))
         throw new Error(err.detail || 'Failed to delete workout.')
       }
-      await refresh()
+      await Promise.all([refreshSessions(), refreshDashboard()])
       setVersion((v) => v + 1)
     },
-    [refresh],
+    [refreshDashboard, refreshSessions],
   )
 
   const value = useMemo(
@@ -98,15 +139,25 @@ export function WorkoutsProvider({ children }) {
       sessions: sessionsLoadedFor === userId ? sessions : [],
       loading,
       sessionsError,
+      refresh: refreshSessions,
+      loadSessions,
+      dashboardSessions:
+        dashboardLoadedFor === userId ? dashboardSessions : [],
+      dashboardLoading,
+      dashboardError,
+      totalDaysExercised:
+        dashboardLoadedFor === userId ? totalDaysExercised : 0,
+      latestEntry: dashboardLoadedFor === userId ? latestEntry : null,
       version,
       exerciseVersion,
-      refresh,
       addLog,
       deleteLog,
       notifyExerciseChange,
     }),
     [
-      sessions, sessionsLoadedFor, userId, loading, sessionsError, version, exerciseVersion, refresh,
+      sessions, sessionsLoadedFor, userId, loading, sessionsError, refreshSessions, loadSessions,
+      dashboardSessions, dashboardLoadedFor, dashboardLoading, dashboardError,
+      totalDaysExercised, latestEntry, version, exerciseVersion,
       addLog, deleteLog, notifyExerciseChange,
     ],
   )

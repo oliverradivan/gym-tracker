@@ -36,6 +36,8 @@ function daysBetween(start, end) {
 }
 
 function categoryForSession(session) {
+  if (session?.category) return getExerciseCategory(session)
+
   const counts = (session?.entries || []).reduce((result, entry) => {
     const category = getExerciseCategory(entry)
     result[category] = (result[category] || 0) + 1

@@ -85,6 +85,13 @@ describe('shared workout data', () => {
       const path = new URL(url, window.location.origin).pathname
       if (path === '/api/auth/login') return jsonResponse({ user, session })
       if (path === '/api/workout-sessions') return jsonResponse({ sessions })
+      if (path === '/api/workout-dashboard') {
+        return jsonResponse({
+          sessions: [{ date: '2026-10-06', total_volume: 400, category: 'Push' }],
+          total_days_exercised: 1,
+          latest_entry: null,
+        })
+      }
       if (path === '/api/exercises') return jsonResponse({ exercises: [] })
       throw new Error(`Unexpected request: ${url}`)
     })
@@ -102,10 +109,22 @@ describe('shared workout data', () => {
       fetchMock.mock.calls.map(([url]) => new URL(url, window.location.origin).pathname),
     ).toEqual([
       '/api/auth/login',
-      '/api/workout-sessions',
+      '/api/workout-dashboard',
     ])
-    await waitFor(() => expect(result.current.workouts.sessions).toEqual(sessions))
+    await waitFor(() =>
+      expect(result.current.workouts.dashboardSessions).toEqual([
+        { date: '2026-10-06', total_volume: 400, category: 'Push' },
+      ]),
+    )
+    expect(result.current.workouts.sessions).toEqual([])
     expect(fetchMock.mock.calls[1][1].headers.Authorization).toBe(`Bearer ${session.access_token}`)
+
+    await act(async () => {
+      await result.current.workouts.loadSessions()
+    })
+    expect(result.current.workouts.sessions).toEqual(sessions)
+    expect(new URL(fetchMock.mock.calls[2][0], window.location.origin).pathname)
+      .toBe('/api/workout-sessions')
   })
  
   it('updates subscribed exercise lists after add and delete', async () => {
@@ -118,7 +137,9 @@ describe('shared workout data', () => {
     let library = []
     const fetchMock = vi.fn(async (url) => {
       const path = new URL(url, window.location.origin).pathname
-      if (path === '/api/workout-sessions') return jsonResponse({ sessions: [] })
+      if (path === '/api/workout-dashboard') {
+        return jsonResponse({ sessions: [], total_days_exercised: 0 })
+      }
       if (path === '/api/exercises') return jsonResponse({ exercises: library })
       throw new Error(`Unexpected request: ${url}`)
     })
