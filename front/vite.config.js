@@ -11,7 +11,7 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.ico'],
+      includeAssets: ['dumbbell.svg'],
       workbox: {
         navigateFallbackDenylist: [/^\/api\//],
         runtimeCaching: [
