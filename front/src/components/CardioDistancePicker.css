@@ -1,0 +1,96 @@
+.cardio-distance-picker {
+  --distance-accent: #39904d;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 72px), 1fr));
+  gap: 10px;
+  width: min(100%, 720px);
+  margin-inline: auto;
+  padding: 4px;
+}
+
+.cardio-distance-button {
+  display: inline-flex;
+  min-width: 0;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 10px;
+  border: 1px solid color-mix(in srgb, var(--distance-accent) 38%, var(--border, #cbd5d1));
+  border-radius: 12px;
+  background: var(--card, #fff);
+  color: var(--foreground, #26332a);
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 650;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    color 140ms ease,
+    background-color 140ms ease,
+    border-color 140ms ease,
+    box-shadow 140ms ease,
+    transform 100ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cardio-distance-button:hover {
+  border-color: var(--distance-accent);
+  background: color-mix(in srgb, var(--distance-accent) 9%, var(--card, #fff));
+}
+
+.cardio-distance-button:active {
+  transform: scale(0.97);
+}
+
+.cardio-distance-button[aria-pressed='true'] {
+  border-color: var(--distance-accent);
+  background: var(--distance-accent);
+  color: #fff;
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--distance-accent) 18%, transparent),
+    0 4px 12px color-mix(in srgb, var(--distance-accent) 22%, transparent);
+}
+
+.cardio-distance-button[aria-pressed='true']:hover {
+  background: color-mix(in srgb, var(--distance-accent) 90%, #000);
+}
+
+.cardio-distance-button:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--distance-accent) 55%, transparent);
+  outline-offset: 2px;
+}
+
+.dark .cardio-distance-button {
+  border-color: color-mix(in srgb, var(--distance-accent) 42%, #59635c);
+  background: var(--card, #171a18);
+  color: var(--foreground, #f3f6f3);
+}
+
+.dark .cardio-distance-button:hover {
+  background: color-mix(in srgb, var(--distance-accent) 18%, var(--card, #171a18));
+}
+
+.dark .cardio-distance-button[aria-pressed='true'] {
+  border-color: var(--distance-accent);
+  background: var(--distance-accent);
+  color: #fff;
+}
+
+@media (max-width: 640px) {
+  .cardio-distance-picker {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .cardio-distance-button {
+    min-height: 48px;
+    padding-inline: 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cardio-distance-button {
+    transition: none;
+  }
+}

@@ -7,6 +7,7 @@ import {
   getPaceSecondsPerKm,
 } from '../lib/progressSummary'
 import { CARDIO_DISTANCES_KM } from '../lib/cardioDuration'
+import CardioDistancePicker from '../components/CardioDistancePicker'
 import {
   EXERCISE_CATEGORIES,
   getExerciseCategory,
@@ -411,20 +412,12 @@ function ProgressPage() {
         ) : (
           <>
             {category === EXERCISE_CATEGORIES.CARDIO && (
-              <div className="metric-toggle cardio-distance-toggle" role="group" aria-label="Cardio distance">
-                {cardioDistanceOptions.map(({ value, label }) => (
-                  <button
-                    key={label}
-                    type="button"
-                    className={selectedDistanceKm === value ? 'active' : ''}
-                    aria-pressed={selectedDistanceKm === value}
-                    aria-label={`Show ${label} progress`}
-                    onClick={() => setSelectedDistanceKm(value)}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
+              <CardioDistancePicker
+                options={cardioDistanceOptions}
+                selectedValue={selectedDistanceKm}
+                onSelect={setSelectedDistanceKm}
+                getButtonAriaLabel={(label) => `Show ${label} progress`}
+              />
             )}
 
             {displayedProgress.length === 0 ? (

@@ -63,7 +63,7 @@ describe('ProgressChartPanel render', () => {
     )
 
     expect(screen.getByText('Best pace')).toBeTruthy()
-    expect(screen.getByText('5:00 /km')).toBeTruthy()
+    expect(screen.getByText('5:00 min/km')).toBeTruthy()
     expect(screen.getByText('Actual pace (min/km)')).toBeTruthy()
   })
 

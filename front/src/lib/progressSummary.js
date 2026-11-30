@@ -17,7 +17,7 @@ export function getPaceSecondsPerKm(point) {
 export function formatPace(secondsPerKm) {
   const pace = Number(secondsPerKm)
   return Number.isFinite(pace) && pace > 0
-    ? `${formatDuration(Math.round(pace))} /km`
+    ? `${formatDuration(Math.round(pace))} min/km`
     : '–'
 }
 

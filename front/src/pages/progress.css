@@ -551,16 +551,6 @@
     0 4px 14px rgba(0, 0, 0, 0.22);
 }
 
-.cardio-distance-toggle {
-  width: 100%;
-  flex-wrap: wrap;
-}
-
-.cardio-distance-toggle button {
-  flex: 1 1 72px;
-  min-width: 72px;
-}
-
 .dark .metric-toggle button.active {
   color: #111214;
   background: linear-gradient(135deg, rgba(255, 255, 255, 0.96), rgba(235, 238, 245, 0.90));

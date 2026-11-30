@@ -13,7 +13,7 @@ describe('cardio pace helpers', () => {
 
   it('calculates and formats pace as minutes per kilometer', () => {
     expect(getPaceSecondsPerKm({ duration_seconds: 1500, distance_km: 5 })).toBe(300)
-    expect(formatPace(300)).toBe('5:00 /km')
+    expect(formatPace(300)).toBe('5:00 min/km')
   })
 
   it('ignores entries without valid distance and selects the fastest pace', () => {

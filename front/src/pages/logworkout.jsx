@@ -13,6 +13,7 @@ import {
 } from '../lib/cardioDuration'
 import { sortExercisesByCategory } from '../utils/exerciseSorting'
 import { formatPace } from '../lib/progressSummary'
+import CardioDistancePicker from '../components/CardioDistancePicker'
 import { useClickOutside } from '../hooks/useClickOutside'
 import LoadingSpinner from '@/components/LoadingSpinner'
 import './logworkout.css'
@@ -306,19 +307,17 @@ function LogWorkoutPage() {
                 </div>
                 <div className="field">
                   <span className="field-label">Distance</span>
-                  <div className="duration-inputs" role="group" aria-label="Distance in kilometers">
-                    {CARDIO_DISTANCES_KM.map((distance) => (
-                      <button
-                        key={distance}
-                        type="button"
-                        className={`dash-btn${Number(form.distanceKm) === distance ? ' selected' : ''}`}
-                        aria-pressed={Number(form.distanceKm) === distance}
-                        onClick={() => setForm((previous) => ({ ...previous, distanceKm: String(distance) }))}
-                      >
-                        {distance} km
-                      </button>
-                    ))}
-                  </div>
+                  <CardioDistancePicker
+                    options={CARDIO_DISTANCES_KM.map((distance) => ({
+                      value: distance,
+                      label: `${distance} km`,
+                    }))}
+                    selectedValue={Number(form.distanceKm) || null}
+                    onSelect={(distance) => setForm((previous) => ({
+                      ...previous,
+                      distanceKm: String(distance),
+                    }))}
+                  />
                   {previewPace && <span className="field-hint">Pace: {previewPace}</span>}
                 </div>
               </>
