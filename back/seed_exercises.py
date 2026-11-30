@@ -3,9 +3,16 @@ import os
 from postgrest.exceptions import APIError
 from supabase import create_client
 
-from .exercise_categories import LEG_CATEGORY, PULL_CATEGORY, PUSH_CATEGORY
+from .exercise_categories import (
+    CARDIO_CATEGORY,
+    LEG_CATEGORY,
+    PULL_CATEGORY,
+    PUSH_CATEGORY,
+)
 
 EXERCISES = [
+    {"name": "Cardio", "category": CARDIO_CATEGORY},
+
     # Push exercises
     {"name": "Bench Press", "category": PUSH_CATEGORY},
     {"name": "Smith Bench Press", "category": PUSH_CATEGORY},

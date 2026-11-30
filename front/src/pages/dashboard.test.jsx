@@ -67,6 +67,7 @@ describe('dashboard exercise creation', () => {
     expect(categoryButton.className).toBe('custom-select-trigger')
 
     fireEvent.click(categoryButton)
+    expect(screen.queryByText('Cardio')).toBeNull()
     fireEvent.mouseDown(screen.getByText('Pull'))
 
     expect(categoryButton.className).toBe('custom-select-trigger select-pull')

@@ -7,6 +7,7 @@ import {
   getExerciseCategory,
 } from '../utils/exerciseCategory'
 import {
+  CARDIO_DISTANCES_KM,
   getValidCardioDistanceKm,
   getValidCardioDuration,
 } from '../lib/cardioDuration'
@@ -21,7 +22,6 @@ import LiquidGlassDefs from '../components/LiquidGlassDefs'
 // Minimum time the spinner stays visible, so a very fast save doesn't just flash.
 const MIN_SPINNER_MS = 450
 const SUCCESS_MESSAGE = 'Workout saved!'
-const CARDIO_DISTANCES_KM = [1, 2, 3, 5, 10, 15, 20, 25]
 
 const getTodayKey = () => {
   const date = new Date()

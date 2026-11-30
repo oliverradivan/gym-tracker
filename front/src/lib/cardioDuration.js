@@ -1,5 +1,7 @@
 import { toSeconds } from '../utils/duration'
 
+export const CARDIO_DISTANCES_KM = [1, 2, 3, 5, 10, 15, 20, 25]
+
 export function getValidCardioDuration(form) {
   const values = ['hours', 'minutes', 'seconds'].map((key) => {
     const rawValue = form[key] ?? 0
@@ -18,5 +20,5 @@ export function getValidCardioDuration(form) {
 
 export function getValidCardioDistanceKm(value) {
   const distance = Number(value)
-  return Number.isFinite(distance) && distance > 0 ? distance : null
+  return CARDIO_DISTANCES_KM.includes(distance) ? distance : null
 }

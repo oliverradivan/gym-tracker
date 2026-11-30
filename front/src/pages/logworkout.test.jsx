@@ -114,9 +114,7 @@ describe('log workout presets', () => {
     fireEvent.change(await screen.findByLabelText('Minutes'), {
       target: { value: '25' },
     })
-    fireEvent.change(screen.getByLabelText('Distance (km)'), {
-      target: { value: '5.25' },
-    })
+    fireEvent.click(screen.getByRole('button', { name: '5 km' }))
     fireEvent.click(screen.getByRole('button', { name: 'Save workout' }))
 
     await waitFor(() => {
@@ -124,9 +122,31 @@ describe('log workout presets', () => {
         expect.objectContaining({
           exercise_id: 'run-1',
           duration_seconds: 1500,
-          distance_km: 5.25,
+          distance_km: 5,
         }),
       )
     })
+  })
+
+  it('offers only the supported cardio distances', async () => {
+    mocks.authFetch.mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        exercises: [{ id: 'cardio', name: 'Cardio', category: 'Cardio' }],
+      }),
+    })
+
+    render(
+      <MemoryRouter initialEntries={['/logworkout']}>
+        <Routes>
+          <Route path="/logworkout" element={<LogWorkoutPage />} />
+        </Routes>
+      </MemoryRouter>,
+    )
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Select an exercise' }))
+    fireEvent.mouseDown(screen.getByRole('option', { name: 'Cardio' }))
+
+    expect(screen.getAllByRole('button', { name: / km$/ })).toHaveLength(8)
   })
 })

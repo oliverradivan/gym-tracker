@@ -241,12 +241,12 @@ def test_create_exercise_saves_selected_canonical_category(monkeypatch):
         "/api/exercises",
         json={"name": "Custom movement", "category": "Cardio"},
     )
-    result = response.json()
 
-    assert response.status_code == 200
-    assert database.exercise_table.insert_data["category"] == "Cardio"
-    assert result["exercise"]["category"] == "Cardio"
-    assert result["exercise"]["exercise_category"] == "Cardio"
+    assert response.status_code == 400
+    assert response.json()["detail"] == (
+        "Cardio is a built-in exercise category and cannot be created by users."
+    )
+    assert database.exercise_table.insert_data is None
 
 
 def test_create_exercise_rejects_an_existing_name_case_insensitively(monkeypatch):
@@ -271,7 +271,7 @@ def test_create_exercise_rejects_an_existing_name_case_insensitively(monkeypatch
 
     response = TestClient(app).post(
         "/api/exercises",
-        json={"name": " custom movement ", "category": "Cardio"},
+        json={"name": " custom movement ", "category": "Push"},
     )
 
     assert response.status_code == 409
@@ -351,6 +351,17 @@ def test_cardio_payload_requires_duration_and_distance_and_rejects_weight_or_rep
                 log_date="2026-01-01",
                 duration_seconds=1930,
                 distance_km=0,
+            ),
+            "Cardio",
+        )
+
+    with pytest.raises(ValueError, match="one of 1, 2, 3, 5, 10, 15, 20, 25 km"):
+        validate_workout_log_payload(
+            WorkoutLogPayload(
+                exercise_id="ex-cardio",
+                log_date="2026-01-01",
+                duration_seconds=1930,
+                distance_km=5.25,
             ),
             "Cardio",
         )

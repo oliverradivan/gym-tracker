@@ -6,7 +6,10 @@ import { ExerciseCategoryIcon } from './ExerciseCategoryIcon'
 import DashboardIcon from './DashboardIcon'
 
 const categories = Object.values(EXERCISE_CATEGORIES || {}).filter(
-  (category) => typeof category === 'string' && category.length > 0
+  (category) =>
+    typeof category === 'string' &&
+    category.length > 0 &&
+    category !== EXERCISE_CATEGORIES.CARDIO
 )
 
 const CATEGORY_LABELS = { Leg: 'Legs' }

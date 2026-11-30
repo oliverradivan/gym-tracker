@@ -8,6 +8,7 @@ from ..data import exercise_favorites
 from ..dependencies import UserContext, get_current_user_context
 from ..exercise_categories import (
     CARDIO_CATEGORY,
+    CARDIO_DISTANCES_KM,
     normalize_exercise_category,
 )
 from ..schemas import ExercisePayload, ExerciseUpdatePayload, WorkoutLogPayload
@@ -34,9 +35,11 @@ def validate_workout_log_payload(
         if (
             payload.distance_km is None
             or not math.isfinite(payload.distance_km)
-            or payload.distance_km <= 0
+            or payload.distance_km not in CARDIO_DISTANCES_KM
         ):
-            raise ValueError("Distance must be greater than zero for cardio exercises.")
+            raise ValueError(
+                f"Distance must be one of {', '.join(map(str, CARDIO_DISTANCES_KM))} km for cardio exercises."
+            )
         if payload.weight is not None or payload.reps is not None:
             raise ValueError("Weight and reps are not accepted for cardio exercises.")
         return
@@ -123,6 +126,12 @@ def create_exercise(
     user_context: UserContext = Depends(get_current_user_context),
 ):
     client, user = user_context
+
+    if normalize_exercise_category(payload.category) == CARDIO_CATEGORY:
+        raise HTTPException(
+            status_code=400,
+            detail="Cardio is a built-in exercise category and cannot be created by users.",
+        )
 
     try:
         name = normalize_exercise_name(payload.name)

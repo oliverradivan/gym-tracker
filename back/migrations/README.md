@@ -28,6 +28,9 @@ The numbered sequence is:
    with row-level security.
 9. `0009_add_cardio_distance.sql` — stores distance in kilometers with cardio
    workout logs.
+10. `0010_builtin_cardio_and_distances.sql` — seeds the shared Cardio exercise
+    and restricts new cardio logs to the supported distance options. Existing
+    logs are retained.
 
 After rebuilding a fresh project, verify the result against the live database:
 compare every table's columns and types, foreign keys and other constraints,

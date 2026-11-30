@@ -6,6 +6,7 @@ import {
   getBestPacePoint,
   getPaceSecondsPerKm,
 } from '../lib/progressSummary'
+import { CARDIO_DISTANCES_KM } from '../lib/cardioDuration'
 import {
   EXERCISE_CATEGORIES,
   getExerciseCategory,
@@ -109,6 +110,7 @@ function ProgressPage() {
 
   const [exercises, setExercises] = useState([])
   const [selectedExerciseId, setSelectedExerciseId] = useState('')
+  const [selectedDistanceKm, setSelectedDistanceKm] = useState(CARDIO_DISTANCES_KM[0])
   const [progress, setProgress] = useState([])
   const [selectedMetric, setSelectedMetric] = useState('volume')
   const [loading, setLoading] = useState(true)
@@ -200,6 +202,32 @@ function ProgressPage() {
   const selectedExercise = exercises.find((exercise) => exercise.id === selectedExerciseId)
   const category = getExerciseCategory(selectedExercise)
   const chartStroke = getExerciseCategoryColor(category)
+  const cardioDistanceOptions = useMemo(() => {
+    const additionalDistances = [...new Set(
+      progress
+        .map((point) => Number(point.distance_km))
+        .filter((distance) =>
+          Number.isFinite(distance) &&
+          distance > 0 &&
+          !CARDIO_DISTANCES_KM.includes(distance)
+        )
+    )].sort((a, b) => a - b)
+    const options = [...CARDIO_DISTANCES_KM, ...additionalDistances].map((distance) => ({
+      value: distance,
+      label: `${distance} km`,
+    }))
+    if (progress.some((point) => point.distance_km == null)) {
+      options.push({ value: null, label: 'Unspecified' })
+    }
+    return options
+  }, [progress])
+  const displayedProgress = category === EXERCISE_CATEGORIES.CARDIO
+    ? progress.filter((point) =>
+      selectedDistanceKm === null
+        ? point.distance_km == null
+        : Number(point.distance_km) === selectedDistanceKm
+    )
+    : progress
 
   // Sort dropdown options by category.
   const sortedExercises = useMemo(
@@ -233,12 +261,12 @@ function ProgressPage() {
   const metricLabel = category === EXERCISE_CATEGORIES.CARDIO ? 'Pace (min/km)' : METRICS[chartMetric]?.label || 'Unknown'
 
   const bestPacePoint = useMemo(
-    () => getBestPacePoint(progress, category === EXERCISE_CATEGORIES.CARDIO),
-    [category, progress]
+    () => getBestPacePoint(displayedProgress, category === EXERCISE_CATEGORIES.CARDIO),
+    [category, displayedProgress]
   )
 
   const chartData = useMemo(() => {
-    return progress.flatMap((point, progressIndex) => {
+    return displayedProgress.flatMap((point, progressIndex) => {
       const rawValue = category === EXERCISE_CATEGORIES.CARDIO
         ? getPaceSecondsPerKm(point)
         : Number(point[chartMetric] || 0)
@@ -249,7 +277,7 @@ function ProgressPage() {
         actualValue: rawValue,
       }
     })
-  }, [progress, chartMetric, category])
+  }, [displayedProgress, chartMetric, category])
 
   const bestPaceChartPoint = bestPacePoint
     ? chartData.find((point) => point.progressIndex === bestPacePoint.index)
@@ -380,11 +408,36 @@ function ProgressPage() {
               </div>
             )}
           </div>
-        ) : progress.length === 0 ? (
-          <p className="status-message">No progress data yet for {selectedExercise.name}.</p>
         ) : (
           <>
-            <ProgressSummary progress={progress} category={category} />
+            {category === EXERCISE_CATEGORIES.CARDIO && (
+              <div className="metric-toggle cardio-distance-toggle" role="group" aria-label="Cardio distance">
+                {cardioDistanceOptions.map(({ value, label }) => (
+                  <button
+                    key={label}
+                    type="button"
+                    className={selectedDistanceKm === value ? 'active' : ''}
+                    aria-pressed={selectedDistanceKm === value}
+                    aria-label={`Show ${label} progress`}
+                    onClick={() => setSelectedDistanceKm(value)}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {displayedProgress.length === 0 ? (
+              <p className="status-message">
+                No progress data yet for {selectedExercise.name}
+                {category === EXERCISE_CATEGORIES.CARDIO && selectedDistanceKm !== null
+                  ? ` at ${selectedDistanceKm} km`
+                  : ''}
+                .
+              </p>
+            ) : (
+              <>
+            <ProgressSummary progress={displayedProgress} category={category} />
 
             {category !== EXERCISE_CATEGORIES.CARDIO && (
               <div className="metric-toggle" role="group" aria-label="Chart metric">
@@ -423,8 +476,10 @@ function ProgressPage() {
             <ProgressHistoryTable
               category={category}
               formatDisplayDate={formatDisplayDate}
-              progress={progress}
+              progress={displayedProgress}
             />
+              </>
+            )}
           </>
         )}
        </main>
