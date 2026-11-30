@@ -143,4 +143,46 @@ describe('dashboard exercise creation', () => {
     })
     expect(quickLogLink.getAttribute('href')).toBe('/logworkout')
   })
+
+  it('returns focus to the remove control after dismissing confirmation', async () => {
+    mocks.authFetch.mockImplementation(async (path) => {
+      if (path === '/exercises') {
+        return {
+          ok: true,
+          json: async () => ({
+            exercises: [
+              {
+                id: 'exercise-1',
+                name: 'Bench Press',
+                category: 'Push',
+                created_by: 'user-1',
+              },
+            ],
+          }),
+        }
+      }
+      if (path === '/exercise-favorites') {
+        return { ok: true, json: async () => ({ exercise_ids: [] }) }
+      }
+      throw new Error(`Unexpected request: ${path}`)
+    })
+
+    render(
+      <MemoryRouter initialEntries={['/dashboard']}>
+        <DashboardPage />
+      </MemoryRouter>
+    )
+
+    const removeButton = await screen.findByRole('button', {
+      name: 'Remove Bench Press',
+    })
+    fireEvent.click(removeButton)
+    fireEvent.click(await screen.findByRole('button', { name: 'Keep' }))
+
+    await waitFor(() => {
+      expect(document.activeElement).toBe(
+        screen.getByRole('button', { name: 'Remove Bench Press' })
+      )
+    })
+  })
 })

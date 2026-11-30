@@ -1,14 +1,24 @@
+import { lazy, Suspense } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
-import LoginPage from './pages/login'
-import RegisterPage from './pages/register'
-import NotFoundPage from './pages/404'
 import Layout from './components/Layout'
-import SwipeDeck from './components/SwipeDeck'
 import { AuthProvider, useAuth } from './context/authContext'
 import { WorkoutsProvider } from './context/WorkoutsContext'
 import { ThemeProvider } from './context/themeContext'
 import './App.css'
 import { SpeedInsights } from '@vercel/speed-insights/react';
+
+const LoginPage = lazy(() => import('./pages/login'))
+const RegisterPage = lazy(() => import('./pages/register'))
+const NotFoundPage = lazy(() => import('./pages/404'))
+const SwipeDeck = lazy(() => import('./components/SwipeDeck'))
+
+function PageLoadingFallback() {
+  return (
+    <div className="route-loading" role="status" aria-live="polite">
+      Loading page…
+    </div>
+  )
+}
 
 function AppRoutes() {
   const { user } = useAuth()
@@ -16,21 +26,92 @@ function AppRoutes() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/login" element={user ? <Navigate to="/dashboard" replace /> : <LoginPage />} />
-        <Route path="/register" element={user ? <Navigate to="/dashboard" replace /> : <RegisterPage />} />
+        <Route
+          path="/login"
+          element={
+            user ? (
+              <Navigate to="/dashboard" replace />
+            ) : (
+              <Suspense fallback={<PageLoadingFallback />}>
+                <LoginPage />
+              </Suspense>
+            )
+          }
+        />
+        <Route
+          path="/register"
+          element={
+            user ? (
+              <Navigate to="/dashboard" replace />
+            ) : (
+              <Suspense fallback={<PageLoadingFallback />}>
+                <RegisterPage />
+              </Suspense>
+            )
+          }
+        />
         
         {/* Protected Routes Wrapper */}
         <Route element={user ? <Layout /> : <Navigate to="/login" replace />}>
-          <Route path="/dashboard" element={<SwipeDeck />} />
-          <Route path="/history" element={<SwipeDeck />} />
-          <Route path="/logworkout" element={<SwipeDeck />} />
-          <Route path="/progress" element={<SwipeDeck />} />
-          <Route path="/progress/:exerciseId" element={<SwipeDeck />} />
-          <Route path="/settings" element={<SwipeDeck />} />
+          <Route
+            path="/dashboard"
+            element={
+              <Suspense fallback={<PageLoadingFallback />}>
+                <SwipeDeck />
+              </Suspense>
+            }
+          />
+          <Route
+            path="/history"
+            element={
+              <Suspense fallback={<PageLoadingFallback />}>
+                <SwipeDeck />
+              </Suspense>
+            }
+          />
+          <Route
+            path="/logworkout"
+            element={
+              <Suspense fallback={<PageLoadingFallback />}>
+                <SwipeDeck />
+              </Suspense>
+            }
+          />
+          <Route
+            path="/progress"
+            element={
+              <Suspense fallback={<PageLoadingFallback />}>
+                <SwipeDeck />
+              </Suspense>
+            }
+          />
+          <Route
+            path="/progress/:exerciseId"
+            element={
+              <Suspense fallback={<PageLoadingFallback />}>
+                <SwipeDeck />
+              </Suspense>
+            }
+          />
+          <Route
+            path="/settings"
+            element={
+              <Suspense fallback={<PageLoadingFallback />}>
+                <SwipeDeck />
+              </Suspense>
+            }
+          />
         </Route>
 
         <Route path="/" element={<Navigate to={user ? '/dashboard' : '/login'} replace />} />
-        <Route path="*" element={<NotFoundPage />} />
+        <Route
+          path="*"
+          element={
+            <Suspense fallback={<PageLoadingFallback />}>
+              <NotFoundPage />
+            </Suspense>
+          }
+        />
       </Routes>
     </BrowserRouter>
   )

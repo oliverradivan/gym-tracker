@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, render } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { Link, MemoryRouter } from 'react-router-dom'
 
 vi.mock('../context/authContext', () => ({
   useAuth: (() => {
@@ -65,6 +65,7 @@ import LogWorkoutPage from './logworkout'
 import ProgressPage from './progress'
 import RegisterPage from './register'
 import SettingsPage from './settings'
+import SwipeDeck from '../components/SwipeDeck'
 import DashboardCalendarSection from './components/DashboardCalendarSection'
 import ProgressHistoryTable from './components/ProgressHistoryTable'
 
@@ -129,5 +130,40 @@ describe('page render smoke tests', () => {
     const { container } = renderPage(createPage())
 
     expect(container.firstChild).not.toBeNull()
+  })
+
+  it('loads swipe pages on demand and keeps a visited page mounted', async () => {
+    Object.defineProperty(window, 'matchMedia', {
+      configurable: true,
+      value: vi.fn().mockImplementation((media) => ({
+        matches: false,
+        media,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        dispatchEvent: vi.fn(),
+      })),
+    })
+
+    render(
+      <MemoryRouter initialEntries={['/dashboard']}>
+        <Link to="/history">Open history</Link>
+        <Link to="/dashboard">Back to dashboard</Link>
+        <SwipeDeck />
+      </MemoryRouter>,
+    )
+
+    const exerciseNameInput = await screen.findByPlaceholderText('Exercise name')
+    expect(screen.queryByRole('heading', { name: 'Workout history' })).toBeNull()
+    fireEvent.change(exerciseNameInput, { target: { value: 'Saved draft' } })
+    fireEvent.click(screen.getByRole('link', { name: 'Open history' }))
+
+    await screen.findByRole('heading', { name: 'Workout history' })
+    fireEvent.click(screen.getByRole('link', { name: 'Back to dashboard' }))
+
+    await waitFor(() => {
+      expect(screen.getByPlaceholderText('Exercise name').value).toBe('Saved draft')
+    })
   })
 })

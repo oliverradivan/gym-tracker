@@ -36,3 +36,11 @@
      10px gap + 64px bar + breathing room + home indicator. */
   padding-bottom: calc(96px + var(--safe-bottom));
 }
+
+.swipe-deck-loading {
+  min-height: 50vh;
+  display: grid;
+  place-items: center;
+  color: var(--muted, #52635b);
+  font-weight: 650;
+}

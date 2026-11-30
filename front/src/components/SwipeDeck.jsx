@@ -1,10 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import DashboardPage from '../pages/dashboard'
-import HistoryPage from '../pages/history'
-import LogWorkoutPage from '../pages/logworkout'
-import ProgressPage from '../pages/progress'
-import SettingsPage from '../pages/settings'
 import { navigateForSwipe } from './swipe-navigation'
 import { BackgroundShell } from './PageBackground'
 import { BackgroundPageActive } from '../context/BackgroundContext'
@@ -19,11 +14,11 @@ const PAGES = [
 ]
 
 const PAGE_COMPONENTS = [
-  DashboardPage,
-  HistoryPage,
-  LogWorkoutPage,
-  ProgressPage,
-  SettingsPage,
+  lazy(() => import('../pages/dashboard')),
+  lazy(() => import('../pages/history')),
+  lazy(() => import('../pages/logworkout')),
+  lazy(() => import('../pages/progress')),
+  lazy(() => import('../pages/settings')),
 ]
 
 const EDGE_RESISTANCE = 0.3
@@ -79,6 +74,13 @@ function SwipeDeck() {
 
   const activeIndex = getIndexFromPath(location.pathname)
   const activeIndexRef = useRef(activeIndex)
+  const [visitedPages, setVisitedPages] = useState(
+    () => new Set([activeIndex])
+  )
+
+  if (!visitedPages.has(activeIndex)) {
+    setVisitedPages((previous) => new Set([...previous, activeIndex]))
+  }
 
   useEffect(() => {
     activeIndexRef.current = activeIndex
@@ -430,7 +432,17 @@ function SwipeDeck() {
           {PAGE_COMPONENTS.map((Page, index) => (
             <div className="swipe-deck-page" key={PAGES[index]}>
               <BackgroundPageActive.Provider value={index === activeIndex}>
-                <Page />
+                {(index === activeIndex || visitedPages.has(index)) && (
+                  <Suspense
+                    fallback={
+                      <div className="swipe-deck-loading" role="status">
+                        Loading page…
+                      </div>
+                    }
+                  >
+                    <Page />
+                  </Suspense>
+                )}
               </BackgroundPageActive.Provider>
             </div>
           ))}

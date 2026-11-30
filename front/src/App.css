@@ -1,3 +1,11 @@
+.route-loading {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  color: var(--muted, #52635b);
+  font-weight: 650;
+}
+
 /* =========================================================
    AUTH + HOME SHELL
    ========================================================= */

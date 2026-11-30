@@ -51,14 +51,26 @@ export default function DashboardExerciseSection({
   const [query, setQuery] = useState('')
   const searchRef = useRef(null)
   const [confirmingId, setConfirmingId] = useState(null)
+  const [focusAfterCloseId, setFocusAfterCloseId] = useState(null)
   const removeButtonRefs = useRef(new Map())
 
   const closeConfirm = (id) => {
     setConfirmingId(null)
-    requestAnimationFrame(() => removeButtonRefs.current.get(id)?.focus())
+    setFocusAfterCloseId(id)
   }
 
   useClickOutside(categorySelectRef, () => setCategorySelectOpen(false))
+
+  useEffect(() => {
+    if (!focusAfterCloseId) return undefined
+
+    const frame = requestAnimationFrame(() => {
+      removeButtonRefs.current.get(focusAfterCloseId)?.focus()
+      setFocusAfterCloseId(null)
+    })
+
+    return () => cancelAnimationFrame(frame)
+  }, [focusAfterCloseId])
 
   // Keyboard navigation for category dropdown.
   useEffect(() => {
