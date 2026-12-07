@@ -176,8 +176,9 @@ describe('settings exercise editor', () => {
       target: { value: 'Cycling' },
     })
     expect(screen.queryByRole('option', { name: 'Cardio' })).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: /Category/i }))
-    fireEvent.click(await screen.findByRole('option', { name: 'Pull' }))
+    fireEvent.change(screen.getByRole('combobox', { name: 'Category' }), {
+      target: { value: 'Pull' },
+    })
     fireEvent.click(screen.getByRole('button', { name: 'Add exercise' }))
 
     await screen.findByText('Cycling')
