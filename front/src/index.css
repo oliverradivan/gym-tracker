@@ -18,13 +18,13 @@
   --bg: #ffffff;
   --bg-elevated: #ffffff;
   --surface-high: #ffffff;
-  --bg-soft: rgba(255, 255, 255, 0.72);
+  --bg-soft: #f7f8fa;
   --bg-strong: #111111;
 
-  --panel: rgba(255, 255, 255, 0.7);
+  --panel: #ffffff;
 
-  --border: rgba(17, 17, 17, 0.08);
-  --border-strong: rgba(17, 17, 17, 0.14);
+  --border: rgba(17, 17, 17, 0.12);
+  --border-strong: rgba(17, 17, 17, 0.2);
 
   --text: #111111;
 
@@ -32,8 +32,8 @@
   --muted-text: #55555a;
   --muted-text-soft: #7a7a7f;
 
-  --shadow: 0 24px 80px rgba(0, 0, 0, 0.08);
-  --shadow-soft: 0 12px 30px rgba(0, 0, 0, 0.06);
+  --shadow: 0 8px 24px rgba(17, 24, 39, 0.08);
+  --shadow-soft: 0 3px 12px rgba(17, 24, 39, 0.06);
 
   --radius-xl: 28px;
   --radius-lg: 22px;
@@ -57,7 +57,7 @@
   --text-primary: #111111;
   --text-secondary: #4d4d4f;
 
-  --border-color: rgba(17, 17, 17, 0.08);
+  --border-color: rgba(17, 17, 17, 0.12);
   --primary-color: #111111;
 
 
@@ -186,25 +186,25 @@
      Core application palette
      ------------------------------------------------------- */
 
-  --bg: #000000;
-  --bg-elevated: #161618;
-  --surface-high: #232326;
-  --bg-soft: var(--bg-elevated);
+  --bg: #0b1118;
+  --bg-elevated: #151f2c;
+  --surface-high: #202d3b;
+  --bg-soft: #111a24;
   --bg-strong: #f5f5f7;
 
   --panel: var(--bg-elevated);
 
-  --border: rgba(255, 255, 255, 0.09);
-  --border-strong: rgba(255, 255, 255, 0.14);
+  --border: rgb(164 185 207 / 14%);
+  --border-strong: rgb(164 185 207 / 24%);
 
-  --text: #f5f5f7;
+  --text: #eef3f8;
 
   /* Application text colours */
-  --muted-text: #a1a1aa;
-  --muted-text-soft: #71717a;
+  --muted-text: #a9b5c3;
+  --muted-text-soft: #78889a;
 
-  --shadow: 0 24px 80px rgba(0, 0, 0, 0.38);
-  --shadow-soft: 0 12px 30px rgba(0, 0, 0, 0.28);
+  --shadow: 0 8px 24px rgb(0 0 0 / 36%);
+  --shadow-soft: 0 3px 12px rgb(0 0 0 / 26%);
 
   --success: #f5f5f7;
 
@@ -216,10 +216,10 @@
   --bg-primary: var(--bg-elevated);
   --bg-secondary: var(--bg);
 
-  --text-primary: #f5f5f7;
-  --text-secondary: #a1a1aa;
+  --text-primary: #eef3f8;
+  --text-secondary: #a9b5c3;
 
-  --border-color: rgba(255, 255, 255, 0.09);
+  --border-color: rgb(164 185 207 / 16%);
   --primary-color: #f5f5f7;
 
 
@@ -228,19 +228,19 @@
      ------------------------------------------------------- */
 
   --background: var(--bg);
-  --foreground: oklch(0.985 0 0);
+  --foreground: oklch(0.965 0.012 255);
 
   --card: var(--bg-elevated);
-  --card-foreground: oklch(0.985 0 0);
+  --card-foreground: oklch(0.965 0.012 255);
 
   --popover: var(--surface-high);
-  --popover-foreground: oklch(0.985 0 0);
+  --popover-foreground: oklch(0.965 0.012 255);
 
   --primary: oklch(0.965 0 0);
   --primary-foreground: oklch(0.16 0.008 260);
 
   --secondary: var(--surface-high);
-  --secondary-foreground: oklch(0.985 0 0);
+  --secondary-foreground: oklch(0.965 0.012 255);
 
   /*
     Shadcn muted SURFACE.
@@ -248,10 +248,10 @@
   */
   --surface-muted: var(--surface-high);
 
-  --muted-foreground: oklch(0.72 0.01 260);
+  --muted-foreground: oklch(0.74 0.025 255);
 
   --accent: var(--surface-high);
-  --accent-foreground: oklch(0.985 0 0);
+  --accent-foreground: oklch(0.965 0.012 255);
 
   --destructive: oklch(0.704 0.191 22.216);
 
@@ -264,13 +264,13 @@
      ------------------------------------------------------- */
 
   --sidebar: var(--bg-elevated);
-  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.965 0.012 255);
 
   --sidebar-primary: oklch(0.65 0.17 260);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-primary-foreground: oklch(0.965 0.012 255);
 
   --sidebar-accent: var(--surface-high);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-accent-foreground: oklch(0.965 0.012 255);
 
   --sidebar-border: oklch(1 0 0 / 9%);
   --sidebar-ring: oklch(0.7 0.01 260);

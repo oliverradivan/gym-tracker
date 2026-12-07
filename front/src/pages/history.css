@@ -36,8 +36,8 @@
   --h-muted: var(--muted-text);
   --h-line: var(--border);
   --h-line-strong: var(--border-strong);
-  --h-hover: color-mix(in srgb, var(--text) 4%, transparent);
-  --h-press: color-mix(in srgb, var(--text) 7%, transparent);
+  --h-hover: color-mix(in srgb, var(--text) 4%, var(--h-surface));
+  --h-press: color-mix(in srgb, var(--text) 7%, var(--h-surface));
 
   /* Colour: states */
   --h-danger: var(--destructive);

@@ -1,9 +1,5 @@
 /* ==========================================================
-   LOGIN PAGE: liquid glass
-   Glass tokens (--lg-*) live in components/liquidGlass.css.
-   The card is the one glass surface over the page background
-   it. Inputs sit inside the card, so they are only translucent
-   and highlighted (a blur nested in a blur has nothing to bend).
+   LOGIN PAGE
    ========================================================== */
 
 .login-container,
@@ -13,21 +9,21 @@
 
   --auth-input-border: rgba(17, 17, 17, 0.12);
   --auth-input-border-hover: rgba(17, 17, 17, 0.26);
-  --auth-input-bg-hover: rgba(255, 255, 255, 0.68);
-  --auth-input-bg-focus: rgba(255, 255, 255, 0.8);
+  --auth-input-bg-hover: #f7f8fa;
+  --auth-input-bg-focus: #ffffff;
 
   --auth-focus: #111111;
   --auth-ring: rgba(17, 17, 17, 0.12);
 
-  --auth-btn-bg: rgba(17, 17, 17, 0.88);
-  --auth-btn-bg-hover: rgba(17, 17, 17, 0.96);
+  --auth-btn-bg: #171717;
+  --auth-btn-bg-hover: #2b2b2b;
   --auth-btn-text: #ffffff;
 
-  --auth-error-bg: rgba(255, 243, 242, 0.7);
-  --auth-error-border: rgba(253, 164, 155, 0.7);
+  --auth-error-bg: #fff0ee;
+  --auth-error-border: #f2b8b2;
   --auth-error-text: #a32117;
-  --auth-success-bg: rgba(236, 253, 243, 0.78);
-  --auth-success-border: rgba(134, 239, 172, 0.72);
+  --auth-success-bg: #eaf8ef;
+  --auth-success-border: #a7d9b7;
   --auth-success-text: #166534;
 }
 
@@ -43,21 +39,21 @@
 
   --auth-input-border: rgba(255, 255, 255, 0.14);
   --auth-input-border-hover: rgba(255, 255, 255, 0.28);
-  --auth-input-bg-hover: rgba(255, 255, 255, 0.08);
-  --auth-input-bg-focus: rgba(255, 255, 255, 0.12);
+  --auth-input-bg-hover: var(--surface-high);
+  --auth-input-bg-focus: color-mix(in srgb, #4b86f4 6%, var(--surface-high));
 
   --auth-focus: #ffffff;
   --auth-ring: rgba(255, 255, 255, 0.16);
 
-  --auth-btn-bg: rgba(245, 245, 247, 0.9);
-  --auth-btn-bg-hover: rgba(255, 255, 255, 0.97);
+  --auth-btn-bg: #f4f5f7;
+  --auth-btn-bg-hover: #ffffff;
   --auth-btn-text: #111111;
 
-  --auth-error-bg: rgba(74, 20, 18, 0.5);
-  --auth-error-border: rgba(255, 110, 100, 0.3);
+  --auth-error-bg: #3a1c1a;
+  --auth-error-border: #8c4741;
   --auth-error-text: #ffaaa3;
-  --auth-success-bg: rgba(20, 83, 45, 0.45);
-  --auth-success-border: rgba(74, 222, 128, 0.34);
+  --auth-success-bg: #173b28;
+  --auth-success-border: #397c54;
   --auth-success-text: #86efac;
 }
 
@@ -89,22 +85,7 @@
 
 /* Soft pool of light so the card separates from the background */
 .login-container::before {
-  content: "";
-
-  position: fixed;
-  inset: 0;
-
-  pointer-events: none;
-
-  background: radial-gradient(
-    circle at 50% 15%,
-    rgba(255, 255, 255, 0.14),
-    transparent 38%
-  );
-
-  opacity: 0.8;
-
-  z-index: -1;
+  content: none;
 }
 
 
@@ -126,7 +107,7 @@
 
 
 /* ==========================================================
-   GLASS CARD
+   Matte card
    ========================================================== */
 
 .auth-card.login-card {
@@ -140,17 +121,10 @@
   border: 1px solid var(--lg-edge);
   border-radius: 40px;
 
-  background:
-    var(--lg-sheen),
-    var(--lg-fill),
-    var(--lg-base);
-
-  box-shadow: var(--lg-rim), var(--lg-drop);
-
-  -webkit-backdrop-filter: var(--lg-refract-panel) blur(var(--lg-blur-panel))
-    saturate(var(--lg-sat)) brightness(var(--lg-bright));
-  backdrop-filter: var(--lg-refract-panel) blur(var(--lg-blur-panel))
-    saturate(var(--lg-sat)) brightness(var(--lg-bright));
+  background: var(--lg-fill-hi);
+  box-shadow: var(--lg-drop);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 
   animation: auth-float-in 0.65s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -168,7 +142,7 @@
   margin-bottom: 28px;
 }
 
-/* Brand badge: dark glass squircle with a soft highlight */
+/* Brand badge */
 .login-card .brand-badge {
   position: relative;
 
@@ -182,22 +156,13 @@
   display: grid;
   place-items: center;
 
-  background:
-    radial-gradient(
-      circle at 32% 24%,
-      rgba(255, 255, 255, 0.34),
-      rgba(255, 255, 255, 0) 55%
-    ),
-    var(--auth-btn-bg);
+  background: var(--auth-btn-bg);
 
   color: var(--auth-btn-text);
 
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 0;
 
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.3),
-    inset 0 -6px 10px -6px rgba(255, 255, 255, 0.16),
-    0 12px 26px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 14%);
 }
 
 .login-card .brand-badge svg {
@@ -281,7 +246,7 @@
 
 
 /* ==========================================================
-   INPUTS: recessed glass capsules
+   INPUTS
    ========================================================== */
 
 .auth-form input {
@@ -304,9 +269,7 @@
   font-size: 1rem;
   font-weight: 400;
 
-  box-shadow:
-    var(--lg-rim-soft),
-    inset 0 2px 5px rgba(17, 17, 17, 0.06);
+  box-shadow: none;
 
   transition:
     border-color 0.2s ease,
@@ -340,20 +303,20 @@
     0 0 0 4px var(--auth-ring);
 }
 
-/* Keep browser autofill from painting over the glass */
+/* Keep browser autofill readable with the matte field fill */
 .auth-form input:-webkit-autofill,
 .auth-form input:-webkit-autofill:hover,
 .auth-form input:-webkit-autofill:focus {
   -webkit-text-fill-color: var(--auth-text);
   caret-color: var(--auth-text);
-  -webkit-box-shadow: 0 0 0 100px rgba(255, 255, 255, 0.7) inset;
+  -webkit-box-shadow: 0 0 0 100px #ffffff inset;
   transition: background-color 9999s ease-out 0s;
 }
 
 .dark .auth-form input:-webkit-autofill,
 .dark .auth-form input:-webkit-autofill:hover,
 .dark .auth-form input:-webkit-autofill:focus {
-  -webkit-box-shadow: 0 0 0 100px rgba(40, 42, 48, 0.9) inset;
+  -webkit-box-shadow: 0 0 0 100px var(--bg-elevated) inset;
 }
 
 
@@ -396,8 +359,7 @@
 
 .password-toggle:hover {
   color: var(--auth-text);
-
-  background: rgba(255, 255, 255, 0.4);
+  background: var(--lg-fill-lo);
 }
 
 .password-toggle:active {
@@ -410,12 +372,12 @@
 }
 
 .dark .password-toggle:hover {
-  background: rgba(255, 255, 255, 0.1);
+  background: var(--lg-fill-lo);
 }
 
 
 /* ==========================================================
-   PRIMARY BUTTON: tinted glass capsule
+   PRIMARY BUTTON
    ========================================================== */
 
 .login-container .primary-btn {
@@ -429,7 +391,7 @@
 
   padding: 13px 20px;
 
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  border: 1px solid transparent;
 
   border-radius: 999px;
 
@@ -447,10 +409,7 @@
 
   touch-action: manipulation;
 
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.34),
-    inset 0 -6px 10px -6px rgba(255, 255, 255, 0.14),
-    0 10px 24px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 14%);
 
   transition:
     background-color 0.2s ease,
@@ -460,28 +419,7 @@
 
 /* One glint that sweeps across on hover */
 .login-container .primary-btn::before {
-  content: "";
-
-  position: absolute;
-
-  top: 0;
-  left: -30%;
-
-  width: 55%;
-  height: 100%;
-
-  background: linear-gradient(
-    105deg,
-    transparent,
-    rgba(255, 255, 255, 0.2),
-    transparent
-  );
-
-  transform: skewX(-18deg);
-
-  pointer-events: none;
-
-  transition: left 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  content: none;
 }
 
 .login-container .primary-btn:hover:not(:disabled)::before {
@@ -508,20 +446,8 @@
 }
 
 .dark .login-container .primary-btn {
-  border-color: rgba(255, 255, 255, 0.45);
-
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.85),
-    0 12px 28px rgba(0, 0, 0, 0.34);
-}
-
-.dark .login-container .primary-btn::before {
-  background: linear-gradient(
-    105deg,
-    transparent,
-    rgba(255, 255, 255, 0.55),
-    transparent
-  );
+  border-color: transparent;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 30%);
 }
 
 

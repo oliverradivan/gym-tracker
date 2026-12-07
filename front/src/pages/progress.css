@@ -14,31 +14,14 @@
   --progress-muted: #777a80;
   --progress-faint: #a1a4aa;
 
-  /* -------------------------------------------------------
-     LIQUID GLASS SYSTEM (Light Mode)
-     ------------------------------------------------------- */
-
-  --progress-glass-surface: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.18) 0%,
-    rgba(255, 255, 255, 0.04) 100%
-  );
-  --progress-glass-surface-hover: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.28) 0%,
-    rgba(255, 255, 255, 0.08) 100%
-  );
-  --progress-glass-edge: rgba(255, 255, 255, 0.45);
-  --progress-glass-edge-soft: rgba(255, 255, 255, 0.20);
-  --progress-glass-blur: blur(28px) saturate(220%) contrast(112%) brightness(106%);
-  --progress-glass-shadow:
-    0 20px 48px -12px rgba(17, 18, 20, 0.08),
-    0 4px 16px -2px rgba(17, 18, 20, 0.03);
-  --progress-glass-specular:
-    inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.85),
-    inset 0 -1px 1px 0 rgba(255, 255, 255, 0.15),
-    inset 1px 0 1px 0 rgba(255, 255, 255, 0.30),
-    inset -1px 0 1px 0 rgba(255, 255, 255, 0.15);
+  /* Matte surfaces */
+  --progress-glass-surface: #ffffff;
+  --progress-glass-surface-hover: #f5f6f8;
+  --progress-glass-edge: #dfe3e8;
+  --progress-glass-edge-soft: #e9ecf0;
+  --progress-glass-blur: none;
+  --progress-glass-shadow: 0 4px 16px rgb(17 24 39 / 8%);
+  --progress-glass-specular: 0 0 0 0 transparent;
 
   --progress-radius-xl: 28px;
   --progress-radius-lg: 20px;
@@ -52,22 +35,22 @@
      ------------------------------------------------------- */
 
   --push-color: #d94848;
-  --push-soft: rgba(217, 72, 72, 0.12);
+  --push-soft: color-mix(in srgb, #d94848 12%, var(--progress-glass-surface));
   --push-border: rgba(217, 72, 72, 0.30);
   --push-glow: rgba(217, 72, 72, 0.35);
 
   --pull-color: #3976d8;
-  --pull-soft: rgba(57, 118, 216, 0.12);
+  --pull-soft: color-mix(in srgb, #3976d8 12%, var(--progress-glass-surface));
   --pull-border: rgba(57, 118, 216, 0.30);
   --pull-glow: rgba(57, 118, 216, 0.35);
 
   --leg-color: #b98520;
-  --leg-soft: rgba(185, 133, 32, 0.14);
+  --leg-soft: color-mix(in srgb, #b98520 14%, var(--progress-glass-surface));
   --leg-border: rgba(185, 133, 32, 0.32);
   --leg-glow: rgba(185, 133, 32, 0.35);
 
   --cardio-color: #4d9560;
-  --cardio-soft: rgba(77, 149, 96, 0.12);
+  --cardio-soft: color-mix(in srgb, #4d9560 12%, var(--progress-glass-surface));
   --cardio-border: rgba(77, 149, 96, 0.30);
   --cardio-glow: rgba(77, 149, 96, 0.35);
 
@@ -82,7 +65,7 @@
 
   --chart-3: #7a8492;
 
-  --tooltip-bg: rgba(255, 255, 255, 0.35);
+  --tooltip-bg: var(--progress-glass-surface);
 
   --chart-tooltip-foreground: #111214;
   --chart-tooltip-muted: #777a80;
@@ -91,7 +74,7 @@
 }
 
 /* =========================================================
-   DARK THEME (Liquid Glass Dark Mode)
+   DARK THEME
    ========================================================= */
 
 .dark {
@@ -102,14 +85,10 @@
 
   --progress-glass-surface: var(--bg-elevated);
   --progress-glass-surface-hover: var(--surface-high);
-  --progress-glass-edge: rgba(255, 255, 255, 0.12);
-  --progress-glass-edge-soft: rgba(255, 255, 255, 0.06);
-  --progress-glass-shadow:
-    0 24px 56px -12px rgba(0, 0, 0, 0.50),
-    0 4px 16px -2px rgba(0, 0, 0, 0.30);
-  --progress-glass-specular:
-    inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.25),
-    inset 0 -1px 1px 0 rgba(255, 255, 255, 0.04);
+  --progress-glass-edge: #35475a;
+  --progress-glass-edge-soft: #29394a;
+  --progress-glass-shadow: 0 5px 18px rgb(0 0 0 / 28%);
+  --progress-glass-specular: 0 0 0 0 transparent;
 
   --tooltip-bg: var(--surface-high);
 
@@ -197,7 +176,7 @@
 }
 
 /* =========================================================
-   EXERCISE SELECTOR (Liquid Glass)
+   EXERCISE SELECTOR
    ========================================================= */
 
 .exercise-select-label {
@@ -232,11 +211,9 @@
   background: var(--progress-glass-surface);
   border: 1px solid var(--progress-glass-edge);
   border-radius: var(--progress-radius-md);
-  backdrop-filter: var(--progress-glass-blur);
-  -webkit-backdrop-filter: var(--progress-glass-blur);
-  box-shadow:
-    var(--progress-glass-specular),
-    0 8px 24px -6px rgba(0, 0, 0, 0.05);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: var(--progress-glass-shadow);
   font: inherit;
   font-size: 1rem;
   font-weight: 650;
@@ -251,9 +228,7 @@
 
 .custom-select-trigger:hover {
   background: var(--progress-glass-surface-hover);
-  box-shadow:
-    var(--progress-glass-specular),
-    0 12px 28px -6px rgba(0, 0, 0, 0.08);
+  box-shadow: var(--progress-glass-shadow);
   transform: translateY(-1px);
 }
 
@@ -264,18 +239,12 @@
 .custom-select-trigger:focus-visible {
   outline: none;
   border-color: var(--progress-ink);
-  box-shadow:
-    var(--progress-glass-specular),
-    0 0 0 3px rgba(17, 18, 20, 0.12),
-    0 12px 28px -6px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 0 0 3px rgb(17 18 20 / 16%);
 }
 
 .dark .custom-select-trigger:focus-visible {
   border-color: rgba(255, 255, 255, 0.45);
-  box-shadow:
-    var(--progress-glass-specular),
-    0 0 0 3px rgba(255, 255, 255, 0.12),
-    0 14px 32px -6px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 0 0 3px rgb(255 255 255 / 16%);
 }
 
 .custom-select-arrow {
@@ -286,10 +255,10 @@
   align-items: center;
   justify-content: center;
   color: var(--progress-muted);
-  background: rgba(255, 255, 255, 0.45);
-  border: 1px solid rgba(255, 255, 255, 0.60);
+  background: var(--progress-glass-surface-hover);
+  border: 1px solid var(--progress-glass-edge);
   border-radius: 10px;
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.70);
+  box-shadow: none;
   transition:
     transform 0.25s var(--progress-ease),
     background 0.2s ease,
@@ -298,9 +267,9 @@
 }
 
 .dark .custom-select-arrow {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.12);
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.15);
+  background: var(--surface-high);
+  border-color: var(--progress-glass-edge);
+  box-shadow: none;
 }
 
 .custom-select-arrow.open {
@@ -312,36 +281,28 @@
 .select-push {
   border-color: var(--push-border);
   color: var(--push-color);
-  box-shadow:
-    var(--progress-glass-specular),
-    0 0 20px -2px rgba(217, 72, 72, 0.25);
+  box-shadow: none;
 }
 
 .select-pull {
   border-color: var(--pull-border);
   color: var(--pull-color);
-  box-shadow:
-    var(--progress-glass-specular),
-    0 0 20px -2px rgba(57, 118, 216, 0.25);
+  box-shadow: none;
 }
 
 .select-leg {
   border-color: var(--leg-border);
   color: var(--leg-color);
-  box-shadow:
-    var(--progress-glass-specular),
-    0 0 20px -2px rgba(185, 133, 32, 0.25);
+  box-shadow: none;
 }
 
 .select-cardio {
   border-color: var(--cardio-border);
   color: var(--cardio-color);
-  box-shadow:
-    var(--progress-glass-specular),
-    0 0 20px -2px rgba(77, 149, 96, 0.25);
+  box-shadow: none;
 }
 
-/* Dropdown Menu (Liquid Glass) */
+/* Dropdown menu */
 .custom-select-list {
   position: absolute;
   z-index: 50;
@@ -356,12 +317,9 @@
   background: var(--progress-glass-surface);
   border: 1px solid var(--progress-glass-edge);
   border-radius: var(--progress-radius-md);
-  backdrop-filter: blur(32px) saturate(200%);
-  -webkit-backdrop-filter: blur(32px) saturate(200%);
-  box-shadow:
-    var(--progress-glass-specular),
-    0 24px 60px rgba(0, 0, 0, 0.14),
-    0 8px 20px rgba(0, 0, 0, 0.06);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: 0 8px 24px rgb(17 24 39 / 14%);
   animation: dropdownIn 0.18s var(--progress-ease);
 }
 
@@ -404,17 +362,13 @@
   border-color: rgba(17, 18, 20, 0.10);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
-  box-shadow:
-    0 24px 60px rgba(0, 0, 0, 0.18),
-    0 8px 20px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 8px 24px rgb(17 24 39 / 16%);
 }
 
 .dark .progress-shell .custom-select-list {
   background: var(--surface-high);
   border-color: rgba(255, 255, 255, 0.12);
-  box-shadow:
-    0 24px 60px rgba(0, 0, 0, 0.55),
-    0 8px 20px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 40%);
 }
 
 /* Category Option Tints */
@@ -436,58 +390,58 @@
 }
 
 .option-push:hover {
-  background: rgba(217, 72, 72, 0.20);
+  background: color-mix(in srgb, #d94848 20%, var(--progress-glass-surface));
   border-color: rgba(217, 72, 72, 0.35);
 }
 .option-pull:hover {
-  background: rgba(57, 118, 216, 0.20);
+  background: color-mix(in srgb, #3976d8 20%, var(--progress-glass-surface));
   border-color: rgba(57, 118, 216, 0.35);
 }
 .option-leg:hover {
-  background: rgba(185, 133, 32, 0.22);
+  background: color-mix(in srgb, #b98520 22%, var(--progress-glass-surface));
   border-color: rgba(185, 133, 32, 0.38);
 }
 .option-cardio:hover {
-  background: rgba(77, 149, 96, 0.20);
+  background: color-mix(in srgb, #4d9560 20%, var(--progress-glass-surface));
   border-color: rgba(77, 149, 96, 0.35);
 }
 
 .dark .option-push {
-  background: rgba(217, 72, 72, 0.16);
+  background: color-mix(in srgb, #d94848 18%, var(--progress-glass-surface));
   color: #ff9e9e;
 }
 .dark .option-pull {
-  background: rgba(57, 118, 216, 0.16);
+  background: color-mix(in srgb, #3976d8 18%, var(--progress-glass-surface));
   color: #9bc2ff;
 }
 .dark .option-leg {
-  background: rgba(185, 133, 32, 0.18);
+  background: color-mix(in srgb, #b98520 20%, var(--progress-glass-surface));
   color: #f1cf7c;
 }
 .dark .option-cardio {
-  background: rgba(77, 149, 96, 0.16);
+  background: color-mix(in srgb, #4d9560 18%, var(--progress-glass-surface));
   color: #98e0a7;
 }
 
 .dark .option-push:hover {
-  background: rgba(217, 72, 72, 0.25);
+  background: color-mix(in srgb, #d94848 28%, var(--progress-glass-surface));
   border-color: rgba(217, 72, 72, 0.45);
 }
 .dark .option-pull:hover {
-  background: rgba(57, 118, 216, 0.25);
+  background: color-mix(in srgb, #3976d8 28%, var(--progress-glass-surface));
   border-color: rgba(57, 118, 216, 0.45);
 }
 .dark .option-leg:hover {
-  background: rgba(185, 133, 32, 0.28);
+  background: color-mix(in srgb, #b98520 30%, var(--progress-glass-surface));
   border-color: rgba(185, 133, 32, 0.48);
 }
 .dark .option-cardio:hover {
-  background: rgba(77, 149, 96, 0.25);
+  background: color-mix(in srgb, #4d9560 28%, var(--progress-glass-surface));
   border-color: rgba(77, 149, 96, 0.45);
 }
 
 /* =========================================================
-   METRIC CONTROL (Liquid Glass Capsule)
+   METRIC CONTROL
    ========================================================= */
 
 .metric-toggle {
@@ -500,11 +454,9 @@
   background: var(--progress-glass-surface);
   border: 1px solid var(--progress-glass-edge);
   border-radius: 16px;
-  backdrop-filter: var(--progress-glass-blur);
-  -webkit-backdrop-filter: var(--progress-glass-blur);
-  box-shadow:
-    var(--progress-glass-specular),
-    0 8px 24px -4px rgba(0, 0, 0, 0.05);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: var(--progress-glass-shadow);
 }
 
 .metric-toggle button {
@@ -529,13 +481,13 @@
 
 .metric-toggle button:hover {
   color: var(--progress-ink);
-  background: rgba(255, 255, 255, 0.50);
-  border-color: rgba(255, 255, 255, 0.60);
+  background: var(--progress-glass-surface-hover);
+  border-color: var(--progress-glass-edge);
 }
 
 .dark .metric-toggle button:hover {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.12);
+  background: var(--progress-glass-surface-hover);
+  border-color: var(--progress-glass-edge);
 }
 
 .metric-toggle button:active {
@@ -544,24 +496,20 @@
 
 .metric-toggle button.active {
   color: #ffffff;
-  background: linear-gradient(135deg, rgba(20, 22, 26, 0.94), rgba(38, 42, 50, 0.94));
-  border: 1px solid rgba(255, 255, 255, 0.20);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.35),
-    0 4px 14px rgba(0, 0, 0, 0.22);
+  background: #17181b;
+  border: 1px solid #17181b;
+  box-shadow: 0 3px 10px rgb(0 0 0 / 12%);
 }
 
 .dark .metric-toggle button.active {
   color: #111214;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.96), rgba(235, 238, 245, 0.90));
-  border: 1px solid rgba(255, 255, 255, 0.80);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 1),
-    0 4px 16px rgba(0, 0, 0, 0.35);
+  background: #f4f5f7;
+  border: 1px solid #f4f5f7;
+  box-shadow: 0 3px 10px rgb(0 0 0 / 30%);
 }
 
 /* =========================================================
-   CHART CONTAINER (Liquid Glass Panel)
+   CHART CONTAINER
    ========================================================= */
 
 .chart-box {
@@ -572,44 +520,14 @@
   background: var(--progress-glass-surface);
   border: 1px solid var(--progress-glass-edge);
   border-radius: var(--progress-radius-xl);
-  backdrop-filter: var(--progress-glass-blur);
-  -webkit-backdrop-filter: var(--progress-glass-blur);
-  box-shadow:
-    var(--progress-glass-specular),
-    var(--progress-glass-shadow),
-    0 0 44px -4px var(--progress-category-glow, transparent);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: var(--progress-glass-shadow);
   overflow: hidden;
   transition:
     border-color 0.3s ease,
     box-shadow 0.3s ease;
   --tooltip-bg: var(--tooltip-bg);
-}
-
-/* Specular diagonal sheen reflection across the liquid glass surface */
-.chart-box::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  background: radial-gradient(
-    120% 100% at 15% 0%,
-    rgba(255, 255, 255, 0.40) 0%,
-    rgba(255, 255, 255, 0.08) 28%,
-    rgba(255, 255, 255, 0.01) 50%,
-    transparent 75%
-  );
-  opacity: 0.85;
-}
-
-.dark .chart-box::before {
-  background: radial-gradient(
-    120% 100% at 15% 0%,
-    rgba(255, 255, 255, 0.14) 0%,
-    rgba(255, 255, 255, 0.03) 28%,
-    transparent 60%
-  );
-  opacity: 0.60;
 }
 
 .progress-page.push .chart-box {
@@ -631,21 +549,19 @@
   gap: 12px;
   margin: 0 0 14px;
   padding: 7px 15px;
-  background: rgba(255, 255, 255, 0.50);
-  border: 1px solid rgba(255, 255, 255, 0.65);
+  background: var(--progress-glass-surface);
+  border: 1px solid var(--progress-glass-edge);
   border-radius: 12px;
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.80), 0 2px 8px rgba(0, 0, 0, 0.03);
+  box-shadow: 0 2px 8px rgb(17 24 39 / 5%);
   color: var(--progress-muted);
   font-size: 0.84rem;
   font-weight: 650;
 }
 
 .dark .best-pace-summary {
-  background: rgba(255, 255, 255, 0.06);
-  border-color: rgba(255, 255, 255, 0.10);
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.12), 0 2px 8px rgba(0, 0, 0, 0.20);
+  background: var(--progress-glass-surface);
+  border-color: var(--progress-glass-edge);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 24%);
 }
 
 .best-pace-summary strong {
@@ -786,7 +702,7 @@
 }
 
 /* =========================================================
-   HISTORY TABLE (Liquid Glass Data Table)
+   HISTORY TABLE
    ========================================================= */
 
 .progress-table {
@@ -797,11 +713,9 @@
   background: var(--progress-glass-surface);
   border: 1px solid var(--progress-glass-edge);
   border-radius: var(--progress-radius-xl);
-  backdrop-filter: var(--progress-glass-blur);
-  -webkit-backdrop-filter: var(--progress-glass-blur);
-  box-shadow:
-    var(--progress-glass-specular),
-    var(--progress-glass-shadow);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: var(--progress-glass-shadow);
   overflow: hidden;
   transition:
     border-color 0.25s ease,
@@ -817,17 +731,15 @@
 
 .progress-table th {
   color: var(--progress-muted);
-  background: rgba(255, 255, 255, 0.35);
+  background: var(--progress-glass-surface-hover);
   font-size: 0.70rem;
   font-weight: 750;
   text-transform: uppercase;
   letter-spacing: 0.09em;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
 }
 
 .dark .progress-table th {
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--surface-high);
 }
 
 .progress-table td {
@@ -844,11 +756,11 @@
 }
 
 .progress-table tbody tr:hover {
-  background: rgba(255, 255, 255, 0.40);
+  background: var(--progress-glass-surface-hover);
 }
 
 .dark .progress-table tbody tr:hover {
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--surface-high);
 }
 
 .progress-table tbody tr:last-child td {
@@ -868,11 +780,9 @@
   background: var(--progress-glass-surface);
   border: 1px solid var(--progress-glass-edge);
   border-radius: var(--progress-radius-lg);
-  backdrop-filter: var(--progress-glass-blur);
-  -webkit-backdrop-filter: var(--progress-glass-blur);
-  box-shadow:
-    var(--progress-glass-specular),
-    var(--progress-glass-shadow);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: var(--progress-glass-shadow);
   text-align: center;
 }
 
@@ -1004,7 +914,11 @@
 }
 
 .progress-table-loading-head {
-  background: color-mix(in srgb, var(--progress-ink) 5%, transparent);
+  background: color-mix(
+    in srgb,
+    var(--progress-ink) 5%,
+    var(--progress-glass-surface)
+  );
 }
 
 .progress-table-loading-row + .progress-table-loading-row {
@@ -1080,11 +994,9 @@
   background: var(--progress-glass-surface);
   border: 1px solid var(--progress-glass-edge);
   border-radius: var(--progress-radius-sm);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
   text-decoration: none;
   font-weight: 650;
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.70);
+  box-shadow: 0 3px 12px rgb(17 24 39 / 8%);
   transition:
     background 0.18s ease,
     transform 0.12s ease,
@@ -1368,9 +1280,9 @@
   background: var(--progress-glass-surface);
   border: 1px solid var(--progress-glass-edge);
   border-radius: var(--progress-radius-md);
-  backdrop-filter: var(--progress-glass-blur);
-  -webkit-backdrop-filter: var(--progress-glass-blur);
-  box-shadow: var(--progress-glass-specular), var(--progress-glass-shadow);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: var(--progress-glass-shadow);
 }
 
 .progress-summary dt {

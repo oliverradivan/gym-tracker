@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/authContext'
 import { useWorkouts } from '../context/WorkoutsContext'
@@ -81,6 +81,146 @@ function PasswordField({
         </button>
       </div>
       {hint && <small>{hint}</small>}
+    </div>
+  )
+}
+
+function ExerciseCategoryPicker({ value, onChange, disabled }) {
+  const [isOpen, setIsOpen] = useState(false)
+  const pickerRef = useRef(null)
+  const triggerRef = useRef(null)
+  const optionRefs = useRef([])
+  const selectedIndex = EXERCISE_CREATION_CATEGORIES.indexOf(value)
+  const selectedColor = value ? getExerciseCategoryColor(value) : 'transparent'
+
+  useEffect(() => {
+    if (!isOpen) return
+
+    const handlePointerDown = (event) => {
+      if (!pickerRef.current?.contains(event.target)) {
+        setIsOpen(false)
+      }
+    }
+
+    document.addEventListener('pointerdown', handlePointerDown)
+    return () => document.removeEventListener('pointerdown', handlePointerDown)
+  }, [isOpen])
+
+  useEffect(() => {
+    if (isOpen) {
+      optionRefs.current[selectedIndex >= 0 ? selectedIndex : 0]?.focus()
+    }
+  }, [isOpen, selectedIndex])
+
+  const focusOption = (index) => {
+    const optionCount = EXERCISE_CREATION_CATEGORIES.length
+    const nextIndex = (index + optionCount) % optionCount
+    optionRefs.current[nextIndex]?.focus()
+  }
+
+  const selectCategory = (category) => {
+    onChange(category)
+    setIsOpen(false)
+    triggerRef.current?.focus()
+  }
+
+  const handleOptionKeyDown = (event) => {
+    const currentIndex = optionRefs.current.indexOf(event.target)
+
+    if (event.key === 'ArrowDown') {
+      event.preventDefault()
+      focusOption(currentIndex + 1)
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault()
+      focusOption(currentIndex - 1)
+    } else if (event.key === 'Home') {
+      event.preventDefault()
+      focusOption(0)
+    } else if (event.key === 'End') {
+      event.preventDefault()
+      focusOption(EXERCISE_CREATION_CATEGORIES.length - 1)
+    } else if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault()
+      selectCategory(EXERCISE_CREATION_CATEGORIES[currentIndex])
+    } else if (event.key === 'Escape') {
+      event.preventDefault()
+      setIsOpen(false)
+      triggerRef.current?.focus()
+    }
+  }
+
+  return (
+    <div
+      className="exercise-editor-category-picker"
+      ref={pickerRef}
+      style={{ '--exercise-category-color': selectedColor }}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) {
+          setIsOpen(false)
+        }
+      }}
+    >
+      <button
+        ref={triggerRef}
+        id="new-exercise-category"
+        type="button"
+        className={`exercise-editor-category-trigger${value ? ' has-category' : ''}`}
+        aria-label="Category"
+        aria-haspopup="listbox"
+        aria-expanded={isOpen}
+        aria-controls="new-exercise-category-list"
+        disabled={disabled}
+        onClick={() => setIsOpen((open) => !open)}
+        onKeyDown={(event) => {
+          if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+            event.preventDefault()
+            if (!isOpen) setIsOpen(true)
+            else focusOption(selectedIndex >= 0 ? selectedIndex : 0)
+          }
+        }}
+      >
+        <span className="exercise-editor-category-value">
+          <span className="exercise-editor-category-dot" aria-hidden="true" />
+          {value || 'Select a category'}
+        </span>
+        <svg
+          className={`exercise-editor-category-arrow${isOpen ? ' is-open' : ''}`}
+          viewBox="0 0 20 20"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path d="m5 7.5 5 5 5-5" />
+        </svg>
+      </button>
+      {isOpen && (
+        <ul
+          id="new-exercise-category-list"
+          className="exercise-editor-category-list"
+          role="listbox"
+          aria-label="Exercise category"
+          onKeyDown={handleOptionKeyDown}
+        >
+          {EXERCISE_CREATION_CATEGORIES.map((category, index) => (
+            <li
+              key={category}
+              ref={(element) => {
+                optionRefs.current[index] = element
+              }}
+              className={`exercise-editor-category-option${value === category ? ' is-selected' : ''}`}
+              role="option"
+              aria-selected={value === category}
+              tabIndex={-1}
+              style={{
+                '--exercise-category-color': getExerciseCategoryColor(category),
+              }}
+              onClick={() => selectCategory(category)}
+            >
+              <span className="exercise-editor-category-dot" aria-hidden="true" />
+              {category}
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   )
 }
@@ -533,40 +673,11 @@ function SettingsPage() {
 
           {activeTab === 'exercises' && (
             <section className="settings-section">
-              <section className="exercise-editor-section">
+              <section className="exercise-editor-section exercise-editor-add-card">
                 <h3>Add exercise</h3>
                 <form className="settings-form exercise-editor-create" onSubmit={handleCreateExercise}>
-                  <div className="form-group exercise-editor-category-group">
-                    <div
-                      className={`exercise-editor-category-picker${newExerciseCategory ? ' has-category' : ''}`}
-                      style={{
-                        '--exercise-category-color': newExerciseCategory
-                          ? getExerciseCategoryColor(newExerciseCategory)
-                          : 'transparent',
-                      }}
-                    >
-                      <select
-                        id="new-exercise-category"
-                        aria-label="Category"
-                        value={newExerciseCategory}
-                        onChange={(event) => setNewExerciseCategory(event.target.value)}
-                        disabled={exerciseCreating}
-                        required
-                      >
-                        <option value="" disabled>Select a category</option>
-                        {EXERCISE_CREATION_CATEGORIES.map((category) => (
-                          <option
-                            key={category}
-                            value={category}
-                            style={{ color: getExerciseCategoryColor(category) }}
-                          >
-                            {category}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  </div>
                   <div className="form-group exercise-editor-name-group">
+                    <label htmlFor="new-exercise-name">Name</label>
                     <input
                       id="new-exercise-name"
                       aria-label="Exercise name"
@@ -580,6 +691,14 @@ function SettingsPage() {
                           : 'Choose a category first'
                       }
                       required
+                    />
+                  </div>
+                  <div className="form-group exercise-editor-category-group">
+                    <label htmlFor="new-exercise-category">Category</label>
+                    <ExerciseCategoryPicker
+                      value={newExerciseCategory}
+                      onChange={setNewExerciseCategory}
+                      disabled={exerciseCreating}
                     />
                   </div>
                   <button

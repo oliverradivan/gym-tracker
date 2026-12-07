@@ -181,16 +181,17 @@ describe('settings exercise editor', () => {
     })
     expect(exerciseNameInput.disabled).toBe(true)
 
-    const categorySelect = screen.getByRole('combobox', { name: 'Category' })
+    const categoryPicker = screen.getByRole('button', { name: 'Category' })
+    fireEvent.click(categoryPicker)
     expect(screen.queryByRole('option', { name: 'Cardio' })).toBeNull()
-    expect(screen.getByRole('option', { name: 'Push' }).style.color).toBe(
-      'rgb(185, 28, 28)'
-    )
-    fireEvent.change(categorySelect, {
-      target: { value: 'Pull' },
-    })
+    expect(
+      screen.getByRole('option', { name: 'Push' }).style.getPropertyValue(
+        '--exercise-category-color'
+      )
+    ).toBe('#b91c1c')
+    fireEvent.click(screen.getByRole('option', { name: 'Pull' }))
     expect(exerciseNameInput.disabled).toBe(false)
-    expect(categorySelect.parentElement.style.getPropertyValue(
+    expect(categoryPicker.parentElement.style.getPropertyValue(
       '--exercise-category-color'
     )).toBe('#1d4ed8')
     fireEvent.change(exerciseNameInput, {

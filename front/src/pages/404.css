@@ -10,7 +10,7 @@
   overflow: hidden;
 }
 
-/* Big colourful numerals behind the card: what the glass refracts */
+/* Large accent numerals behind the card */
 .not-found-ghost {
   position: absolute;
   top: 50%;
@@ -40,15 +40,8 @@
   border-radius: 40px;
   text-align: center;
   color: #111111;
-  background:
-    var(--lg-sheen),
-    var(--lg-fill),
-    var(--lg-base);
-  box-shadow: var(--lg-rim), var(--lg-drop);
-  -webkit-backdrop-filter: var(--lg-refract-panel) blur(var(--lg-blur-panel))
-    saturate(var(--lg-sat)) brightness(var(--lg-bright));
-  backdrop-filter: var(--lg-refract-panel) blur(var(--lg-blur-panel))
-    saturate(var(--lg-sat)) brightness(var(--lg-bright));
+  background: var(--lg-fill-hi);
+  box-shadow: var(--lg-drop);
   animation: floatIn 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -65,7 +58,7 @@
   color: #2f2f33;
 }
 
-/* Capsule button, tinted glass */
+/* Primary button */
 .not-found-card .primary-btn {
   display: inline-block;
   border-radius: 999px;
@@ -73,18 +66,15 @@
   color: #ffffff;
   font-weight: 650;
   text-decoration: none;
-  background: rgb(17 17 17 / 84%);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 30%),
-    inset 0 0 0 1px rgb(255 255 255 / 10%),
-    0 8px 20px rgb(0 0 0 / 20%);
+  background: #111111;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 14%);
   transition:
     transform 160ms ease,
     background-color 160ms ease;
 }
 
 .not-found-card .primary-btn:hover {
-  background: rgb(17 17 17 / 94%);
+  background: #292929;
 }
 
 .not-found-card .primary-btn:active {
@@ -141,15 +131,13 @@
 }
 
 .dark .not-found-card .primary-btn {
-  color: #000000;
-  background: rgb(238 238 238 / 88%);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 70%),
-    0 8px 20px rgb(0 0 0 / 40%);
+  color: #111111;
+  background: #f4f4f4;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 30%);
 }
 
 .dark .not-found-card .primary-btn:hover {
-  background: rgb(255 255 255 / 96%);
+  background: #ffffff;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,13 +1,5 @@
 /* =====================================================================
-   Dashboard: liquid glass
-   Glass tokens (--lg-*) live in components/liquidGlass.css.
-   Rules of thumb used below:
-   - Big surfaces (stat cards, calendar panel, add-exercise panel) and
-     free-standing controls get backdrop-filter, which is what blurs and
-     (in Chromium) bends the background.
-   - Anything that sits INSIDE a glass panel (calendar tiles, inputs,
-     icon tiles) is only translucent + highlighted. A backdrop-filter
-     nested in another one has nothing left to bend.
+   Dashboard surfaces and category accents
    ===================================================================== */
 
 /* ---------- Theme and page frame ---------- */
@@ -34,7 +26,6 @@
   /* Calendar tokens */
   --cal-gap: 6px;
   --cal-radius: 16px;
-  --cal-hover: rgb(255 255 255 / 30%);
   --cal-ring: var(--dash-ink);
 
   /* Dumbbell drawn inside a trained day's tile (same shape as the login badge) */
@@ -243,33 +234,23 @@
   }
 }
 
-/* ---------- The glass itself ---------- */
-
-/* Large surfaces: wider, thinner bend band */
+/* Matte surfaces */
 .dash-stat,
 .dash-card,
 .dash-create {
-  -webkit-backdrop-filter: var(--lg-refract-panel) blur(var(--lg-blur-panel))
-    saturate(var(--lg-sat)) brightness(var(--lg-bright));
-  backdrop-filter: var(--lg-refract-panel) blur(var(--lg-blur-panel))
-    saturate(var(--lg-sat)) brightness(var(--lg-bright));
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
-/* Small free-standing controls: tighter, stronger bend */
 .dash-avatar,
 .dash-calendar-toggle {
-  -webkit-backdrop-filter: var(--lg-refract-control) blur(var(--lg-blur-control))
-    saturate(var(--lg-sat)) brightness(var(--lg-bright));
-  backdrop-filter: var(--lg-refract-control) blur(var(--lg-blur-control))
-    saturate(var(--lg-sat)) brightness(var(--lg-bright));
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
-/* Rows: wide and short, so they use the bar-shaped bend */
 .dash-row {
-  -webkit-backdrop-filter: var(--lg-refract-bar) blur(var(--lg-blur-control))
-    saturate(var(--lg-sat)) brightness(var(--lg-bright));
-  backdrop-filter: var(--lg-refract-bar) blur(var(--lg-blur-control))
-    saturate(var(--lg-sat)) brightness(var(--lg-bright));
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 /* ---------- Header ---------- */
@@ -353,15 +334,8 @@
   border: 1px solid
     color-mix(in srgb, var(--stat-accent) 20%, var(--lg-edge));
   border-radius: 30px;
-  background:
-    var(--lg-sheen),
-    linear-gradient(
-      145deg,
-      color-mix(in srgb, var(--stat-accent) 22%, var(--lg-fill-hi)),
-      var(--lg-fill) 72%
-    ),
-    var(--lg-base);
-  box-shadow: var(--lg-rim), var(--lg-drop);
+  background: color-mix(in srgb, var(--stat-accent) 8%, var(--lg-fill-hi));
+  box-shadow: var(--lg-drop);
   transition:
     transform 180ms ease,
     box-shadow 180ms ease;
@@ -369,7 +343,7 @@
 
 .dash-stat:hover {
   transform: translateY(-2px);
-  box-shadow: var(--lg-rim), var(--lg-drop-hover);
+  box-shadow: var(--lg-drop-hover);
 }
 
 .dash-stat-icon {
@@ -471,7 +445,7 @@
   text-decoration: none;
 }
 
-/* Calendar toggle: glass capsule */
+/* Calendar toggle */
 .dash-calendar-toggle {
   min-height: 44px;
   flex: 0 0 auto;
@@ -620,7 +594,7 @@
   min-width: 0;
 }
 
-/* Day tiles: glass-on-glass (translucent + rim, no second backdrop) */
+/* Day tiles */
 .dash-week-day,
 .dash-calendar-day {
   position: relative;
@@ -710,23 +684,18 @@ a.dash-calendar-day:hover {
 .dash-week-day[data-trained="true"],
 .dash-calendar-day[data-trained="true"] {
   border-color: color-mix(in srgb, var(--week-accent, var(--dash-green)) 38%, var(--lg-edge));
-  background:
-    linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--week-accent, var(--dash-green)) 16%, var(--lg-fill-lo)),
-      color-mix(in srgb, var(--week-accent, var(--dash-green)) 28%, var(--lg-fill-lo))
-    );
+  background: color-mix(
+    in srgb,
+    var(--week-accent, var(--dash-green)) 20%,
+    var(--lg-fill-hi)
+  );
 }
 
 .dash-week-day[data-trained="true"] .dash-week-dot,
 .dash-calendar-day[data-trained="true"] .dash-calendar-dot {
   border-color: transparent;
-  background:
-    radial-gradient(circle at 32% 26%, rgb(255 255 255 / 70%) 0%, rgb(255 255 255 / 0%) 52%),
-    var(--week-accent, var(--dash-green));
-  box-shadow:
-    inset 0 -3px 5px rgb(0 0 0 / 14%),
-    0 4px 10px color-mix(in srgb, var(--week-accent, var(--dash-green)) 40%, transparent);
+  background: var(--week-accent, var(--dash-green));
+  box-shadow: none;
 }
 
 /* Dumbbell: a white icon cut out with a mask, so it needs no extra markup */
@@ -892,9 +861,7 @@ a.dash-calendar-day:hover {
   height: 8px;
   flex: 0 0 8px;
   border-radius: 30%;
-  background:
-    radial-gradient(circle at 32% 26%, rgb(255 255 255 / 60%), rgb(255 255 255 / 0%) 55%),
-    var(--week-accent, var(--dash-green));
+  background: var(--week-accent, var(--dash-green));
 }
 
 /* ---------- Hide Today's session section ---------- */
@@ -913,7 +880,7 @@ a.dash-calendar-day:hover {
   list-style: none;
 }
 
-/* Rows are tinted glass; the category sets --row-accent */
+/* Category-tinted rows */
 .dash-row {
   --row-accent: #57a567;
 
@@ -925,15 +892,8 @@ a.dash-calendar-day:hover {
   gap: 13px;
   border: 1px solid color-mix(in srgb, var(--row-accent) 30%, var(--lg-edge));
   border-radius: 24px;
-  background:
-    var(--lg-sheen),
-    linear-gradient(
-      135deg,
-      color-mix(in srgb, var(--row-accent) 22%, var(--lg-fill-hi)),
-      color-mix(in srgb, var(--row-accent) 9%, var(--lg-fill))
-    ),
-    var(--lg-base);
-  box-shadow: var(--lg-rim-soft), 0 6px 18px rgb(26 51 42 / 7%);
+  background: color-mix(in srgb, var(--row-accent) 9%, var(--lg-fill-hi));
+  box-shadow: var(--lg-drop);
   transition:
     transform 160ms ease,
     box-shadow 160ms ease;
@@ -941,7 +901,7 @@ a.dash-calendar-day:hover {
 
 .dash-row:hover {
   transform: translateY(-1px);
-  box-shadow: var(--lg-rim-soft), 0 12px 26px rgb(26 51 42 / 12%);
+  box-shadow: var(--lg-drop-hover);
 }
 
 .dash-row[data-category="Push"] {
@@ -977,7 +937,7 @@ a.dash-calendar-day:hover {
   border-radius: 50%;
   color: var(--row-accent);
   background: color-mix(in srgb, var(--row-accent) 14%, var(--lg-fill-hi));
-  box-shadow: var(--lg-rim-soft);
+  box-shadow: none;
 }
 
 .dash-row-tile svg {
@@ -1085,7 +1045,7 @@ a.dash-calendar-day:hover {
   transform: scale(1.06);
   border-color: rgb(224 79 79 / 35%);
   color: #a83327;
-  background: rgb(255 120 105 / 18%);
+  background: color-mix(in srgb, #ff7869 18%, var(--lg-fill-hi));
 }
 
 .dash-remove-btn:disabled {
@@ -1119,7 +1079,7 @@ a.dash-calendar-day:hover {
   font-size: 0.9rem;
 }
 
-/* Primary button: dark glass capsule (light glass in dark mode) */
+/* Primary action */
 .dash-btn {
   min-height: 44px;
   padding: 0 22px;
@@ -1130,11 +1090,8 @@ a.dash-calendar-day:hover {
   border: 1px solid rgb(255 255 255 / 14%);
   border-radius: 999px;
   color: var(--dash-action-ink);
-  background: color-mix(in srgb, var(--dash-action-bg) 86%, transparent);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 34%),
-    inset 0 -6px 10px -6px rgb(255 255 255 / 14%),
-    0 8px 20px rgb(0 0 0 / 18%);
+  background: var(--dash-action-bg);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 14%);
   font: inherit;
   font-size: 0.88rem;
   font-weight: 650;
@@ -1152,7 +1109,7 @@ a.dash-calendar-day:hover {
 
 .dash-btn:hover {
   color: var(--dash-action-ink);
-  background: color-mix(in srgb, var(--dash-action-bg) 95%, transparent);
+  background: color-mix(in srgb, var(--dash-action-bg) 90%, var(--dash-ink));
   text-decoration: none;
 }
 
@@ -1198,7 +1155,7 @@ a.dash-calendar-day:hover {
   font-weight: 700;
 }
 
-/* Inputs: recessed glass */
+/* Inputs */
 .dash-field input,
 .dash-field select {
   width: 100%;
@@ -1210,7 +1167,7 @@ a.dash-calendar-day:hover {
   outline: none;
   color: var(--dash-ink);
   background-color: var(--lg-field);
-  box-shadow: inset 0 1px 3px rgb(23 35 33 / 10%), 0 1px 0 rgb(255 255 255 / 50%);
+  box-shadow: none;
   font: inherit;
   font-size: 0.88rem;
   transition:
@@ -1637,12 +1594,9 @@ a.dash-calendar-day:hover {
   --dash-action-bg: #f4f4f1;
   --dash-action-ink: #0a0a0a;
 
-  --cal-hover: rgb(255 255 255 / 8%);
   --cal-ring: #e8efeb;
 
-  background:
-    radial-gradient(60% 38% at 12% 0%, rgb(63 190 140 / 11%), transparent 70%),
-    radial-gradient(50% 36% at 100% 6%, rgb(110 114 230 / 13%), transparent 70%);
+  background: transparent;
 }
 
 .dark .dash-greeting,
@@ -1653,11 +1607,10 @@ a.dash-calendar-day:hover {
 
 .dark .dash-stat-value {
   color: #ffffff;
-  text-shadow: 0 2px 18px color-mix(in srgb, var(--stat-accent) 28%, transparent);
 }
 
 .dark .dash-stat-icon svg {
-  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--stat-accent) 55%, transparent));
+  filter: none;
 }
 
 .dark .dash-section-link:hover {
@@ -1712,12 +1665,12 @@ a.dash-calendar-day:hover {
 
 .dark .dash-week-day[data-trained="true"] .dash-week-dot,
 .dark .dash-calendar-day[data-trained="true"] .dash-calendar-dot {
-  background:
-    radial-gradient(circle at 32% 26%, rgb(255 255 255 / 48%) 0%, rgb(255 255 255 / 0%) 52%),
-    color-mix(in srgb, var(--week-accent, var(--dash-green)) 92%, var(--bg-elevated));
-  box-shadow:
-    inset 0 -3px 5px rgb(0 0 0 / 28%),
-    0 0 14px color-mix(in srgb, var(--week-accent, var(--dash-green)) 42%, transparent);
+  background: color-mix(
+    in srgb,
+    var(--week-accent, var(--dash-green)) 88%,
+    var(--bg-elevated)
+  );
+  box-shadow: none;
 }
 
 .dark .dash-week-day[data-today="true"] .dash-week-date,
@@ -1733,11 +1686,11 @@ a.dash-calendar-day:hover {
 .dark .dash-row {
   --row-accent: #74d68e;
 
-  box-shadow: var(--lg-rim-soft), 0 6px 18px rgb(0 0 0 / 28%);
+  box-shadow: var(--lg-drop);
 }
 
 .dark .dash-row:hover {
-  box-shadow: var(--lg-rim-soft), 0 12px 26px rgb(0 0 0 / 40%);
+  box-shadow: var(--lg-drop-hover);
 }
 
 .dark .dash-row[data-category="Push"] {
@@ -1767,26 +1720,24 @@ a.dash-calendar-day:hover {
 .dark .dash-remove-btn:hover:not(:disabled) {
   border-color: rgb(255 120 105 / 45%);
   color: #ff9b8f;
-  background: rgb(255 120 105 / 14%);
+  background: color-mix(in srgb, #ff7869 16%, var(--lg-fill-hi));
 }
 
 .dark .dash-empty-note {
   border-color: rgb(255 255 255 / 22%);
 }
 
-/* Primary button: light glass on dark surfaces */
+/* Primary action */
 .dark .dash-btn {
   border-color: rgb(255 255 255 / 40%);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 70%),
-    0 8px 20px rgb(0 0 0 / 40%);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 28%);
 }
 
 /* Inputs */
 .dark .dash-field input,
 .dark .dash-field select {
   border-color: rgb(255 255 255 / 16%);
-  box-shadow: inset 0 1px 3px rgb(0 0 0 / 40%), 0 1px 0 rgb(255 255 255 / 6%);
+  box-shadow: none;
 }
 
 .dark .dash-field input::placeholder {
@@ -1927,13 +1878,10 @@ a.dash-calendar-day:hover {
   border: 1px solid var(--dash-field-edge);
   border-radius: 16px;
 
-  -webkit-backdrop-filter: blur(18px) saturate(170%);
-  backdrop-filter: blur(18px) saturate(170%);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.65),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.08),
-    0 3px 10px rgba(0, 0, 0, 0.025);
+  box-shadow: none;
 
   font: inherit;
   font-size: 0.88rem;
@@ -1950,9 +1898,7 @@ a.dash-calendar-day:hover {
 
 .dash-category-trigger:hover {
   background: var(--lg-field);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.75),
-    0 5px 15px rgba(0, 0, 0, 0.055);
+  box-shadow: 0 3px 10px rgb(17 24 39 / 8%);
 }
 
 .dash-category-trigger:active {
@@ -1961,9 +1907,7 @@ a.dash-calendar-day:hover {
 
 .dash-category-trigger:focus-visible {
   outline: none;
-  box-shadow:
-    0 0 0 3px rgba(90, 130, 220, 0.18),
-    inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  box-shadow: 0 0 0 3px rgb(90 130 220 / 22%);
 }
 
 .dash-category-trigger.is-open {
@@ -1986,7 +1930,7 @@ a.dash-calendar-day:hover {
   height: 9px;
   border-radius: 50%;
   background: currentColor;
-  box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 12%, transparent);
+  box-shadow: none;
 }
 
 .dash-category-arrow {
@@ -1998,8 +1942,8 @@ a.dash-calendar-day:hover {
   justify-content: center;
 
   color: inherit;
-  background: rgba(255, 255, 255, 0.38);
-  border: 1px solid rgba(255, 255, 255, 0.48);
+  background: var(--lg-fill-lo);
+  border: 1px solid var(--lg-edge);
   border-radius: 9px;
 
   transition:
@@ -2016,49 +1960,25 @@ a.dash-calendar-day:hover {
 .dash-page .dash-category-trigger.category-push {
   color: var(--dash-category-push);
   border-color: rgba(224, 79, 79, 0.34);
-  background:
-    linear-gradient(
-      135deg,
-      rgba(224, 79, 79, 0.075),
-      rgba(255, 255, 255, 0.025)
-    ),
-    var(--lg-field);
+  background: color-mix(in srgb, #e04f4f 9%, var(--lg-field));
 }
 
 .dash-page .dash-category-trigger.category-pull {
   color: var(--dash-category-pull);
   border-color: rgba(76, 130, 220, 0.34);
-  background:
-    linear-gradient(
-      135deg,
-      rgba(76, 130, 220, 0.075),
-      rgba(255, 255, 255, 0.025)
-    ),
-    var(--lg-field);
+  background: color-mix(in srgb, #4c82dc 9%, var(--lg-field));
 }
 
 .dash-page .dash-category-trigger.category-leg {
   color: var(--dash-category-leg);
   border-color: rgba(185, 133, 32, 0.34);
-  background:
-    linear-gradient(
-      135deg,
-      rgba(185, 133, 32, 0.08),
-      rgba(255, 255, 255, 0.025)
-    ),
-    var(--lg-field);
+  background: color-mix(in srgb, #b98520 9%, var(--lg-field));
 }
 
 .dash-page .dash-category-trigger.category-cardio {
   color: var(--dash-category-cardio);
   border-color: rgba(63, 174, 98, 0.34);
-  background:
-    linear-gradient(
-      135deg,
-      rgba(63, 174, 98, 0.075),
-      rgba(255, 255, 255, 0.025)
-    ),
-    var(--lg-field);
+  background: color-mix(in srgb, #3fae62 9%, var(--lg-field));
 }
 
 .dash-page .dash-category-trigger.category-other {
@@ -2086,10 +2006,7 @@ a.dash-calendar-day:hover {
   border: 1px solid rgba(17, 18, 20, 0.10);
   border-radius: 16px;
 
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.85),
-    0 20px 48px rgba(0, 0, 0, 0.15),
-    0 5px 14px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 8px 24px rgb(17 24 39 / 14%);
 
   animation: dashCategoryDropdownIn 0.18s
     cubic-bezier(0.22, 1, 0.36, 1);
@@ -2098,10 +2015,7 @@ a.dash-calendar-day:hover {
 .dark .dash-category-list {
   background: #191c22;
   border-color: rgba(255, 255, 255, 0.11);
-
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.07),
-    0 22px 52px rgba(0, 0, 0, 0.48);
+  box-shadow: 0 10px 24px rgb(0 0 0 / 40%);
 }
 
 /* Individual options */
@@ -2158,12 +2072,12 @@ a.dash-calendar-day:hover {
 
 .dash-page .dash-category-option.option-push {
   color: #c93636;
-  background: rgba(224, 79, 79, 0.09);
+  background: color-mix(in srgb, #e04f4f 9%, var(--lg-fill-hi));
 }
 
 .dash-page .dash-category-option.option-push:hover,
 .dash-page .dash-category-option.option-push.selected {
-  background: rgba(224, 79, 79, 0.17);
+  background: color-mix(in srgb, #e04f4f 16%, var(--lg-fill-hi));
   border-color: rgba(224, 79, 79, 0.27);
 }
 
@@ -2171,12 +2085,12 @@ a.dash-calendar-day:hover {
 
 .dash-page .dash-category-option.option-pull {
   color: #2b65ba;
-  background: rgba(76, 130, 220, 0.09);
+  background: color-mix(in srgb, #4c82dc 9%, var(--lg-fill-hi));
 }
 
 .dash-page .dash-category-option.option-pull:hover,
 .dash-page .dash-category-option.option-pull.selected {
-  background: rgba(76, 130, 220, 0.17);
+  background: color-mix(in srgb, #4c82dc 16%, var(--lg-fill-hi));
   border-color: rgba(76, 130, 220, 0.27);
 }
 
@@ -2184,12 +2098,12 @@ a.dash-calendar-day:hover {
 
 .dash-page .dash-category-option.option-leg {
   color: #956811;
-  background: rgba(185, 133, 32, 0.11);
+  background: color-mix(in srgb, #b98520 10%, var(--lg-fill-hi));
 }
 
 .dash-page .dash-category-option.option-leg:hover,
 .dash-page .dash-category-option.option-leg.selected {
-  background: rgba(185, 133, 32, 0.20);
+  background: color-mix(in srgb, #b98520 17%, var(--lg-fill-hi));
   border-color: rgba(185, 133, 32, 0.30);
 }
 
@@ -2197,12 +2111,12 @@ a.dash-calendar-day:hover {
 
 .dash-page .dash-category-option.option-cardio {
   color: #327b48;
-  background: rgba(63, 174, 98, 0.09);
+  background: color-mix(in srgb, #3fae62 9%, var(--lg-fill-hi));
 }
 
 .dash-page .dash-category-option.option-cardio:hover,
 .dash-page .dash-category-option.option-cardio.selected {
-  background: rgba(63, 174, 98, 0.17);
+  background: color-mix(in srgb, #3fae62 16%, var(--lg-fill-hi));
   border-color: rgba(63, 174, 98, 0.27);
 }
 
@@ -2210,12 +2124,12 @@ a.dash-calendar-day:hover {
 
 .dash-page .dash-category-option.option-other {
   color: #667181;
-  background: rgba(122, 135, 152, 0.09);
+  background: color-mix(in srgb, #7a8798 9%, var(--lg-fill-hi));
 }
 
 .dash-page .dash-category-option.option-other:hover,
 .dash-page .dash-category-option.option-other.selected {
-  background: rgba(122, 135, 152, 0.17);
+  background: color-mix(in srgb, #7a8798 16%, var(--lg-fill-hi));
   border-color: rgba(122, 135, 152, 0.27);
 }
 
@@ -2223,71 +2137,69 @@ a.dash-calendar-day:hover {
 
 .dark .dash-page .dash-category-option.option-push {
   color: #ff9e9e;
-  background: rgba(224, 79, 79, 0.13);
+  background: color-mix(in srgb, #e04f4f 14%, var(--lg-fill-hi));
 }
 
 .dark .dash-page .dash-category-option.option-push:hover,
 .dark .dash-page .dash-category-option.option-push.selected {
-  background: rgba(224, 79, 79, 0.24);
+  background: color-mix(in srgb, #e04f4f 23%, var(--lg-fill-hi));
   border-color: rgba(224, 79, 79, 0.36);
 }
 
 .dark .dash-page .dash-category-option.option-pull {
   color: #9bc2ff;
-  background: rgba(76, 130, 220, 0.13);
+  background: color-mix(in srgb, #4c82dc 14%, var(--lg-fill-hi));
 }
 
 .dark .dash-page .dash-category-option.option-pull:hover,
 .dark .dash-page .dash-category-option.option-pull.selected {
-  background: rgba(76, 130, 220, 0.24);
+  background: color-mix(in srgb, #4c82dc 23%, var(--lg-fill-hi));
   border-color: rgba(76, 130, 220, 0.36);
 }
 
 .dark .dash-page .dash-category-option.option-leg {
   color: #f1cf7c;
-  background: rgba(185, 133, 32, 0.15);
+  background: color-mix(in srgb, #b98520 15%, var(--lg-fill-hi));
 }
 
 .dark .dash-page .dash-category-option.option-leg:hover,
 .dark .dash-page .dash-category-option.option-leg.selected {
-  background: rgba(185, 133, 32, 0.25);
+  background: color-mix(in srgb, #b98520 24%, var(--lg-fill-hi));
   border-color: rgba(185, 133, 32, 0.38);
 }
 
 .dark .dash-page .dash-category-option.option-cardio {
   color: #98e0a7;
-  background: rgba(63, 174, 98, 0.13);
+  background: color-mix(in srgb, #3fae62 14%, var(--lg-fill-hi));
 }
 
 .dark .dash-page .dash-category-option.option-cardio:hover,
 .dark .dash-page .dash-category-option.option-cardio.selected {
-  background: rgba(63, 174, 98, 0.24);
+  background: color-mix(in srgb, #3fae62 23%, var(--lg-fill-hi));
   border-color: rgba(63, 174, 98, 0.36);
 }
 
 .dark .dash-page .dash-category-option.option-other {
   color: #b5c0d0;
-  background: rgba(122, 135, 152, 0.13);
+  background: color-mix(in srgb, #7a8798 14%, var(--lg-fill-hi));
 }
 
 .dark .dash-page .dash-category-option.option-other:hover,
 .dark .dash-page .dash-category-option.option-other.selected {
-  background: rgba(122, 135, 152, 0.24);
+  background: color-mix(in srgb, #7a8798 23%, var(--lg-fill-hi));
   border-color: rgba(122, 135, 152, 0.34);
 }
 
 /* Dark-mode trigger and arrow */
 
 .dark .dash-page .dash-category-trigger {
-  background-color: rgba(24, 27, 33, 0.65);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.10),
-    0 4px 14px rgba(0, 0, 0, 0.14);
+  background-color: var(--lg-field);
+  box-shadow: none;
 }
 
 .dark .dash-page .dash-category-arrow {
-  background: rgba(255, 255, 255, 0.07);
-  border-color: rgba(255, 255, 255, 0.10);
+  background: var(--lg-fill-lo);
+  border-color: var(--lg-edge);
 }
 
 /* Dropdown animation */
@@ -2355,7 +2267,7 @@ a.dash-calendar-day:hover {
 
 .custom-select-trigger:hover {
   background: var(--lg-field);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75), 0 5px 15px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 3px 10px rgb(17 24 39 / 8%);
   border-color: var(--dash-field-edge);
 }
 
@@ -2366,77 +2278,43 @@ a.dash-calendar-day:hover {
 .custom-select-trigger:focus-visible {
   outline: none;
   border-color: var(--dash-ink);
-  box-shadow:
-    0 0 0 3px rgba(17, 18, 20, 0.12),
-    0 12px 28px -6px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 0 0 3px rgb(17 18 20 / 16%);
 }
 
 .dark .custom-select-trigger:focus-visible {
   border-color: rgba(255, 255, 255, 0.45);
-  box-shadow:
-    0 0 0 3px rgba(255, 255, 255, 0.12),
-    0 14px 32px -6px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 0 0 3px rgb(255 255 255 / 16%);
 }
 
 /* Category-specific trigger colours */
 .custom-select-trigger.select-push {
   color: #b91c1c;
   border-color: rgba(185, 27, 28, 0.30);
-  background:
-    linear-gradient(
-      135deg,
-      rgba(185, 27, 28, 0.075),
-      rgba(255, 255, 255, 0.025)
-    ),
-    var(--lg-field);
+  background: color-mix(in srgb, #b91c1c 9%, var(--lg-field));
 }
 
 .custom-select-trigger.select-pull {
   color: #1d4ed8;
   border-color: rgba(29, 78, 216, 0.30);
-  background:
-    linear-gradient(
-      135deg,
-      rgba(29, 78, 216, 0.075),
-      rgba(255, 255, 255, 0.025)
-    ),
-    var(--lg-field);
+  background: color-mix(in srgb, #1d4ed8 9%, var(--lg-field));
 }
 
 .custom-select-trigger.select-leg {
   color: #b7791f;
   border-color: rgba(179, 121, 31, 0.30);
-  background:
-    linear-gradient(
-      135deg,
-      rgba(179, 121, 31, 0.075),
-      rgba(255, 255, 255, 0.025)
-    ),
-    var(--lg-field);
+  background: color-mix(in srgb, #b3791f 9%, var(--lg-field));
 }
 
 .custom-select-trigger.select-cardio {
   color: #39904d;
   border-color: rgba(57, 144, 77, 0.30);
-  background:
-    linear-gradient(
-      135deg,
-      rgba(57, 144, 77, 0.075),
-      rgba(255, 255, 255, 0.025)
-    ),
-    var(--lg-field);
+  background: color-mix(in srgb, #39904d 9%, var(--lg-field));
 }
 
 .custom-select-trigger.select-other {
   color: #64748b;
   border-color: rgba(100, 116, 139, 0.30);
-  background:
-    linear-gradient(
-      135deg,
-      rgba(100, 116, 139, 0.075),
-      rgba(255, 255, 255, 0.025)
-    ),
-    var(--lg-field);
+  background: color-mix(in srgb, #64748b 9%, var(--lg-field));
 }
 
 /* Arrow icon */
@@ -2448,10 +2326,10 @@ a.dash-calendar-day:hover {
   align-items: center;
   justify-content: center;
   color: var(--dash-muted);
-  background: rgba(255, 255, 255, 0.45);
-  border: 1px solid rgba(255, 255, 255, 0.60);
+  background: var(--lg-fill-lo);
+  border: 1px solid var(--lg-edge);
   border-radius: 10px;
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.70);
+  box-shadow: none;
   transition:
     transform 0.25s ease,
     background 0.2s ease,
@@ -2460,9 +2338,9 @@ a.dash-calendar-day:hover {
 }
 
 .dark .custom-select-arrow {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.12);
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.15);
+  background: var(--lg-fill-lo);
+  border-color: var(--lg-edge);
+  box-shadow: none;
 }
 
 .custom-select-arrow.open {
@@ -2484,20 +2362,16 @@ a.dash-calendar-day:hover {
   background: var(--lg-field);
   border: 1px solid var(--dash-field-edge);
   border-radius: 16px;
-  backdrop-filter: blur(32px) saturate(200%);
-  -webkit-backdrop-filter: blur(32px) saturate(200%);
-  box-shadow:
-    0 24px 60px rgba(0, 0, 0, 0.14),
-    0 8px 20px rgba(0, 0, 0, 0.06);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: 0 8px 24px rgb(17 24 39 / 14%);
   animation: dropdownIn 0.18s ease;
 }
 
 .dark .custom-select-list {
   background: var(--surface-high);
   border-color: rgba(255, 255, 255, 0.12);
-  box-shadow:
-    0 24px 60px rgba(0, 0, 0, 0.55),
-    0 8px 20px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 40%);
 }
 
 /* Animation */
@@ -2555,92 +2429,92 @@ a.dash-calendar-day:hover {
 
 /* Category option tints */
 .option-push {
-  background: rgba(185, 27, 28, 0.12);
+  background: color-mix(in srgb, #b91c1c 12%, var(--lg-fill-hi));
   color: #b91c1c;
 }
 
 .option-pull {
-  background: rgba(29, 78, 216, 0.12);
+  background: color-mix(in srgb, #1d4ed8 12%, var(--lg-fill-hi));
   color: #1d4ed8;
 }
 
 .option-leg {
-  background: rgba(179, 121, 31, 0.12);
+  background: color-mix(in srgb, #b3791f 12%, var(--lg-fill-hi));
   color: #b7791f;
 }
 
 .option-cardio {
-  background: rgba(57, 144, 77, 0.12);
+  background: color-mix(in srgb, #39904d 12%, var(--lg-fill-hi));
   color: #39904d;
 }
 
 .option-other {
-  background: rgba(100, 116, 139, 0.12);
+  background: color-mix(in srgb, #64748b 12%, var(--lg-fill-hi));
   color: #64748b;
 }
 
 /* Option hover states */
 .dark .option-push {
-  background: rgba(185, 27, 28, 0.16);
+  background: color-mix(in srgb, #b91c1c 18%, var(--lg-fill-hi));
   color: #ff9e9e;
 }
 .dark .option-pull {
-  background: rgba(29, 78, 216, 0.16);
+  background: color-mix(in srgb, #1d4ed8 18%, var(--lg-fill-hi));
   color: #9bc2ff;
 }
 .dark .option-leg {
-  background: rgba(179, 121, 31, 0.18);
+  background: color-mix(in srgb, #b3791f 18%, var(--lg-fill-hi));
   color: #f1cf7c;
 }
 .dark .option-cardio {
-  background: rgba(57, 144, 77, 0.16);
+  background: color-mix(in srgb, #39904d 18%, var(--lg-fill-hi));
   color: #98e0a7;
 }
 .dark .option-other {
-  background: rgba(100, 116, 139, 0.16);
+  background: color-mix(in srgb, #64748b 18%, var(--lg-fill-hi));
   color: #b5c0d0;
 }
 
 .dark .option-push:hover {
-  background: rgba(185, 27, 28, 0.25);
+  background: color-mix(in srgb, #b91c1c 25%, var(--lg-fill-hi));
   border-color: rgba(185, 27, 28, 0.35);
 }
 .dark .option-pull:hover {
-  background: rgba(29, 78, 216, 0.25);
+  background: color-mix(in srgb, #1d4ed8 25%, var(--lg-fill-hi));
   border-color: rgba(29, 78, 216, 0.35);
 }
 .dark .option-leg:hover {
-  background: rgba(179, 121, 31, 0.28);
+  background: color-mix(in srgb, #b3791f 28%, var(--lg-fill-hi));
   border-color: rgba(179, 121, 32, 0.38);
 }
 .dark .option-cardio:hover {
-  background: rgba(57, 144, 77, 0.25);
+  background: color-mix(in srgb, #39904d 25%, var(--lg-fill-hi));
   border-color: rgba(57, 144, 77, 0.35);
 }
 .dark .option-other:hover {
-  background: rgba(100, 116, 139, 0.25);
+  background: color-mix(in srgb, #64748b 25%, var(--lg-fill-hi));
   border-color: rgba(100, 116, 139, 0.35);
 }
 
 /* Hover states for light mode */
 .option-push:hover {
-  background: rgba(185, 27, 28, 0.20);
+  background: color-mix(in srgb, #b91c1c 20%, var(--lg-fill-hi));
   border-color: rgba(185, 27, 28, 0.35);
 }
 .option-pull:hover {
-  background: rgba(29, 78, 216, 0.20);
+  background: color-mix(in srgb, #1d4ed8 20%, var(--lg-fill-hi));
   border-color: rgba(29, 78, 216, 0.35);
 }
 .option-leg:hover {
-  background: rgba(179, 121, 31, 0.22);
+  background: color-mix(in srgb, #b3791f 22%, var(--lg-fill-hi));
   border-color: rgba(179, 121, 32, 0.38);
 }
 .option-cardio:hover {
-  background: rgba(57, 144, 77, 0.20);
+  background: color-mix(in srgb, #39904d 20%, var(--lg-fill-hi));
   border-color: rgba(57, 144, 77, 0.35);
 }
 .option-other:hover {
-  background: rgba(100, 116, 139, 0.20);
+  background: color-mix(in srgb, #64748b 20%, var(--lg-fill-hi));
   border-color: rgba(100, 116, 139, 0.35);
 }
 
@@ -2790,7 +2664,6 @@ a.dash-calendar-day:hover {
 /* Make every option fully opaque */
 .dash-create-form .custom-select-option,
 .dash-create-form .dash-category-option {
-  background: #ffffff !important;
   opacity: 1 !important;
 
   -webkit-backdrop-filter: none !important;
@@ -2802,14 +2675,12 @@ a.dash-calendar-day:hover {
 .dash-create-form .custom-select-option:focus,
 .dash-create-form .dash-category-option:hover,
 .dash-create-form .dash-category-option:focus {
-  background: #f1f1f5 !important;
+  background: var(--lg-fill-lo);
 }
 
 /* Dark mode */
 .dark .dash-create-form .custom-select-list,
-.dark .dash-create-form .dash-category-list,
-.dark .dash-create-form .custom-select-option,
-.dark .dash-create-form .dash-category-option {
+.dark .dash-create-form .dash-category-list {
   background: var(--surface-high) !important;
   border-color: #3b3b42;
 }
@@ -2819,6 +2690,126 @@ a.dash-calendar-day:hover {
 .dark .dash-create-form .dash-category-option:hover,
 .dark .dash-create-form .dash-category-option:focus {
   background: color-mix(in srgb, var(--surface-high) 84%, white) !important;
+}
+
+.dash-create-form .custom-select-option.option-push,
+.dash-create-form .dash-category-option.option-push {
+  background: color-mix(in srgb, #b91c1c 12%, white) !important;
+}
+
+.dash-create-form .custom-select-option.option-pull,
+.dash-create-form .dash-category-option.option-pull {
+  background: color-mix(in srgb, #1d4ed8 12%, white) !important;
+}
+
+.dash-create-form .custom-select-option.option-leg,
+.dash-create-form .dash-category-option.option-leg {
+  background: color-mix(in srgb, #b3791f 13%, white) !important;
+}
+
+.dash-create-form .custom-select-option.option-cardio,
+.dash-create-form .dash-category-option.option-cardio {
+  background: color-mix(in srgb, #39904d 12%, white) !important;
+}
+
+.dash-create-form .custom-select-option.option-other,
+.dash-create-form .dash-category-option.option-other {
+  background: color-mix(in srgb, #64748b 12%, white) !important;
+}
+
+.dash-create-form .custom-select-option.option-push:hover,
+.dash-create-form .custom-select-option.option-push:focus,
+.dash-create-form .dash-category-option.option-push:hover,
+.dash-create-form .dash-category-option.option-push:focus {
+  background: color-mix(in srgb, #b91c1c 20%, white) !important;
+}
+
+.dash-create-form .custom-select-option.option-pull:hover,
+.dash-create-form .custom-select-option.option-pull:focus,
+.dash-create-form .dash-category-option.option-pull:hover,
+.dash-create-form .dash-category-option.option-pull:focus {
+  background: color-mix(in srgb, #1d4ed8 20%, white) !important;
+}
+
+.dash-create-form .custom-select-option.option-leg:hover,
+.dash-create-form .custom-select-option.option-leg:focus,
+.dash-create-form .dash-category-option.option-leg:hover,
+.dash-create-form .dash-category-option.option-leg:focus {
+  background: color-mix(in srgb, #b3791f 22%, white) !important;
+}
+
+.dash-create-form .custom-select-option.option-cardio:hover,
+.dash-create-form .custom-select-option.option-cardio:focus,
+.dash-create-form .dash-category-option.option-cardio:hover,
+.dash-create-form .dash-category-option.option-cardio:focus {
+  background: color-mix(in srgb, #39904d 20%, white) !important;
+}
+
+.dash-create-form .custom-select-option.option-other:hover,
+.dash-create-form .custom-select-option.option-other:focus,
+.dash-create-form .dash-category-option.option-other:hover,
+.dash-create-form .dash-category-option.option-other:focus {
+  background: color-mix(in srgb, #64748b 20%, white) !important;
+}
+
+.dark .dash-create-form .custom-select-option.option-push,
+.dark .dash-create-form .dash-category-option.option-push {
+  background: color-mix(in srgb, #b91c1c 20%, var(--surface-high)) !important;
+}
+
+.dark .dash-create-form .custom-select-option.option-pull,
+.dark .dash-create-form .dash-category-option.option-pull {
+  background: color-mix(in srgb, #1d4ed8 20%, var(--surface-high)) !important;
+}
+
+.dark .dash-create-form .custom-select-option.option-leg,
+.dark .dash-create-form .dash-category-option.option-leg {
+  background: color-mix(in srgb, #b3791f 22%, var(--surface-high)) !important;
+}
+
+.dark .dash-create-form .custom-select-option.option-cardio,
+.dark .dash-create-form .dash-category-option.option-cardio {
+  background: color-mix(in srgb, #39904d 20%, var(--surface-high)) !important;
+}
+
+.dark .dash-create-form .custom-select-option.option-other,
+.dark .dash-create-form .dash-category-option.option-other {
+  background: color-mix(in srgb, #64748b 20%, var(--surface-high)) !important;
+}
+
+.dark .dash-create-form .custom-select-option.option-push:hover,
+.dark .dash-create-form .custom-select-option.option-push:focus,
+.dark .dash-create-form .dash-category-option.option-push:hover,
+.dark .dash-create-form .dash-category-option.option-push:focus {
+  background: color-mix(in srgb, #b91c1c 30%, var(--surface-high)) !important;
+}
+
+.dark .dash-create-form .custom-select-option.option-pull:hover,
+.dark .dash-create-form .custom-select-option.option-pull:focus,
+.dark .dash-create-form .dash-category-option.option-pull:hover,
+.dark .dash-create-form .dash-category-option.option-pull:focus {
+  background: color-mix(in srgb, #1d4ed8 30%, var(--surface-high)) !important;
+}
+
+.dark .dash-create-form .custom-select-option.option-leg:hover,
+.dark .dash-create-form .custom-select-option.option-leg:focus,
+.dark .dash-create-form .dash-category-option.option-leg:hover,
+.dark .dash-create-form .dash-category-option.option-leg:focus {
+  background: color-mix(in srgb, #b3791f 32%, var(--surface-high)) !important;
+}
+
+.dark .dash-create-form .custom-select-option.option-cardio:hover,
+.dark .dash-create-form .custom-select-option.option-cardio:focus,
+.dark .dash-create-form .dash-category-option.option-cardio:hover,
+.dark .dash-create-form .dash-category-option.option-cardio:focus {
+  background: color-mix(in srgb, #39904d 30%, var(--surface-high)) !important;
+}
+
+.dark .dash-create-form .custom-select-option.option-other:hover,
+.dark .dash-create-form .custom-select-option.option-other:focus,
+.dark .dash-create-form .dash-category-option.option-other:hover,
+.dark .dash-create-form .dash-category-option.option-other:focus {
+  background: color-mix(in srgb, #64748b 30%, var(--surface-high)) !important;
 }
 
 /* =====================================================================
@@ -2839,7 +2830,7 @@ a.dash-calendar-day:hover {
 /* 1. Stat cards are not clickable, so they should not lift on hover. */
 .dash-stat:hover {
   transform: none;
-  box-shadow: var(--lg-rim), var(--lg-drop);
+  box-shadow: var(--lg-drop);
 }
 
 /* 3. Weekly progress bar */
@@ -2849,18 +2840,14 @@ a.dash-calendar-day:hover {
   overflow: hidden;
   border-radius: 999px;
   background: color-mix(in srgb, var(--dash-ink) 12%, transparent);
-  box-shadow: inset 0 1px 2px rgb(0 0 0 / 8%);
+  box-shadow: none;
 }
 
 .dash-progress-fill {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(
-    90deg,
-    var(--dash-green),
-    color-mix(in srgb, var(--dash-green) 65%, #ffffff)
-  );
+  background: var(--dash-green);
   transition: width 500ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -3109,9 +3096,7 @@ a.dash-calendar-day:hover {
   color: var(--dash-danger-ink);
   background: var(--dash-danger);
   border-color: transparent;
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 26%),
-    0 6px 16px color-mix(in srgb, var(--dash-danger) 35%, transparent);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--dash-danger) 30%, transparent);
 }
 
 .dash-page .dash-btn.dash-btn--danger:hover {
@@ -3205,4 +3190,51 @@ a.dash-calendar-day:hover {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
+}
+
+/* Matte treatment for the top Overview widgets only. */
+.widget--matte {
+  --matte-orange: #f3e1d3;
+  --matte-orange-icon: #ead0bd;
+
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border-color: color-mix(in srgb, var(--matte-orange) 88%, var(--dash-ink) 12%);
+  background: var(--matte-orange);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 12%);
+}
+
+.widget--matte:hover {
+  transform: none;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 12%);
+}
+
+.widget--matte::before,
+.widget--matte::after {
+  content: none;
+}
+
+.widget--matte .dash-stat-icon {
+  background: var(--matte-orange-icon);
+  box-shadow: none;
+}
+
+.widget--matte .dash-stat-value {
+  text-shadow: none;
+}
+
+.widget--matte .dash-stat-icon svg {
+  filter: none;
+}
+
+.dark .widget--matte {
+  --matte-orange: #443329;
+  --matte-orange-icon: #574033;
+
+  border-color: color-mix(in srgb, var(--matte-orange) 88%, white 12%);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 30%);
+}
+
+.dark .widget--matte:hover {
+  box-shadow: 0 4px 16px rgb(0 0 0 / 30%);
 }

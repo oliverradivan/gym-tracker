@@ -1,8 +1,6 @@
 /* ==========================================================
-   REGISTER PAGE: liquid glass
-   Glass tokens (--lg-*) live in components/liquidGlass.css.
-   Isolated from login.css. The card sits over the page background;
-   the inputs inside it are translucent and highlighted only.
+   REGISTER PAGE
+   Isolated from login.css.
    ========================================================== */
 
 .register-container {
@@ -11,14 +9,14 @@
 
   --reg-input-border: rgba(17, 17, 17, 0.12);
   --reg-input-border-hover: rgba(17, 17, 17, 0.26);
-  --reg-input-bg-hover: rgba(255, 255, 255, 0.68);
-  --reg-input-bg-focus: rgba(255, 255, 255, 0.8);
+  --reg-input-bg-hover: #f7f8fa;
+  --reg-input-bg-focus: #ffffff;
 
   --reg-focus: #111111;
   --reg-ring: rgba(17, 17, 17, 0.12);
 
-  --reg-btn-bg: rgba(17, 17, 17, 0.88);
-  --reg-btn-bg-hover: rgba(17, 17, 17, 0.96);
+  --reg-btn-bg: #171717;
+  --reg-btn-bg-hover: #2b2b2b;
   --reg-btn-text: #ffffff;
 }
 
@@ -28,14 +26,14 @@
 
   --reg-input-border: rgba(255, 255, 255, 0.14);
   --reg-input-border-hover: rgba(255, 255, 255, 0.28);
-  --reg-input-bg-hover: rgba(255, 255, 255, 0.08);
-  --reg-input-bg-focus: rgba(255, 255, 255, 0.12);
+  --reg-input-bg-hover: var(--surface-high);
+  --reg-input-bg-focus: color-mix(in srgb, #4b86f4 6%, var(--surface-high));
 
   --reg-focus: #ffffff;
   --reg-ring: rgba(255, 255, 255, 0.16);
 
-  --reg-btn-bg: rgba(245, 245, 247, 0.9);
-  --reg-btn-bg-hover: rgba(255, 255, 255, 0.97);
+  --reg-btn-bg: #f4f5f7;
+  --reg-btn-bg-hover: #ffffff;
   --reg-btn-text: #111111;
 }
 
@@ -84,17 +82,10 @@
   border: 1px solid var(--lg-edge);
   border-radius: 40px;
 
-  background:
-    var(--lg-sheen),
-    var(--lg-fill),
-    var(--lg-base);
-
-  box-shadow: var(--lg-rim), var(--lg-drop);
-
-  -webkit-backdrop-filter: var(--lg-refract-panel) blur(var(--lg-blur-panel))
-    saturate(var(--lg-sat)) brightness(var(--lg-bright));
-  backdrop-filter: var(--lg-refract-panel) blur(var(--lg-blur-panel))
-    saturate(var(--lg-sat)) brightness(var(--lg-bright));
+  background: var(--lg-fill-hi);
+  box-shadow: var(--lg-drop);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 
   animation: register-float-in 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -110,7 +101,7 @@
   margin-bottom: 26px;
 }
 
-/* Brand badge: dark glass squircle with a soft highlight */
+/* Brand badge */
 .register-brand-badge {
   width: 56px;
   height: 56px;
@@ -119,25 +110,16 @@
 
   border-radius: 18px;
 
-  background:
-    radial-gradient(
-      circle at 32% 24%,
-      rgba(255, 255, 255, 0.34),
-      rgba(255, 255, 255, 0) 55%
-    ),
-    var(--reg-btn-bg);
+  background: var(--reg-btn-bg);
 
   color: var(--reg-btn-text);
 
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 0;
 
   display: grid;
   place-items: center;
 
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.3),
-    inset 0 -6px 10px -6px rgba(255, 255, 255, 0.16),
-    0 12px 26px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 14%);
 }
 
 .register-brand-badge svg {
@@ -169,7 +151,7 @@
 
 
 /* ==========================================================
-   Form + inputs: recessed glass capsules
+   Form + inputs
    ========================================================== */
 
 .register-form {
@@ -198,9 +180,7 @@
   font-size: 1rem;
   font-weight: 400;
 
-  box-shadow:
-    var(--lg-rim-soft),
-    inset 0 2px 5px rgba(17, 17, 17, 0.06);
+  box-shadow: none;
 
   transition:
     border-color 0.15s ease,
@@ -230,20 +210,20 @@
     0 0 0 4px var(--reg-ring);
 }
 
-/* Keep browser autofill from painting over the glass */
+/* Keep browser autofill readable with the matte field fill */
 .register-form input:-webkit-autofill,
 .register-form input:-webkit-autofill:hover,
 .register-form input:-webkit-autofill:focus {
   -webkit-text-fill-color: var(--reg-text);
   caret-color: var(--reg-text);
-  -webkit-box-shadow: 0 0 0 100px rgba(255, 255, 255, 0.7) inset;
+  -webkit-box-shadow: 0 0 0 100px #ffffff inset;
   transition: background-color 9999s ease-out 0s;
 }
 
 .dark .register-form input:-webkit-autofill,
 .dark .register-form input:-webkit-autofill:hover,
 .dark .register-form input:-webkit-autofill:focus {
-  -webkit-box-shadow: 0 0 0 100px rgba(40, 42, 48, 0.9) inset;
+  -webkit-box-shadow: 0 0 0 100px var(--bg-elevated) inset;
 }
 
 
@@ -298,7 +278,7 @@
 
 .register-password-toggle:hover {
   color: var(--reg-text);
-  background: rgba(255, 255, 255, 0.4);
+  background: var(--lg-fill-lo);
 }
 
 .register-password-toggle:active {
@@ -311,12 +291,12 @@
 }
 
 .dark .register-password-toggle:hover {
-  background: rgba(255, 255, 255, 0.1);
+  background: var(--lg-fill-lo);
 }
 
 
 /* ==========================================================
-   Register Button: tinted glass capsule
+   Register Button
    ========================================================== */
 
 .register-primary-btn {
@@ -328,7 +308,7 @@
   margin-top: 4px;
   padding: 13px 20px;
 
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  border: 1px solid transparent;
   border-radius: 999px;
 
   background: var(--reg-btn-bg);
@@ -343,10 +323,7 @@
 
   touch-action: manipulation;
 
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.34),
-    inset 0 -6px 10px -6px rgba(255, 255, 255, 0.14),
-    0 10px 24px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 14%);
 
   transition:
     background-color 0.15s ease,
@@ -373,11 +350,8 @@
 }
 
 .dark .register-primary-btn {
-  border-color: rgba(255, 255, 255, 0.45);
-
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.85),
-    0 12px 28px rgba(0, 0, 0, 0.34);
+  border-color: transparent;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 30%);
 }
 
 

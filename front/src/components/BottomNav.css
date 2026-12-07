@@ -7,6 +7,32 @@
    ========================================================================== */
 
 .bottom-nav {
+  --lg-blur-panel: 8px;
+  --lg-blur-control: 5px;
+  --lg-sat: 170%;
+  --lg-bright: 1.06;
+  --lg-refract-panel: brightness(1);
+  --lg-refract-control: brightness(1);
+  --lg-refract-bar: brightness(1);
+  --lg-fill-hi: rgb(255 255 255 / 48%);
+  --lg-fill: rgb(255 255 255 / 34%);
+  --lg-fill-lo: rgb(255 255 255 / 22%);
+  --lg-field: rgb(255 255 255 / 52%);
+  --lg-base: transparent;
+  --lg-edge: rgb(255 255 255 / 45%);
+  --lg-rim:
+    inset 1.5px 1.5px 1px -1px rgb(255 255 255 / 95%),
+    inset -1.5px -1.5px 1px -1px rgb(255 255 255 / 60%),
+    inset 0 0 0 1px rgb(255 255 255 / 26%),
+    inset 0 0 24px rgb(255 255 255 / 22%);
+  --lg-rim-soft:
+    inset 1px 1px 0.5px -0.5px rgb(255 255 255 / 90%),
+    inset 0 0 0 1px rgb(255 255 255 / 24%),
+    inset 0 -6px 10px -6px rgb(255 255 255 / 30%);
+  --lg-drop: 0 1px 2px rgb(20 30 40 / 8%), 0 14px 36px rgb(20 30 40 / 14%);
+  --lg-drop-hover: 0 2px 4px rgb(20 30 40 / 10%), 0 22px 46px rgb(20 30 40 / 20%);
+  --lg-sheen: linear-gradient(115deg, rgb(255 255 255 / 34%) 0%, rgb(255 255 255 / 0%) 38%);
+
   --bn-ink: #55585c;
   --bn-ink-hover: #171717;
   --bn-ink-active: #000000;
@@ -61,14 +87,38 @@
 }
 
 .dark .bottom-nav {
+  --lg-bright: 1;
+  --lg-fill-hi: rgb(32 45 59 / 72%);
+  --lg-fill: rgb(32 45 59 / 56%);
+  --lg-fill-lo: rgb(32 45 59 / 42%);
+  --lg-field: rgb(32 45 59 / 82%);
+  --lg-base: transparent;
+  --lg-edge: rgb(255 255 255 / 16%);
+  --lg-rim:
+    inset 1.5px 1.5px 1px -1px rgb(255 255 255 / 42%),
+    inset -1.5px -1.5px 1px -1px rgb(255 255 255 / 20%),
+    inset 0 0 0 1px rgb(255 255 255 / 8%),
+    inset 0 0 22px rgb(255 255 255 / 5%);
+  --lg-rim-soft:
+    inset 1px 1px 0.5px -0.5px rgb(255 255 255 / 38%),
+    inset 0 0 0 1px rgb(255 255 255 / 9%),
+    inset 0 -6px 10px -6px rgb(255 255 255 / 8%);
+  --lg-drop: 0 1px 2px rgb(0 0 0 / 30%), 0 16px 40px rgb(0 0 0 / 38%);
+  --lg-drop-hover: 0 2px 4px rgb(0 0 0 / 36%), 0 24px 50px rgb(0 0 0 / 48%);
+  --lg-sheen: linear-gradient(115deg, rgb(255 255 255 / 12%) 0%, rgb(255 255 255 / 0%) 38%);
+
   --bn-ink: #b4b8bd;
   --bn-ink-hover: #f5f5f5;
   --bn-ink-active: #ffffff;
-  --bn-pill: var(--surface-high);
-  --bn-pill-edge: rgb(255 255 255 / 16%);
+  --bn-pill: rgb(255 255 255 / 14%);
+  --bn-pill-edge: rgb(255 255 255 / 22%);
   --bn-badge-ring: rgb(18 18 20 / 90%);
 
-  background: var(--lg-sheen), var(--surface-high);
+  background: var(--lg-sheen), var(--lg-fill-hi), var(--lg-base);
+}
+
+html[data-lg-refract="true"] .bottom-nav {
+  --lg-refract-bar: url(#lg-refract-bar);
 }
 
 /* --------------------------------------------------------------------------
