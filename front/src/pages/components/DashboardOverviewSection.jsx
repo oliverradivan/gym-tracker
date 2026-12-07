@@ -25,7 +25,7 @@ export default function DashboardOverviewSection({
 
   return (
     <section className="dash-stats" aria-label="Overview">
-      <article className="dash-stat" data-tone="orange">
+      <article className="dash-stat">
         <span className="dash-stat-icon">
           <DashboardIcon>
             <path d="M5 20V10M12 20V4M19 20v-7" />
@@ -40,7 +40,7 @@ export default function DashboardOverviewSection({
         </span>
       </article>
 
-      <article className="dash-stat" data-tone="teal">
+      <article className="dash-stat">
         <span className="dash-stat-icon">
           <DashboardIcon>
             <rect x="3.5" y="5" width="17" height="15.5" rx="3" />
@@ -60,7 +60,7 @@ export default function DashboardOverviewSection({
         </span>
       </article>
 
-      <article className="dash-stat" data-tone="indigo">
+      <article className="dash-stat">
         <span className="dash-stat-icon">
           <DashboardIcon>
             <path d="M9 6h11M9 12h11M9 18h11" />

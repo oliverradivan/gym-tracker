@@ -26,7 +26,7 @@ export default function DashboardHeaderSection({ username }) {
         <h1 className="dash-greeting">
           {greeting}, <span className="dash-username"> {displayUsername}</span>
         </h1>
-        <p className="dash-date">Today · {todayFormatter.format(now)}</p>
+        <p className="dash-date"> {todayFormatter.format(now)}</p>
       </div>
       <img
         className="dash-avatar"

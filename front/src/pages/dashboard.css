@@ -337,7 +337,7 @@
 }
 
 .dash-stat {
-  --stat-accent: var(--dash-green);
+  --stat-accent: var(--dash-orange);
 
   position: relative;
   min-width: 0;
@@ -350,13 +350,14 @@
   column-gap: 8px;
   row-gap: 4px;
   overflow: hidden;
-  border: 1px solid var(--lg-edge);
+  border: 1px solid
+    color-mix(in srgb, var(--stat-accent) 20%, var(--lg-edge));
   border-radius: 30px;
   background:
     var(--lg-sheen),
     linear-gradient(
       145deg,
-      color-mix(in srgb, var(--stat-accent) 16%, var(--lg-fill-hi)),
+      color-mix(in srgb, var(--stat-accent) 22%, var(--lg-fill-hi)),
       var(--lg-fill) 72%
     ),
     var(--lg-base);
@@ -364,18 +365,6 @@
   transition:
     transform 180ms ease,
     box-shadow 180ms ease;
-}
-
-.dash-stat[data-tone="orange"] {
-  --stat-accent: var(--dash-orange);
-}
-
-.dash-stat[data-tone="teal"] {
-  --stat-accent: var(--dash-teal);
-}
-
-.dash-stat[data-tone="indigo"] {
-  --stat-accent: var(--dash-indigo);
 }
 
 .dash-stat:hover {
