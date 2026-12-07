@@ -638,6 +638,38 @@
   cursor: not-allowed;
 }
 
+.exercise-editor-category-picker {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+}
+
+.exercise-editor-category-picker::before {
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--exercise-category-color);
+  content: "";
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+.exercise-editor-category-picker select {
+  padding-left: 34px;
+}
+
+.exercise-editor-category-picker.has-category select {
+  border-color: color-mix(
+    in srgb,
+    var(--exercise-category-color) 45%,
+    var(--border-color)
+  );
+  color: var(--exercise-category-color);
+}
+
 .form-group small {
   display: block;
 

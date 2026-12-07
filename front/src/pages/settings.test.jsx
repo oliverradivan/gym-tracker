@@ -176,12 +176,25 @@ describe('settings exercise editor', () => {
     expect(screen.getByRole('heading', { name: 'List of exercises' })).toBeTruthy()
     expect(screen.queryByText(/Manage your personal exercise list/)).toBeNull()
 
-    fireEvent.change(await screen.findByRole('textbox', { name: 'Exercise name' }), {
-      target: { value: 'Cycling' },
+    const exerciseNameInput = await screen.findByRole('textbox', {
+      name: 'Exercise name',
     })
+    expect(exerciseNameInput.disabled).toBe(true)
+
+    const categorySelect = screen.getByRole('combobox', { name: 'Category' })
     expect(screen.queryByRole('option', { name: 'Cardio' })).toBeNull()
-    fireEvent.change(screen.getByRole('combobox', { name: 'Category' }), {
+    expect(screen.getByRole('option', { name: 'Push' }).style.color).toBe(
+      'rgb(185, 28, 28)'
+    )
+    fireEvent.change(categorySelect, {
       target: { value: 'Pull' },
+    })
+    expect(exerciseNameInput.disabled).toBe(false)
+    expect(categorySelect.parentElement.style.getPropertyValue(
+      '--exercise-category-color'
+    )).toBe('#1d4ed8')
+    fireEvent.change(exerciseNameInput, {
+      target: { value: 'Cycling' },
     })
     fireEvent.click(screen.getByRole('button', { name: 'Add exercise' }))
 

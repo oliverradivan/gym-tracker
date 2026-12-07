@@ -1,4 +1,3 @@
-import { Link } from 'react-router-dom'
 import DashboardIcon from './DashboardIcon'
 
 const decimalFormatter = new Intl.NumberFormat('en-US', {
@@ -82,18 +81,6 @@ export default function DashboardOverviewSection({
               : 'exercises'}
         </span>
       </article>
-
-      {!loading && !hasToday && (
-        <aside className="dash-nudge" aria-label="Log today's workout">
-          <div>
-            <p className="dash-nudge-title">Nothing logged yet today</p>
-            <p className="dash-nudge-sub">It's never too late to start!</p>
-          </div>
-          <Link to="/logworkout" className="dash-btn">
-            Log a workout
-          </Link>
-        </aside>
-      )}
 
       {error && (
         <p className="dash-load-error" role="status">

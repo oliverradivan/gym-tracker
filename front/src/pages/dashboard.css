@@ -297,10 +297,14 @@
 }
 
 .dash-username {
-  color: var(--dash-orange);
+  color: #e36d1f;
   text-shadow:
     0 0 8px color-mix(in srgb, var(--dash-orange) 55%, transparent),
     0 0 20px color-mix(in srgb, var(--dash-orange) 30%, transparent);
+}
+
+.dark .dash-username {
+  color: #ffb36b;
 }
 
 .dash-date {
@@ -2861,46 +2865,6 @@ a.dash-calendar-day:hover {
   box-shadow: var(--lg-rim), var(--lg-drop);
 }
 
-/* 2. "Nothing logged today" nudge: one clear next action. */
-.dash-nudge {
-  grid-column: 1 / -1;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 14px 16px 14px 22px;
-  border: 1px solid color-mix(in srgb, var(--dash-orange) 30%, var(--lg-edge));
-  border-radius: 24px;
-  background:
-    var(--lg-sheen),
-    linear-gradient(
-      135deg,
-      color-mix(in srgb, var(--dash-orange) 16%, var(--lg-fill-hi)),
-      var(--lg-fill) 80%
-    ),
-    var(--lg-base);
-  box-shadow: var(--lg-rim-soft), var(--lg-drop);
-  -webkit-backdrop-filter: var(--lg-refract-bar) blur(var(--lg-blur-control))
-    saturate(var(--lg-sat)) brightness(var(--lg-bright));
-  backdrop-filter: var(--lg-refract-bar) blur(var(--lg-blur-control))
-    saturate(var(--lg-sat)) brightness(var(--lg-bright));
-}
-
-.dash-nudge-title {
-  margin: 0;
-  color: var(--dash-ink);
-  font-size: 0.95rem;
-  font-weight: 700;
-  line-height: 1.35;
-}
-
-.dash-nudge-sub {
-  margin: 2px 0 0;
-  color: var(--dash-muted);
-  font-size: 0.82rem;
-  font-weight: 560;
-}
-
 /* 3. Weekly progress bar */
 .dash-progress {
   height: 8px;
@@ -3217,17 +3181,6 @@ a.dash-calendar-day:hover {
 @media (max-width: 560px) {
   .dash-stat-unit {
     font-size: 0.7rem;
-  }
-
-  .dash-nudge {
-    flex-direction: column;
-    align-items: stretch;
-    padding: 14px 16px;
-    border-radius: 22px;
-  }
-
-  .dash-nudge .dash-btn {
-    width: 100%;
   }
 
   .dash-row-confirm-actions {

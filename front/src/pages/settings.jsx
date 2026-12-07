@@ -543,24 +543,44 @@ function SettingsPage() {
                       value={newExerciseName}
                       maxLength={80}
                       onChange={(event) => setNewExerciseName(event.target.value)}
-                      disabled={exerciseCreating}
+                      disabled={exerciseCreating || !newExerciseCategory}
+                      placeholder={
+                        newExerciseCategory
+                          ? 'Exercise name'
+                          : 'Choose a category first'
+                      }
                       required
                     />
                   </div>
                   <div className="form-group">
                     <label htmlFor="new-exercise-category">Category</label>
-                    <select
-                      id="new-exercise-category"
-                      value={newExerciseCategory}
-                      onChange={(event) => setNewExerciseCategory(event.target.value)}
-                      disabled={exerciseCreating}
-                      required
+                    <div
+                      className={`exercise-editor-category-picker${newExerciseCategory ? ' has-category' : ''}`}
+                      style={{
+                        '--exercise-category-color': newExerciseCategory
+                          ? getExerciseCategoryColor(newExerciseCategory)
+                          : 'transparent',
+                      }}
                     >
-                      <option value="" disabled>Select a category</option>
-                      {EXERCISE_CREATION_CATEGORIES.map((category) => (
-                        <option key={category} value={category}>{category}</option>
-                      ))}
-                    </select>
+                      <select
+                        id="new-exercise-category"
+                        value={newExerciseCategory}
+                        onChange={(event) => setNewExerciseCategory(event.target.value)}
+                        disabled={exerciseCreating}
+                        required
+                      >
+                        <option value="" disabled>Select a category</option>
+                        {EXERCISE_CREATION_CATEGORIES.map((category) => (
+                          <option
+                            key={category}
+                            value={category}
+                            style={{ color: getExerciseCategoryColor(category) }}
+                          >
+                            {category}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
                   </div>
                   <button type="submit" className="primary-btn" disabled={exerciseCreating}>
                     {exerciseCreating ? 'Adding…' : 'Add exercise'}
