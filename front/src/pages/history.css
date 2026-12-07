@@ -73,16 +73,16 @@
   --h-success: #4ade80;
   --h-focus: #5b8ff5;
 
-  --h-push: #ff5a5a;
-  --h-push-ink: #ff7b7b;
-  --h-pull: #4d8dff;
-  --h-pull-ink: #7aa9ff;
-  --h-leg: #f5a524;
-  --h-leg-ink: #f7b84b;
-  --h-cardio: #57a567;
-  --h-cardio-ink: #8bd39b;
-  --h-other: #94a3b8;
-  --h-other-ink: #cbd5e1;
+  --h-push: var(--exercise-category-push);
+  --h-push-ink: var(--exercise-category-push);
+  --h-pull: var(--exercise-category-pull);
+  --h-pull-ink: var(--exercise-category-pull);
+  --h-leg: var(--exercise-category-leg);
+  --h-leg-ink: var(--exercise-category-leg);
+  --h-cardio: var(--exercise-category-cardio);
+  --h-cardio-ink: var(--exercise-category-cardio);
+  --h-other: var(--exercise-category-other);
+  --h-other-ink: var(--exercise-category-other);
 
   --h-tint: 16%;
   --h-tint-hover: 22%;

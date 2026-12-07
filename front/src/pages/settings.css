@@ -1593,6 +1593,19 @@
   color: var(--text);
 }
 
+.dark .settings-page .exercise-editor-category-trigger.has-category {
+  border-color: color-mix(
+    in srgb,
+    var(--exercise-category-color) 48%,
+    var(--border-strong)
+  );
+  background: color-mix(
+    in srgb,
+    var(--exercise-category-color) 8%,
+    var(--surface-high)
+  );
+}
+
 .dark .settings-page .exercise-editor-category-trigger:hover:not(:disabled) {
   background: color-mix(in srgb, #a4bad2 8%, var(--surface-high));
 }
@@ -1611,15 +1624,14 @@
 .dark .settings-page .exercise-editor-category-option {
   border-left-color: color-mix(
     in srgb,
-    var(--exercise-category-color) 45%,
-    white 55%
+    var(--exercise-category-color) 65%,
+    transparent
   );
-  color: color-mix(in srgb, var(--exercise-category-color) 45%, white);
+  color: var(--exercise-category-color);
 }
 
 .dark .settings-page .exercise-editor-category-option:focus-visible {
-  outline: 2px solid
-    color-mix(in srgb, var(--exercise-category-color) 45%, white);
+  outline: 2px solid var(--exercise-category-color);
   outline-offset: -2px;
 }
 
@@ -1634,7 +1646,7 @@
 }
 
 .dark .settings-page .exercise-editor-category-dot {
-  background: color-mix(in srgb, var(--exercise-category-color) 45%, white);
+  background: var(--exercise-category-color);
 }
 
 .dark .settings-page .exercise-editor-create .primary-btn {

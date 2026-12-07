@@ -63,7 +63,6 @@ function resolveTimeSeriesYDomain(data, dataKeys, yScaleDomainMax) {
 export function useChartDataModel({
   animationDuration,
   chartStatus = DEFAULT_CHART_STATUS,
-  children,
   data,
   innerHeight,
   innerWidth,

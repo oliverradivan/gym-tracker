@@ -1,5 +1,6 @@
 .page-background {
   --page-base: #ffffff;
+  --page-tone-mix: 20%;
   --page-push: #e04f4f;
   --page-pull: #4c82dc;
   --page-leg: #e0b21f;
@@ -15,26 +16,32 @@
 
 .dark .page-background {
   --page-base: var(--bg);
+  --page-tone-mix: 14%;
+  --page-push: var(--exercise-category-push);
+  --page-pull: var(--exercise-category-pull);
+  --page-leg: var(--exercise-category-leg);
+  --page-cardio: var(--exercise-category-cardio);
+  --page-other: var(--exercise-category-other);
 }
 
 .page-background[data-tone='push'] {
-  background-color: color-mix(in srgb, var(--page-push) 20%, var(--page-base));
+  background-color: color-mix(in srgb, var(--page-push) var(--page-tone-mix), var(--page-base));
 }
 
 .page-background[data-tone='pull'] {
-  background-color: color-mix(in srgb, var(--page-pull) 20%, var(--page-base));
+  background-color: color-mix(in srgb, var(--page-pull) var(--page-tone-mix), var(--page-base));
 }
 
 .page-background[data-tone='leg'] {
-  background-color: color-mix(in srgb, var(--page-leg) 20%, var(--page-base));
+  background-color: color-mix(in srgb, var(--page-leg) var(--page-tone-mix), var(--page-base));
 }
 
 .page-background[data-tone='cardio'] {
-  background-color: color-mix(in srgb, var(--page-cardio) 20%, var(--page-base));
+  background-color: color-mix(in srgb, var(--page-cardio) var(--page-tone-mix), var(--page-base));
 }
 
 .page-background[data-tone='other'] {
-  background-color: color-mix(in srgb, var(--page-other) 20%, var(--page-base));
+  background-color: color-mix(in srgb, var(--page-other) var(--page-tone-mix), var(--page-base));
 }
 
 .page-background[data-success-flash='true'] {

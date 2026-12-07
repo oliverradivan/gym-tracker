@@ -101,6 +101,26 @@
 
   --chart-tooltip-foreground: #f4f5f7;
   --chart-tooltip-muted: #aeb4bd;
+
+  --push-color: var(--exercise-category-push);
+  --push-soft: color-mix(in srgb, var(--exercise-category-push) 16%, var(--surface-high));
+  --push-border: color-mix(in srgb, var(--exercise-category-push) 42%, transparent);
+  --push-glow: color-mix(in srgb, var(--exercise-category-push) 18%, transparent);
+
+  --pull-color: var(--exercise-category-pull);
+  --pull-soft: color-mix(in srgb, var(--exercise-category-pull) 16%, var(--surface-high));
+  --pull-border: color-mix(in srgb, var(--exercise-category-pull) 42%, transparent);
+  --pull-glow: color-mix(in srgb, var(--exercise-category-pull) 18%, transparent);
+
+  --leg-color: var(--exercise-category-leg);
+  --leg-soft: color-mix(in srgb, var(--exercise-category-leg) 16%, var(--surface-high));
+  --leg-border: color-mix(in srgb, var(--exercise-category-leg) 42%, transparent);
+  --leg-glow: color-mix(in srgb, var(--exercise-category-leg) 18%, transparent);
+
+  --cardio-color: var(--exercise-category-cardio);
+  --cardio-soft: color-mix(in srgb, var(--exercise-category-cardio) 16%, var(--surface-high));
+  --cardio-border: color-mix(in srgb, var(--exercise-category-cardio) 42%, transparent);
+  --cardio-glow: color-mix(in srgb, var(--exercise-category-cardio) 18%, transparent);
 }
 
 .dark .progress-page {
@@ -407,37 +427,37 @@
 }
 
 .dark .option-push {
-  background: color-mix(in srgb, #d94848 18%, var(--progress-glass-surface));
-  color: #ff9e9e;
+  background: color-mix(in srgb, var(--exercise-category-push) 18%, var(--progress-glass-surface));
+  color: var(--exercise-category-push);
 }
 .dark .option-pull {
-  background: color-mix(in srgb, #3976d8 18%, var(--progress-glass-surface));
-  color: #9bc2ff;
+  background: color-mix(in srgb, var(--exercise-category-pull) 18%, var(--progress-glass-surface));
+  color: var(--exercise-category-pull);
 }
 .dark .option-leg {
-  background: color-mix(in srgb, #b98520 20%, var(--progress-glass-surface));
-  color: #f1cf7c;
+  background: color-mix(in srgb, var(--exercise-category-leg) 18%, var(--progress-glass-surface));
+  color: var(--exercise-category-leg);
 }
 .dark .option-cardio {
-  background: color-mix(in srgb, #4d9560 18%, var(--progress-glass-surface));
-  color: #98e0a7;
+  background: color-mix(in srgb, var(--exercise-category-cardio) 18%, var(--progress-glass-surface));
+  color: var(--exercise-category-cardio);
 }
 
 .dark .option-push:hover {
-  background: color-mix(in srgb, #d94848 28%, var(--progress-glass-surface));
-  border-color: rgba(217, 72, 72, 0.45);
+  background: color-mix(in srgb, var(--exercise-category-push) 28%, var(--progress-glass-surface));
+  border-color: color-mix(in srgb, var(--exercise-category-push) 45%, transparent);
 }
 .dark .option-pull:hover {
-  background: color-mix(in srgb, #3976d8 28%, var(--progress-glass-surface));
-  border-color: rgba(57, 118, 216, 0.45);
+  background: color-mix(in srgb, var(--exercise-category-pull) 28%, var(--progress-glass-surface));
+  border-color: color-mix(in srgb, var(--exercise-category-pull) 45%, transparent);
 }
 .dark .option-leg:hover {
-  background: color-mix(in srgb, #b98520 30%, var(--progress-glass-surface));
-  border-color: rgba(185, 133, 32, 0.48);
+  background: color-mix(in srgb, var(--exercise-category-leg) 28%, var(--progress-glass-surface));
+  border-color: color-mix(in srgb, var(--exercise-category-leg) 45%, transparent);
 }
 .dark .option-cardio:hover {
-  background: color-mix(in srgb, #4d9560 28%, var(--progress-glass-surface));
-  border-color: rgba(77, 149, 96, 0.45);
+  background: color-mix(in srgb, var(--exercise-category-cardio) 28%, var(--progress-glass-surface));
+  border-color: color-mix(in srgb, var(--exercise-category-cardio) 45%, transparent);
 }
 
 /* =========================================================
@@ -1261,9 +1281,9 @@
 .dark .progress-page {
   --delta-up: #7fdc9a;
   --delta-down: #ff9e9e;
-  --pr-ink: #f1cf7c;
-  --pr-bg: rgba(185, 133, 32, 0.24);
-  --pr-edge: rgba(241, 207, 124, 0.35);
+  --pr-ink: var(--exercise-category-leg);
+  --pr-bg: color-mix(in srgb, var(--exercise-category-leg) 18%, transparent);
+  --pr-edge: color-mix(in srgb, var(--exercise-category-leg) 40%, transparent);
 }
 
 /* Summary strip */

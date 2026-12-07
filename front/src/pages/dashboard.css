@@ -1622,35 +1622,35 @@ a.dash-calendar-day:hover {
 .dark .dash-calendar-day[data-category="Push"],
 .dark .dash-calendar-dot[data-category="Push"],
 .dark .dash-calendar-legend-dot[data-category="Push"] {
-  --week-accent: #ff7b7b;
+  --week-accent: var(--exercise-category-push);
 }
 
 .dark .dash-week-day[data-category="Pull"],
 .dark .dash-calendar-day[data-category="Pull"],
 .dark .dash-calendar-dot[data-category="Pull"],
 .dark .dash-calendar-legend-dot[data-category="Pull"] {
-  --week-accent: #6f9cf0;
+  --week-accent: var(--exercise-category-pull);
 }
 
 .dark .dash-week-day[data-category="Leg"],
 .dark .dash-calendar-day[data-category="Leg"],
 .dark .dash-calendar-dot[data-category="Leg"],
 .dark .dash-calendar-legend-dot[data-category="Leg"] {
-  --week-accent: #f0c43c;
+  --week-accent: var(--exercise-category-leg);
 }
 
 .dark .dash-week-day[data-category="Cardio"],
 .dark .dash-calendar-day[data-category="Cardio"],
 .dark .dash-calendar-dot[data-category="Cardio"],
 .dark .dash-calendar-legend-dot[data-category="Cardio"] {
-  --week-accent: #5cc47c;
+  --week-accent: var(--exercise-category-cardio);
 }
 
 .dark .dash-week-day[data-category="Other"],
 .dark .dash-calendar-day[data-category="Other"],
 .dark .dash-calendar-dot[data-category="Other"],
 .dark .dash-calendar-legend-dot[data-category="Other"] {
-  --week-accent: #9aa8bb;
+  --week-accent: var(--exercise-category-other);
 }
 
 .dark .dash-week-dot,
@@ -1684,8 +1684,10 @@ a.dash-calendar-day:hover {
 
 /* Exercise rows */
 .dark .dash-row {
-  --row-accent: #74d68e;
+  --row-accent: var(--exercise-category-cardio);
 
+  border-color: color-mix(in srgb, var(--row-accent) 32%, var(--border-strong));
+  background: color-mix(in srgb, var(--row-accent) 12%, var(--surface-high));
   box-shadow: var(--lg-drop);
 }
 
@@ -1694,23 +1696,27 @@ a.dash-calendar-day:hover {
 }
 
 .dark .dash-row[data-category="Push"] {
-  --row-accent: #ff8585;
+  --row-accent: var(--exercise-category-push);
 }
 
 .dark .dash-row[data-category="Pull"] {
-  --row-accent: #86adff;
+  --row-accent: var(--exercise-category-pull);
 }
 
 .dark .dash-row[data-category="Leg"] {
-  --row-accent: #f5ce55;
+  --row-accent: var(--exercise-category-leg);
 }
 
 .dark .dash-row[data-category="Cardio"] {
-  --row-accent: #74d68e;
+  --row-accent: var(--exercise-category-cardio);
 }
 
 .dark .dash-row[data-category="Other"] {
-  --row-accent: #d3dce8;
+  --row-accent: var(--exercise-category-other);
+}
+
+.dark .dash-row-tile {
+  background: color-mix(in srgb, var(--row-accent) 20%, var(--surface-high));
 }
 
 .dark .dash-row-title {
@@ -1761,48 +1767,48 @@ a.dash-calendar-day:hover {
 }
 
 .dark .dash-field:has(select option[value="Push"]:checked) {
-  --sel: #ff7b7b;
+  --sel: var(--exercise-category-push);
 }
 
 .dark .dash-field:has(select option[value="Cardio"]:checked) {
-  --sel: #5cc47c;
+  --sel: var(--exercise-category-cardio);
 }
 
 .dark .dash-field:has(select option[value="Pull"]:checked) {
-  --sel: #6f9cf0;
+  --sel: var(--exercise-category-pull);
 }
 
 .dark .dash-field:has(select option[value="Leg"]:checked) {
-  --sel: #f0c43c;
+  --sel: var(--exercise-category-leg);
 }
 
 .dark .dash-field:has(select option[value="Other"]:checked) {
-  --sel: #9aa8bb;
+  --sel: var(--exercise-category-other);
 }
 
 .dark .dash-field select option[value="Push"] {
-  color: #ff9b9b;
-  background: #492629;
+  color: var(--exercise-category-push);
+  background: color-mix(in srgb, var(--exercise-category-push) 18%, var(--surface-high));
 }
 
 .dark .dash-field select option[value="Cardio"] {
-  color: #74d68e;
-  background: #173a24;
+  color: var(--exercise-category-cardio);
+  background: color-mix(in srgb, var(--exercise-category-cardio) 18%, var(--surface-high));
 }
 
 .dark .dash-field select option[value="Pull"] {
-  color: #86adff;
-  background: #1a2a47;
+  color: var(--exercise-category-pull);
+  background: color-mix(in srgb, var(--exercise-category-pull) 18%, var(--surface-high));
 }
 
 .dark .dash-field select option[value="Leg"] {
-  color: #f5ce55;
-  background: #3a3010;
+  color: var(--exercise-category-leg);
+  background: color-mix(in srgb, var(--exercise-category-leg) 18%, var(--surface-high));
 }
 
 .dark .dash-field select option[value="Other"] {
-  color: #d3dce8;
-  background: #2b3340;
+  color: var(--exercise-category-other);
+  background: color-mix(in srgb, var(--exercise-category-other) 18%, var(--surface-high));
 }
 
 /* Focus rings: the light-mode dark green is too dim on dark glass */
@@ -2136,58 +2142,58 @@ a.dash-calendar-day:hover {
 /* Dark-mode options */
 
 .dark .dash-page .dash-category-option.option-push {
-  color: #ff9e9e;
-  background: color-mix(in srgb, #e04f4f 14%, var(--lg-fill-hi));
+  color: var(--exercise-category-push);
+  background: color-mix(in srgb, var(--exercise-category-push) 14%, var(--lg-fill-hi));
 }
 
 .dark .dash-page .dash-category-option.option-push:hover,
 .dark .dash-page .dash-category-option.option-push.selected {
-  background: color-mix(in srgb, #e04f4f 23%, var(--lg-fill-hi));
-  border-color: rgba(224, 79, 79, 0.36);
+  background: color-mix(in srgb, var(--exercise-category-push) 23%, var(--lg-fill-hi));
+  border-color: color-mix(in srgb, var(--exercise-category-push) 36%, transparent);
 }
 
 .dark .dash-page .dash-category-option.option-pull {
-  color: #9bc2ff;
-  background: color-mix(in srgb, #4c82dc 14%, var(--lg-fill-hi));
+  color: var(--exercise-category-pull);
+  background: color-mix(in srgb, var(--exercise-category-pull) 14%, var(--lg-fill-hi));
 }
 
 .dark .dash-page .dash-category-option.option-pull:hover,
 .dark .dash-page .dash-category-option.option-pull.selected {
-  background: color-mix(in srgb, #4c82dc 23%, var(--lg-fill-hi));
-  border-color: rgba(76, 130, 220, 0.36);
+  background: color-mix(in srgb, var(--exercise-category-pull) 23%, var(--lg-fill-hi));
+  border-color: color-mix(in srgb, var(--exercise-category-pull) 36%, transparent);
 }
 
 .dark .dash-page .dash-category-option.option-leg {
-  color: #f1cf7c;
-  background: color-mix(in srgb, #b98520 15%, var(--lg-fill-hi));
+  color: var(--exercise-category-leg);
+  background: color-mix(in srgb, var(--exercise-category-leg) 15%, var(--lg-fill-hi));
 }
 
 .dark .dash-page .dash-category-option.option-leg:hover,
 .dark .dash-page .dash-category-option.option-leg.selected {
-  background: color-mix(in srgb, #b98520 24%, var(--lg-fill-hi));
-  border-color: rgba(185, 133, 32, 0.38);
+  background: color-mix(in srgb, var(--exercise-category-leg) 24%, var(--lg-fill-hi));
+  border-color: color-mix(in srgb, var(--exercise-category-leg) 38%, transparent);
 }
 
 .dark .dash-page .dash-category-option.option-cardio {
-  color: #98e0a7;
-  background: color-mix(in srgb, #3fae62 14%, var(--lg-fill-hi));
+  color: var(--exercise-category-cardio);
+  background: color-mix(in srgb, var(--exercise-category-cardio) 14%, var(--lg-fill-hi));
 }
 
 .dark .dash-page .dash-category-option.option-cardio:hover,
 .dark .dash-page .dash-category-option.option-cardio.selected {
-  background: color-mix(in srgb, #3fae62 23%, var(--lg-fill-hi));
-  border-color: rgba(63, 174, 98, 0.36);
+  background: color-mix(in srgb, var(--exercise-category-cardio) 23%, var(--lg-fill-hi));
+  border-color: color-mix(in srgb, var(--exercise-category-cardio) 36%, transparent);
 }
 
 .dark .dash-page .dash-category-option.option-other {
-  color: #b5c0d0;
-  background: color-mix(in srgb, #7a8798 14%, var(--lg-fill-hi));
+  color: var(--exercise-category-other);
+  background: color-mix(in srgb, var(--exercise-category-other) 14%, var(--lg-fill-hi));
 }
 
 .dark .dash-page .dash-category-option.option-other:hover,
 .dark .dash-page .dash-category-option.option-other.selected {
-  background: color-mix(in srgb, #7a8798 23%, var(--lg-fill-hi));
-  border-color: rgba(122, 135, 152, 0.34);
+  background: color-mix(in srgb, var(--exercise-category-other) 23%, var(--lg-fill-hi));
+  border-color: color-mix(in srgb, var(--exercise-category-other) 34%, transparent);
 }
 
 /* Dark-mode trigger and arrow */
@@ -2455,45 +2461,45 @@ a.dash-calendar-day:hover {
 
 /* Option hover states */
 .dark .option-push {
-  background: color-mix(in srgb, #b91c1c 18%, var(--lg-fill-hi));
-  color: #ff9e9e;
+  background: color-mix(in srgb, var(--exercise-category-push) 18%, var(--lg-fill-hi));
+  color: var(--exercise-category-push);
 }
 .dark .option-pull {
-  background: color-mix(in srgb, #1d4ed8 18%, var(--lg-fill-hi));
-  color: #9bc2ff;
+  background: color-mix(in srgb, var(--exercise-category-pull) 18%, var(--lg-fill-hi));
+  color: var(--exercise-category-pull);
 }
 .dark .option-leg {
-  background: color-mix(in srgb, #b3791f 18%, var(--lg-fill-hi));
-  color: #f1cf7c;
+  background: color-mix(in srgb, var(--exercise-category-leg) 18%, var(--lg-fill-hi));
+  color: var(--exercise-category-leg);
 }
 .dark .option-cardio {
-  background: color-mix(in srgb, #39904d 18%, var(--lg-fill-hi));
-  color: #98e0a7;
+  background: color-mix(in srgb, var(--exercise-category-cardio) 18%, var(--lg-fill-hi));
+  color: var(--exercise-category-cardio);
 }
 .dark .option-other {
-  background: color-mix(in srgb, #64748b 18%, var(--lg-fill-hi));
-  color: #b5c0d0;
+  background: color-mix(in srgb, var(--exercise-category-other) 18%, var(--lg-fill-hi));
+  color: var(--exercise-category-other);
 }
 
 .dark .option-push:hover {
-  background: color-mix(in srgb, #b91c1c 25%, var(--lg-fill-hi));
-  border-color: rgba(185, 27, 28, 0.35);
+  background: color-mix(in srgb, var(--exercise-category-push) 25%, var(--lg-fill-hi));
+  border-color: color-mix(in srgb, var(--exercise-category-push) 35%, transparent);
 }
 .dark .option-pull:hover {
-  background: color-mix(in srgb, #1d4ed8 25%, var(--lg-fill-hi));
-  border-color: rgba(29, 78, 216, 0.35);
+  background: color-mix(in srgb, var(--exercise-category-pull) 25%, var(--lg-fill-hi));
+  border-color: color-mix(in srgb, var(--exercise-category-pull) 35%, transparent);
 }
 .dark .option-leg:hover {
-  background: color-mix(in srgb, #b3791f 28%, var(--lg-fill-hi));
-  border-color: rgba(179, 121, 32, 0.38);
+  background: color-mix(in srgb, var(--exercise-category-leg) 28%, var(--lg-fill-hi));
+  border-color: color-mix(in srgb, var(--exercise-category-leg) 38%, transparent);
 }
 .dark .option-cardio:hover {
-  background: color-mix(in srgb, #39904d 25%, var(--lg-fill-hi));
-  border-color: rgba(57, 144, 77, 0.35);
+  background: color-mix(in srgb, var(--exercise-category-cardio) 25%, var(--lg-fill-hi));
+  border-color: color-mix(in srgb, var(--exercise-category-cardio) 35%, transparent);
 }
 .dark .option-other:hover {
-  background: color-mix(in srgb, #64748b 25%, var(--lg-fill-hi));
-  border-color: rgba(100, 116, 139, 0.35);
+  background: color-mix(in srgb, var(--exercise-category-other) 25%, var(--lg-fill-hi));
+  border-color: color-mix(in srgb, var(--exercise-category-other) 35%, transparent);
 }
 
 /* Hover states for light mode */
@@ -2754,62 +2760,67 @@ a.dash-calendar-day:hover {
 
 .dark .dash-create-form .custom-select-option.option-push,
 .dark .dash-create-form .dash-category-option.option-push {
-  background: color-mix(in srgb, #b91c1c 20%, var(--surface-high)) !important;
+  color: var(--exercise-category-push);
+  background: color-mix(in srgb, var(--exercise-category-push) 18%, var(--surface-high)) !important;
 }
 
 .dark .dash-create-form .custom-select-option.option-pull,
 .dark .dash-create-form .dash-category-option.option-pull {
-  background: color-mix(in srgb, #1d4ed8 20%, var(--surface-high)) !important;
+  color: var(--exercise-category-pull);
+  background: color-mix(in srgb, var(--exercise-category-pull) 18%, var(--surface-high)) !important;
 }
 
 .dark .dash-create-form .custom-select-option.option-leg,
 .dark .dash-create-form .dash-category-option.option-leg {
-  background: color-mix(in srgb, #b3791f 22%, var(--surface-high)) !important;
+  color: var(--exercise-category-leg);
+  background: color-mix(in srgb, var(--exercise-category-leg) 18%, var(--surface-high)) !important;
 }
 
 .dark .dash-create-form .custom-select-option.option-cardio,
 .dark .dash-create-form .dash-category-option.option-cardio {
-  background: color-mix(in srgb, #39904d 20%, var(--surface-high)) !important;
+  color: var(--exercise-category-cardio);
+  background: color-mix(in srgb, var(--exercise-category-cardio) 18%, var(--surface-high)) !important;
 }
 
 .dark .dash-create-form .custom-select-option.option-other,
 .dark .dash-create-form .dash-category-option.option-other {
-  background: color-mix(in srgb, #64748b 20%, var(--surface-high)) !important;
+  color: var(--exercise-category-other);
+  background: color-mix(in srgb, var(--exercise-category-other) 18%, var(--surface-high)) !important;
 }
 
 .dark .dash-create-form .custom-select-option.option-push:hover,
 .dark .dash-create-form .custom-select-option.option-push:focus,
 .dark .dash-create-form .dash-category-option.option-push:hover,
 .dark .dash-create-form .dash-category-option.option-push:focus {
-  background: color-mix(in srgb, #b91c1c 30%, var(--surface-high)) !important;
+  background: color-mix(in srgb, var(--exercise-category-push) 28%, var(--surface-high)) !important;
 }
 
 .dark .dash-create-form .custom-select-option.option-pull:hover,
 .dark .dash-create-form .custom-select-option.option-pull:focus,
 .dark .dash-create-form .dash-category-option.option-pull:hover,
 .dark .dash-create-form .dash-category-option.option-pull:focus {
-  background: color-mix(in srgb, #1d4ed8 30%, var(--surface-high)) !important;
+  background: color-mix(in srgb, var(--exercise-category-pull) 28%, var(--surface-high)) !important;
 }
 
 .dark .dash-create-form .custom-select-option.option-leg:hover,
 .dark .dash-create-form .custom-select-option.option-leg:focus,
 .dark .dash-create-form .dash-category-option.option-leg:hover,
 .dark .dash-create-form .dash-category-option.option-leg:focus {
-  background: color-mix(in srgb, #b3791f 32%, var(--surface-high)) !important;
+  background: color-mix(in srgb, var(--exercise-category-leg) 28%, var(--surface-high)) !important;
 }
 
 .dark .dash-create-form .custom-select-option.option-cardio:hover,
 .dark .dash-create-form .custom-select-option.option-cardio:focus,
 .dark .dash-create-form .dash-category-option.option-cardio:hover,
 .dark .dash-create-form .dash-category-option.option-cardio:focus {
-  background: color-mix(in srgb, #39904d 30%, var(--surface-high)) !important;
+  background: color-mix(in srgb, var(--exercise-category-cardio) 28%, var(--surface-high)) !important;
 }
 
 .dark .dash-create-form .custom-select-option.option-other:hover,
 .dark .dash-create-form .custom-select-option.option-other:focus,
 .dark .dash-create-form .dash-category-option.option-other:hover,
 .dark .dash-create-form .dash-category-option.option-other:focus {
-  background: color-mix(in srgb, #64748b 30%, var(--surface-high)) !important;
+  background: color-mix(in srgb, var(--exercise-category-other) 28%, var(--surface-high)) !important;
 }
 
 /* =====================================================================

@@ -881,6 +881,46 @@
   --lw-action-shadow: rgb(0 0 0 / 30%);
 }
 
+.dark .logworkout-page[data-category="Push" i] {
+  --lw-accent: var(--exercise-category-push);
+}
+
+.dark .logworkout-page[data-category="Pull" i] {
+  --lw-accent: var(--exercise-category-pull);
+}
+
+.dark .logworkout-page[data-category="Leg" i] {
+  --lw-accent: var(--exercise-category-leg);
+}
+
+.dark .logworkout-page[data-category="Cardio" i] {
+  --lw-accent: var(--exercise-category-cardio);
+}
+
+.dark .logworkout-page[data-category="Other" i] {
+  --lw-accent: var(--exercise-category-other);
+}
+
+.dark .logworkout-page .option-push {
+  --opt: var(--exercise-category-push);
+}
+
+.dark .logworkout-page .option-pull {
+  --opt: var(--exercise-category-pull);
+}
+
+.dark .logworkout-page .option-leg {
+  --opt: var(--exercise-category-leg);
+}
+
+.dark .logworkout-page .option-cardio {
+  --opt: var(--exercise-category-cardio);
+}
+
+.dark .logworkout-page .option-other {
+  --opt: var(--exercise-category-other);
+}
+
 .dark .logworkout-page .field input[type="number"],
 .dark .logworkout-page .unit-field input,
 .dark .logworkout-page .custom-select-trigger,

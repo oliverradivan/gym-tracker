@@ -14,6 +14,14 @@ export const CATEGORY_COLORS = {
   [EXERCISE_CATEGORIES.OTHER]: '#64748b',
 }
 
+const CATEGORY_COLOR_TOKENS = {
+  [EXERCISE_CATEGORIES.PUSH]: '--exercise-category-push',
+  [EXERCISE_CATEGORIES.PULL]: '--exercise-category-pull',
+  [EXERCISE_CATEGORIES.LEG]: '--exercise-category-leg',
+  [EXERCISE_CATEGORIES.CARDIO]: '--exercise-category-cardio',
+  [EXERCISE_CATEGORIES.OTHER]: '--exercise-category-other',
+}
+
 export function getExerciseCategory(exercise) {
   if (!exercise || typeof exercise !== 'object') {
     return EXERCISE_CATEGORIES.OTHER
@@ -37,10 +45,10 @@ export function getExerciseCategory(exercise) {
 }
 
 export function getExerciseCategoryColor(category) {
-  return (
-    CATEGORY_COLORS[category] ??
-    CATEGORY_COLORS[EXERCISE_CATEGORIES.OTHER]
-  )
+  const token =
+    CATEGORY_COLOR_TOKENS[category] ??
+    CATEGORY_COLOR_TOKENS[EXERCISE_CATEGORIES.OTHER]
+  return `var(${token})`
 }
 
 export function isDefaultCardioExercise(exercise) {

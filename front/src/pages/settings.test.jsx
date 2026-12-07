@@ -92,7 +92,7 @@ describe('settings exercise editor', () => {
 
     expect(screen.getByText('Treadmill').closest('li').style.getPropertyValue(
       '--exercise-category-color'
-    )).toBe('#39904d')
+    )).toBe('var(--exercise-category-cardio)')
 
     fireEvent.click(screen.getByRole('button', { name: 'Edit Treadmill' }))
     fireEvent.change(screen.getByRole('textbox', { name: 'Edit Treadmill' }), {
@@ -188,12 +188,12 @@ describe('settings exercise editor', () => {
       screen.getByRole('option', { name: 'Push' }).style.getPropertyValue(
         '--exercise-category-color'
       )
-    ).toBe('#b91c1c')
+    ).toBe('var(--exercise-category-push)')
     fireEvent.click(screen.getByRole('option', { name: 'Pull' }))
     expect(exerciseNameInput.disabled).toBe(false)
     expect(categoryPicker.parentElement.style.getPropertyValue(
       '--exercise-category-color'
-    )).toBe('#1d4ed8')
+    )).toBe('var(--exercise-category-pull)')
     fireEvent.change(exerciseNameInput, {
       target: { value: 'Cycling' },
     })

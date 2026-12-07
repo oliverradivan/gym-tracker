@@ -26,8 +26,9 @@ describe('exercise category response helper', () => {
 
   it('maps backend categories to the corresponding chart colors', () => {
     expect(getExerciseCategoryColor(getExerciseCategory({ exercise_category: 'pull' })))
-      .toBe('#1d4ed8')
-    expect(getExerciseCategoryColor(EXERCISE_CATEGORIES.OTHER)).toBe('#64748b')
+      .toBe('var(--exercise-category-pull)')
+    expect(getExerciseCategoryColor(EXERCISE_CATEGORIES.OTHER))
+      .toBe('var(--exercise-category-other)')
   })
 
   it.each(['Push', 'Pull', 'Leg', 'Cardio'])(
