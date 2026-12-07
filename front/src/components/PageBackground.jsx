@@ -4,13 +4,14 @@ import { BackgroundContext, BackgroundPageActive } from '../context/BackgroundCo
 
 const CATEGORY_ATTR = 'data-background-category'
 
-function BackgroundLayer({ children, tone, shell = false }) {
+function BackgroundLayer({ children, tone, shell = false, successFlash = false }) {
   const toneKey = tone ? String(tone).toLowerCase() : undefined
 
   return (
     <div
       className={`page-background${shell ? ' page-background--shell' : ''}`}
       data-tone={toneKey}
+      data-success-flash={successFlash ? 'true' : undefined}
     >
       <div className="page-background__content">{children}</div>
     </div>
@@ -29,7 +30,11 @@ export function BackgroundShell({ children }) {
 
   return (
     <BackgroundContext.Provider value={value}>
-      <BackgroundLayer shell tone={state?.tone}>
+      <BackgroundLayer
+        shell
+        tone={state?.tone}
+        successFlash={state?.successFlash}
+      >
         {children}
       </BackgroundLayer>
     </BackgroundContext.Provider>
@@ -107,7 +112,12 @@ function useScrollTone(containerRef, enabled) {
   return scrollTone
 }
 
-export default function PageBackground({ children, tone, scrollTone = false }) {
+export default function PageBackground({
+  children,
+  tone,
+  scrollTone = false,
+  successFlash = false,
+}) {
   const context = useContext(BackgroundContext)
   const pageActive = useContext(BackgroundPageActive)
   const contentRef = useRef(null)
@@ -119,9 +129,9 @@ export default function PageBackground({ children, tone, scrollTone = false }) {
   useEffect(() => {
     if (!context || !pageActive) return undefined
 
-    context.set({ tone: effectiveTone })
+    context.set({ tone: effectiveTone, successFlash })
     return undefined
-  }, [context, pageActive, effectiveTone])
+  }, [context, pageActive, effectiveTone, successFlash])
 
   useEffect(() => {
     if (!context || !pageActive) return undefined
@@ -138,7 +148,7 @@ export default function PageBackground({ children, tone, scrollTone = false }) {
   }
 
   return (
-    <BackgroundLayer tone={effectiveTone}>
+    <BackgroundLayer tone={effectiveTone} successFlash={successFlash}>
       <div ref={contentRef} className="page-background-proxy">
         {children}
       </div>

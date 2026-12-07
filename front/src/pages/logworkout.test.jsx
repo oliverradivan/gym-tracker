@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 
 const mocks = vi.hoisted(() => ({
   authFetch: vi.fn(),
@@ -23,6 +23,11 @@ vi.mock('../context/WorkoutsContext', () => ({
 }))
 
 import LogWorkoutPage from './logworkout'
+
+function CurrentPath() {
+  const location = useLocation()
+  return <span data-testid="current-path">{location.pathname}</span>
+}
 
 afterEach(() => {
   cleanup()
@@ -78,7 +83,7 @@ describe('log workout presets', () => {
     })
   })
 
-  it('saves cardio duration and distance in kilometers', async () => {
+  it('saves cardio details, flashes green, and navigates to History', async () => {
     Object.defineProperty(window, 'matchMedia', {
       configurable: true,
       value: vi.fn().mockImplementation((media) => ({
@@ -99,12 +104,19 @@ describe('log workout presets', () => {
         ],
       }),
     })
-    mocks.addLog.mockResolvedValue()
+    let resolveAddLog
+    mocks.addLog.mockImplementation(
+      () => new Promise((resolve) => {
+        resolveAddLog = resolve
+      }),
+    )
 
     render(
       <MemoryRouter initialEntries={['/logworkout']}>
+        <CurrentPath />
         <Routes>
           <Route path="/logworkout" element={<LogWorkoutPage />} />
+          <Route path="/history" element={<h1>Workout history</h1>} />
         </Routes>
       </MemoryRouter>,
     )
@@ -126,6 +138,39 @@ describe('log workout presets', () => {
         }),
       )
     })
+
+    const saveAction = document.querySelector('.save-action')
+    const saveButton = screen.getByRole('button', { name: 'Saving workout' })
+    expect(saveAction.classList.contains('is-saving')).toBe(true)
+    expect(
+      saveButton.querySelector('.save-spinner').getAttribute('aria-hidden'),
+    ).toBe('false')
+
+    resolveAddLog()
+    await screen.findByText('Workout saved!')
+    expect(
+      document.querySelector('.page-background')?.getAttribute('data-success-flash'),
+    ).toBe('true')
+    expect(saveAction.classList.contains('is-success')).toBe(true)
+    expect(
+      saveButton.querySelector('.save-success-mark').getAttribute('aria-hidden'),
+    ).toBe('false')
+
+    await waitFor(() => {
+      expect(saveAction.classList.contains('is-saving')).toBe(false)
+      expect(saveAction.classList.contains('is-success')).toBe(false)
+    })
+    expect(screen.getByRole('button', { name: 'Save workout' })).toBeTruthy()
+
+    await act(async () => {
+      await new Promise((resolve) => window.setTimeout(resolve, 1200))
+    })
+    await waitFor(() => {
+      expect(screen.getByTestId('current-path').textContent).toBe('/history')
+    })
+    expect(
+      await screen.findByRole('heading', { name: 'Workout history' }, { timeout: 2000 }),
+    ).toBeTruthy()
   })
 
   it('offers only the supported cardio distances', async () => {

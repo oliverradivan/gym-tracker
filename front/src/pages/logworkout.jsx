@@ -22,6 +22,8 @@ import LiquidGlassDefs from '../components/LiquidGlassDefs'
 
 // Minimum time the spinner stays visible, so a very fast save doesn't just flash.
 const MIN_SPINNER_MS = 450
+const SUCCESS_BUTTON_FEEDBACK_MS = 600
+const SUCCESS_REDIRECT_DELAY_MS = 1100
 const SUCCESS_MESSAGE = 'Workout saved!'
 
 const getTodayKey = () => {
@@ -48,7 +50,8 @@ function LogWorkoutPage() {
   const [exerciseOptions, setExerciseOptions] = useState([])
   const [message, setMessage] = useState('')
   const [selectOpen, setSelectOpen] = useState(false)
-  const [isSaving, setIsSaving] = useState(false)
+  const [savePhase, setSavePhase] = useState('idle')
+  const [successFlashLocationKey, setSuccessFlashLocationKey] = useState(null)
   const dateInputRef = useRef(null)
   const selectRef = useRef(null)
   const navigate = useNavigate()
@@ -61,6 +64,26 @@ function LogWorkoutPage() {
   }, [authFetch])
 
   useClickOutside(selectRef, () => setSelectOpen(false))
+
+  useEffect(() => {
+    if (successFlashLocationKey !== location.key) return undefined
+
+    const timer = window.setTimeout(
+      () => navigate('/history'),
+      SUCCESS_REDIRECT_DELAY_MS,
+    )
+    return () => window.clearTimeout(timer)
+  }, [location.key, navigate, successFlashLocationKey])
+
+  useEffect(() => {
+    if (savePhase !== 'success') return undefined
+
+    const timer = window.setTimeout(
+      () => setSavePhase('idle'),
+      SUCCESS_BUTTON_FEEDBACK_MS,
+    )
+    return () => window.clearTimeout(timer)
+  }, [savePhase])
 
   useEffect(() => {
     const loadExercises = async () => {
@@ -180,7 +203,7 @@ function LogWorkoutPage() {
     }
 
     setMessage('')
-    setIsSaving(true)
+    setSavePhase('saving')
     const startedAt = Date.now()
 
     try {
@@ -210,15 +233,20 @@ function LogWorkoutPage() {
       setForm(buildInitialForm())
       setGlobalMessage('Workout saved successfully.')
       setMessage(SUCCESS_MESSAGE)
-      setIsSaving(false)
-      setTimeout(() => setMessage(''), 2000)
+      setSavePhase('success')
+      setSuccessFlashLocationKey(location.key)
     } catch (error) {
       setMessage(error.message || 'Something went wrong while saving your workout.')
-      setIsSaving(false)
+      setSavePhase('idle')
     }
   }
 
-  const isSuccess = message === SUCCESS_MESSAGE
+  const isSaving = savePhase === 'saving'
+  const isSaveSuccess = savePhase === 'success'
+  const successFlash = successFlashLocationKey === location.key
+  const visibleMessage =
+    message === SUCCESS_MESSAGE && !successFlash ? '' : message
+  const isSuccess = visibleMessage === SUCCESS_MESSAGE
   const previewDuration = getValidCardioDuration(form)
   const previewDistance = getValidCardioDistanceKm(form.distanceKm)
   const previewPace = previewDuration && previewDistance
@@ -227,7 +255,10 @@ function LogWorkoutPage() {
 
   return (
     // Tint the page with the selected exercise's category colour.
-    <PageBackground tone={selectedExercise ? selectedCategory : undefined}>
+    <PageBackground
+      tone={selectedExercise ? selectedCategory : undefined}
+      successFlash={successFlash}
+    >
     <LiquidGlassDefs />
     <div className="logworkout-page" data-category={selectedCategory || undefined}>
       <div className="logworkout-card">
@@ -236,7 +267,10 @@ function LogWorkoutPage() {
         </div>
 
         <form onSubmit={handleSubmit} className="logworkout-form">
-          <fieldset disabled={isSaving} className="logworkout-fieldset">
+          <fieldset
+            disabled={isSaving || successFlash}
+            className="logworkout-fieldset"
+          >
             {/* Exercise */}
             <div className="field">
               <span className="field-label">Exercise</span>
@@ -396,33 +430,54 @@ function LogWorkoutPage() {
             </div>
 
             <div className="logworkout-actions">
-              {/* Fixed-size wrapper so the button and spinner occupy the same
-                  footprint and cross-fade in place instead of jumping the layout. */}
-              <div className={`save-action${isSaving ? ' is-saving' : ''}`}>
+              <div
+                className={`save-action${isSaving ? ' is-saving' : ''}${isSaveSuccess ? ' is-success' : ''}`}
+              >
                 <button
                   type="submit"
                   className="primary-btn"
-                  disabled={isSaving}
-                  aria-hidden={isSaving}
-                  tabIndex={isSaving ? -1 : undefined}
+                  disabled={isSaving || successFlash}
+                  aria-label={
+                    isSaving
+                      ? 'Saving workout'
+                      : isSaveSuccess
+                        ? 'Workout saved'
+                        : 'Save workout'
+                  }
                 >
-                  Save workout
+                  <span className="save-label">Save workout</span>
+                  <span className="save-spinner" aria-hidden={!isSaving}>
+                    <LoadingSpinner size={32} />
+                  </span>
+                  <span className="save-success-mark" aria-hidden={!isSaveSuccess}>
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      aria-hidden="true"
+                      focusable="false"
+                    >
+                      <path
+                        d="m5 12.5 4.5 4.5L19 7"
+                        stroke="currentColor"
+                        strokeWidth="2.8"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </span>
                 </button>
-                <div className="save-spinner" aria-hidden={!isSaving}>
-                  <LoadingSpinner size={32} />
-                </div>
               </div>
             </div>
           </fieldset>
         </form>
 
-        {message && (
+        {visibleMessage && (
           <p
             className={`status-message ${isSuccess ? 'is-success' : 'is-error'}`}
             role="status"
             aria-live="polite"
           >
-            <span>{message}</span>
+            <span>{visibleMessage}</span>
             {isSuccess && <img className="proud" src="/proud.png" alt="proud" />}
           </p>
         )}

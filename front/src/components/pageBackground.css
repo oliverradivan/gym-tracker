@@ -37,6 +37,14 @@
   background-color: color-mix(in srgb, var(--page-other) 20%, var(--page-base));
 }
 
+.page-background[data-success-flash='true'] {
+  background-color: #c8f2d3;
+}
+
+.dark .page-background[data-success-flash='true'] {
+  background-color: #17492c;
+}
+
 .page-background__content,
 .page-background--shell {
   height: 100%;

@@ -482,15 +482,12 @@
 }
 
 .logworkout-page .save-action {
+  --lw-save-button-size: 54px;
   position: relative;
-  height: 54px;
+  width: 100%;
+  height: var(--lw-save-button-size);
   display: grid;
-  overflow: hidden;
-  border-radius: 999px;
-}
-
-.logworkout-page .save-action > * {
-  grid-area: 1 / 1;
+  justify-items: center;
 }
 
 /* Colours are spelled out for every state so hover/press never wash out */
@@ -509,11 +506,10 @@
 .logworkout-page .primary-btn {
   position: relative;
   width: 100%;
-  height: 54px;
+  height: 100%;
   padding: 0 24px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  place-items: center;
   overflow: hidden;
   border: 1px solid var(--lw-action-edge);
   border-radius: 999px;
@@ -527,9 +523,11 @@
   -webkit-appearance: none;
   appearance: none;
   transition:
+    width 320ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 200ms ease,
+    border-color 200ms ease,
     transform 160ms ease,
-    box-shadow 160ms ease,
-    opacity 200ms ease;
+    box-shadow 200ms ease;
 }
 
 .logworkout-page .primary-btn::after {
@@ -539,7 +537,7 @@
 @media (hover: hover) {
   .logworkout-page .primary-btn:hover {
     transform: translateY(-1px);
-  box-shadow: 0 6px 18px var(--lw-action-shadow);
+    box-shadow: 0 6px 18px var(--lw-action-shadow);
   }
 }
 
@@ -553,45 +551,85 @@
   outline-offset: 3px;
 }
 
-/* Saving state */
-.logworkout-page .save-spinner {
-  position: relative;
+.logworkout-page .save-label {
+  transition:
+    opacity 140ms ease,
+    transform 200ms ease;
+}
+
+.logworkout-page .save-spinner,
+.logworkout-page .save-success-mark {
+  position: absolute;
+  inset: 0;
   display: grid;
   place-items: center;
-  overflow: hidden;
-  contain: paint;       /* nothing inside can paint outside this box */
-  isolation: isolate;
-  min-width: 0;
-  min-height: 0;
-  border: 1px solid var(--lw-field-edge);
-  border-radius: 999px;
-  color: var(--lw-ink);
-  background-color: var(--lg-field);
-  box-shadow: var(--lg-rim-soft);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 200ms ease;
+  transition:
+    opacity 160ms ease,
+    transform 220ms ease;
 }
 
-/* Whatever LoadingSpinner renders: no own background, no overlay behaviour */
-.logworkout-page .save-spinner > * {
-  position: static !important;
-  inset: auto !important;
-  max-width: 100%;
-  max-height: 100%;
-  margin: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  border: 0;
+.logworkout-page .save-spinner {
+  transform: scale(0.82);
 }
 
-.logworkout-page .save-action.is-saving .primary-btn {
+.logworkout-page .save-spinner .loading-spinner-wrap {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  gap: 0;
+}
+
+.logworkout-page .save-spinner .loading-spinner-img {
+  filter: invert(1);
+}
+
+.dark .logworkout-page .save-spinner .loading-spinner-img {
+  filter: none;
+}
+
+.logworkout-page .save-success-mark {
+  transform: scale(0.7);
+}
+
+.logworkout-page .save-success-mark svg {
+  display: block;
+  width: 28px;
+  height: 28px;
+}
+
+.logworkout-page .save-action.is-saving .primary-btn,
+.logworkout-page .save-action.is-success .primary-btn {
+  width: var(--lw-save-button-size);
+}
+
+.logworkout-page .save-action.is-saving .primary-btn,
+.logworkout-page .save-action.is-success .primary-btn {
+  transform: none;
+}
+
+.logworkout-page .save-action.is-saving .save-label,
+.logworkout-page .save-action.is-success .save-label {
   opacity: 0;
-  pointer-events: none;
+  transform: scale(0.92);
 }
 
 .logworkout-page .save-action.is-saving .save-spinner {
   opacity: 1;
+  transform: scale(1);
+}
+
+.logworkout-page .save-action.is-success .primary-btn {
+  color: #ffffff;
+  border-color: #217a46;
+  background-color: #217a46;
+  box-shadow: 0 4px 14px rgb(33 122 70 / 24%);
+}
+
+.logworkout-page .save-action.is-success .save-success-mark {
+  opacity: 1;
+  transform: scale(1);
 }
 
 /* Fields dim while saving so it's clear nothing can be edited */
@@ -678,9 +716,8 @@
     min-height: 56px;
   }
 
-  .logworkout-page .save-action,
-  .logworkout-page .primary-btn {
-    height: 58px;
+  .logworkout-page .save-action {
+    --lw-save-button-size: 58px;
   }
 }
 
@@ -805,9 +842,8 @@
     font-size: 0.84rem;
   }
 
-  .logworkout-page .save-action,
-  .logworkout-page .primary-btn {
-    height: 62px;
+  .logworkout-page .save-action {
+    --lw-save-button-size: 62px;
   }
 
   .logworkout-page .primary-btn {
