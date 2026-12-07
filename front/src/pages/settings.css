@@ -1235,31 +1235,39 @@
 .exercise-editor-list {
   margin: 0;
   padding: 0;
-  border-top: 1px solid var(--border-color);
+  display: grid;
+  gap: 8px;
   list-style: none;
 }
 
 .exercise-editor-item {
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  min-height: 68px;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--border-color);
+  gap: 10px;
+  min-height: 46px;
+  padding: 0 10px;
+  border: 1px solid
+    color-mix(in srgb, var(--exercise-category-color) 18%, var(--border-color));
+  border-left: 3px solid
+    color-mix(in srgb, var(--exercise-category-color) 52%, var(--border-color));
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--exercise-category-color) 7%, var(--bg-primary));
 }
 
 .exercise-editor-details {
-  display: grid;
-  gap: 4px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
   min-width: 0;
 }
 
 .exercise-editor-details input {
   box-sizing: border-box;
-  width: min(440px, 100%);
-  min-height: 40px;
-  padding: 8px 11px;
+  width: min(280px, 100%);
+  min-height: 34px;
+  padding: 5px 9px;
   border: 1px solid var(--border-color);
   border-radius: 9px;
   background: var(--bg-secondary);
@@ -1268,8 +1276,8 @@
 }
 
 .exercise-editor-details select {
-  min-height: 36px;
-  padding: 6px 10px;
+  min-height: 32px;
+  padding: 4px 8px;
   border: 1px solid var(--border-color);
   border-radius: 8px;
   background: var(--bg-secondary);
@@ -1286,35 +1294,49 @@
 }
 
 .exercise-editor-category {
-  color: var(--text-secondary);
-  font-size: 12px;
+  flex: 0 0 auto;
+  width: fit-content;
+  white-space: nowrap;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background:
+    color-mix(in srgb, var(--exercise-category-color) 12%, transparent);
+  color: color-mix(in srgb, var(--exercise-category-color) 78%, var(--text-primary));
+  font-size: 11px;
+  font-weight: 600;
 }
 
 .exercise-editor-actions {
   display: flex;
   flex: 0 0 auto;
-  gap: 6px;
+  gap: 4px;
 }
 
 .exercise-editor-btn {
   display: inline-grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
-  border: 1px solid var(--border-color);
+  width: 34px;
+  height: 34px;
+  border: 1px solid transparent;
   border-radius: 9px;
-  background: var(--bg-primary);
-  color: var(--text-secondary);
+  background: transparent;
+  color:
+    color-mix(in srgb, var(--exercise-category-color) 78%, var(--text-secondary));
   cursor: pointer;
 }
 
 .exercise-editor-btn:hover:not(:disabled) {
-  color: var(--text-primary);
-  background: var(--tab-hover-bg);
+  border-color:
+    color-mix(in srgb, var(--exercise-category-color) 18%, transparent);
+  background:
+    color-mix(in srgb, var(--exercise-category-color) 10%, transparent);
+  color:
+    color-mix(in srgb, var(--exercise-category-color) 90%, var(--text-primary));
 }
 
 .exercise-editor-btn.is-danger {
-  color: var(--danger-color);
+  color:
+    color-mix(in srgb, var(--exercise-category-color) 78%, var(--text-secondary));
 }
 
 .exercise-editor-btn:disabled {

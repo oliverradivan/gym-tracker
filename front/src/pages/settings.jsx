@@ -5,7 +5,12 @@ import { useWorkouts } from '../context/WorkoutsContext'
 import { useTheme } from '../context/themeContext'
 import { useLocalStorageState } from '../hooks/useLocalStorageState'
 import { parseApiResponse } from '../utils/apiRequest'
-import { EXERCISE_CATEGORIES } from '../utils/exerciseCategory'
+import {
+  EXERCISE_CATEGORIES,
+  getExerciseCategory,
+  getExerciseCategoryColor,
+} from '../utils/exerciseCategory'
+import { sortExercisesByCategory } from '../utils/exerciseSorting'
 import {
   Palette,
   Activity,
@@ -115,6 +120,7 @@ function SettingsPage() {
   const [exerciseBusyId, setExerciseBusyId] = useState(null)
 
   const currentUsername = user?.user_metadata?.username || 'User'
+  const sortedExercises = sortExercisesByCategory(exercises)
 
   useEffect(() => {
     if (activeTab !== 'exercises' || !session?.access_token) return
@@ -490,11 +496,19 @@ function SettingsPage() {
                 </p>
               ) : (
                 <ul className="exercise-editor-list">
-                  {exercises.map((exercise) => {
+                  {sortedExercises.map((exercise) => {
                     const isEditing = editingExerciseId === exercise.id
                     const isBusy = exerciseBusyId === exercise.id
                     return (
-                      <li className="exercise-editor-item" key={exercise.id}>
+                      <li
+                        className="exercise-editor-item"
+                        key={exercise.id}
+                        style={{
+                          '--exercise-category-color': getExerciseCategoryColor(
+                            getExerciseCategory(exercise)
+                          ),
+                        }}
+                      >
                         <div className="exercise-editor-details">
                           {isEditing ? (
                             <>
@@ -519,7 +533,9 @@ function SettingsPage() {
                           ) : (
                             <span className="exercise-editor-name">{exercise.name}</span>
                           )}
-                          <span className="exercise-editor-category">{exercise.category}</span>
+                          <span className="exercise-editor-category">
+                            {getExerciseCategory(exercise)}
+                          </span>
                         </div>
                         <div className="exercise-editor-actions">
                           {isEditing ? (

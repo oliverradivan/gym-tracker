@@ -90,6 +90,10 @@ describe('settings exercise editor', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Exercise Editor' }))
     await screen.findByText('Treadmill')
 
+    expect(screen.getByText('Treadmill').closest('li').style.getPropertyValue(
+      '--exercise-category-color'
+    )).toBe('#39904d')
+
     fireEvent.click(screen.getByRole('button', { name: 'Edit Treadmill' }))
     fireEvent.change(screen.getByRole('textbox', { name: 'Edit Treadmill' }), {
       target: { value: 'Run' },
@@ -114,5 +118,30 @@ describe('settings exercise editor', () => {
       expect(screen.getByText(/haven't added any exercises yet/i)).toBeTruthy()
     })
     expect(mocks.notifyExerciseChange).toHaveBeenCalledTimes(2)
+  })
+
+  it('orders exercises by category', async () => {
+    mocks.authFetch.mockResolvedValue(jsonResponse({
+      exercises: [
+        { id: 'push', name: 'Bench Press', category: 'Push' },
+        { id: 'cardio', name: 'Run', category: 'Cardio' },
+        { id: 'leg', name: 'Squat', category: 'Leg' },
+        { id: 'other', name: 'Stretch', category: 'Other' },
+        { id: 'pull', name: 'Row', category: 'Pull' },
+      ],
+    }))
+
+    render(
+      <MemoryRouter>
+        <SettingsPage />
+      </MemoryRouter>
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Exercise Editor' }))
+    await screen.findByText('Bench Press')
+
+    expect(
+      screen.getAllByText(/^(Cardio|Leg|Other|Pull|Push)$/).map((tag) => tag.textContent)
+    ).toEqual(['Cardio', 'Leg', 'Other', 'Pull', 'Push'])
   })
 })
