@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/authContext'
 import { useWorkouts } from '../context/WorkoutsContext'
@@ -125,8 +125,14 @@ function SettingsPage() {
   const [exerciseCategoryDraft, setExerciseCategoryDraft] = useState('')
   const [exerciseBusyId, setExerciseBusyId] = useState(null)
   const [newExerciseName, setNewExerciseName] = useState('')
-  const [newExerciseCategory, setNewExerciseCategory] = useState('')
+  const [newExerciseCategory, setNewExerciseCategory] = useState(
+    EXERCISE_CATEGORIES.OTHER
+  )
   const [exerciseCreating, setExerciseCreating] = useState(false)
+  const [exerciseCategoryOpen, setExerciseCategoryOpen] = useState(false)
+  const exerciseCategoryRef = useRef(null)
+  const exerciseCategoryTriggerRef = useRef(null)
+  const exerciseCategoryOptionRefs = useRef([])
 
   const currentUsername = user?.user_metadata?.username || 'User'
   const sortedExercises = sortExercisesByCategory(exercises)
@@ -165,6 +171,67 @@ function SettingsPage() {
     setActiveTab(tabId)
     setMessage('')
     setError('')
+  }
+
+  useEffect(() => {
+    const handlePointerDown = (event) => {
+      if (
+        exerciseCategoryRef.current &&
+        !exerciseCategoryRef.current.contains(event.target)
+      ) {
+        setExerciseCategoryOpen(false)
+      }
+    }
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setExerciseCategoryOpen(false)
+        exerciseCategoryTriggerRef.current?.focus()
+      }
+    }
+
+    document.addEventListener('pointerdown', handlePointerDown)
+    document.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown)
+      document.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [])
+
+  const handleExerciseCategoryKeyDown = (event, index) => {
+    if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return
+
+    event.preventDefault()
+    if (!exerciseCategoryOpen) {
+      setExerciseCategoryOpen(true)
+      const nextIndex =
+        event.key === 'ArrowUp'
+          ? EXERCISE_CREATION_CATEGORIES.length - 1
+          : 0
+      requestAnimationFrame(() => {
+        exerciseCategoryOptionRefs.current[nextIndex]?.focus()
+      })
+      return
+    }
+
+    let nextIndex = index
+    if (event.key === 'ArrowDown') {
+      nextIndex = (index + 1) % EXERCISE_CREATION_CATEGORIES.length
+    } else if (event.key === 'ArrowUp') {
+      nextIndex =
+        (index - 1 + EXERCISE_CREATION_CATEGORIES.length) %
+        EXERCISE_CREATION_CATEGORIES.length
+    } else if (event.key === 'Home') {
+      nextIndex = 0
+    } else if (event.key === 'End') {
+      nextIndex = EXERCISE_CREATION_CATEGORIES.length - 1
+    }
+    exerciseCategoryOptionRefs.current[nextIndex]?.focus()
+  }
+
+  const selectExerciseCategory = (category) => {
+    setNewExerciseCategory(category)
+    setExerciseCategoryOpen(false)
+    exerciseCategoryTriggerRef.current?.focus()
   }
 
   const handleSaveExercise = async (exercise) => {
@@ -255,7 +322,7 @@ function SettingsPage() {
       const result = await parseApiResponse(response, 'Failed to add exercise')
       setExercises((previous) => [...previous, result.exercise || result])
       setNewExerciseName('')
-      setNewExerciseCategory('')
+      setNewExerciseCategory(EXERCISE_CATEGORIES.OTHER)
       setMessage('Exercise added.')
       notifyExerciseChange()
     } catch (err) {
@@ -534,38 +601,123 @@ function SettingsPage() {
                 Manage your personal exercise list. Deleting an exercise also
                 permanently removes its workout logs.
               </p>
-              <form className="settings-form exercise-editor-create" onSubmit={handleCreateExercise}>
-                <h4>Add an exercise</h4>
-                <div className="form-group">
-                  <label htmlFor="new-exercise-name">Exercise name</label>
-                  <input
-                    id="new-exercise-name"
-                    value={newExerciseName}
-                    maxLength={80}
-                    onChange={(event) => setNewExerciseName(event.target.value)}
-                    disabled={exerciseCreating}
-                    required
-                  />
+              <section className="exercise-create-card" aria-labelledby="exercise-create-title">
+                <div>
+                  <h4 id="exercise-create-title">Add an exercise</h4>
+                  <p className="exercise-create-copy">
+                    Can't find what you're looking for? Add it to your exercise library.
+                  </p>
                 </div>
-                <div className="form-group">
-                  <label htmlFor="new-exercise-category">Category</label>
-                  <select
-                    id="new-exercise-category"
-                    value={newExerciseCategory}
-                    onChange={(event) => setNewExerciseCategory(event.target.value)}
-                    disabled={exerciseCreating}
-                    required
-                  >
-                    <option value="" disabled>Select a category</option>
-                    {EXERCISE_CREATION_CATEGORIES.map((category) => (
-                      <option key={category} value={category}>{category}</option>
-                    ))}
-                  </select>
-                </div>
-                <button type="submit" className="primary-btn" disabled={exerciseCreating}>
-                  {exerciseCreating ? 'Adding…' : 'Add exercise'}
-                </button>
-              </form>
+                <form className="exercise-create-form" onSubmit={handleCreateExercise}>
+                  <div className="exercise-create-field">
+                    <label htmlFor="new-exercise-name">Exercise name</label>
+                    <input
+                      id="new-exercise-name"
+                      value={newExerciseName}
+                      placeholder="e.g. Incline Bench Press"
+                      maxLength={80}
+                      onChange={(event) => setNewExerciseName(event.target.value)}
+                      disabled={exerciseCreating}
+                      required
+                    />
+                  </div>
+                  <div className="exercise-create-field exercise-create-category">
+                    <label id="new-exercise-category-label">Category</label>
+                    <div className="exercise-category-select" ref={exerciseCategoryRef}>
+                      <button
+                        ref={exerciseCategoryTriggerRef}
+                        id="new-exercise-category"
+                        type="button"
+                        className={`exercise-category-trigger${exerciseCategoryOpen ? ' is-open' : ''}`}
+                        aria-labelledby="new-exercise-category-label new-exercise-category-value"
+                        aria-haspopup="listbox"
+                        aria-expanded={exerciseCategoryOpen}
+                        aria-controls="exercise-category-listbox"
+                        onClick={() => setExerciseCategoryOpen((previous) => !previous)}
+                        onKeyDown={(event) =>
+                          handleExerciseCategoryKeyDown(event, -1)
+                        }
+                        disabled={exerciseCreating}
+                      >
+                        <span className="exercise-category-trigger-content">
+                          <span
+                            className="exercise-category-dot"
+                            style={{
+                              backgroundColor: getExerciseCategoryColor(newExerciseCategory),
+                            }}
+                            aria-hidden="true"
+                          />
+                          <span id="new-exercise-category-value">
+                            {newExerciseCategory}
+                          </span>
+                        </span>
+                        <svg
+                          className={`exercise-category-arrow${exerciseCategoryOpen ? ' is-open' : ''}`}
+                          width="16"
+                          height="16"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          aria-hidden="true"
+                        >
+                          <path d="M6 9l6 6 6-6" />
+                        </svg>
+                      </button>
+                      {exerciseCategoryOpen && (
+                        <ul
+                          id="exercise-category-listbox"
+                          className="exercise-category-list"
+                          role="listbox"
+                          aria-labelledby="new-exercise-category-label"
+                        >
+                          {EXERCISE_CREATION_CATEGORIES.map((category, index) => (
+                            <li
+                              key={category}
+                              className="exercise-category-option-wrap"
+                              role="presentation"
+                            >
+                              <button
+                                ref={(element) => {
+                                  exerciseCategoryOptionRefs.current[index] = element
+                                }}
+                                type="button"
+                                role="option"
+                                aria-selected={category === newExerciseCategory}
+                                tabIndex={category === newExerciseCategory ? 0 : -1}
+                                className={`exercise-category-option${category === newExerciseCategory ? ' is-selected' : ''}`}
+                                onClick={() => selectExerciseCategory(category)}
+                                onKeyDown={(event) =>
+                                  handleExerciseCategoryKeyDown(event, index)
+                                }
+                              >
+                                <span
+                                  className="exercise-category-dot"
+                                  style={{
+                                    backgroundColor: getExerciseCategoryColor(category),
+                                  }}
+                                  aria-hidden="true"
+                                />
+                                <span>{category}</span>
+                                {category === newExerciseCategory && (
+                                  <Check
+                                    className="exercise-category-check"
+                                    size={16}
+                                    aria-hidden="true"
+                                  />
+                                )}
+                              </button>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  </div>
+                  <button type="submit" className="exercise-create-submit" disabled={exerciseCreating}>
+                    {exerciseCreating ? 'Adding…' : 'Add exercise'}
+                  </button>
+                </form>
+              </section>
               {exercisesLoading ? (
                 <p className="exercise-editor-status" role="status">Loading exercises…</p>
               ) : exercisesError ? (
