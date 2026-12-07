@@ -427,6 +427,14 @@
   line-height: 1.4;
 }
 
+.register-status-message--success {
+  color: #15803d;
+}
+
+.dark .register-status-message--success {
+  color: #86efac;
+}
+
 
 /* ==========================================================
    Animation + Reduced Motion

@@ -26,6 +26,9 @@
   --auth-error-bg: rgba(255, 243, 242, 0.7);
   --auth-error-border: rgba(253, 164, 155, 0.7);
   --auth-error-text: #a32117;
+  --auth-success-bg: rgba(236, 253, 243, 0.78);
+  --auth-success-border: rgba(134, 239, 172, 0.72);
+  --auth-success-text: #166534;
 }
 
 
@@ -53,6 +56,9 @@
   --auth-error-bg: rgba(74, 20, 18, 0.5);
   --auth-error-border: rgba(255, 110, 100, 0.3);
   --auth-error-text: #ffaaa3;
+  --auth-success-bg: rgba(20, 83, 45, 0.45);
+  --auth-success-border: rgba(74, 222, 128, 0.34);
+  --auth-success-text: #86efac;
 }
 
 
@@ -542,6 +548,12 @@
   text-align: left;
 
   box-shadow: var(--lg-rim-soft);
+}
+
+.login-container .status-message--success {
+  border-color: var(--auth-success-border);
+  background: var(--auth-success-bg);
+  color: var(--auth-success-text);
 }
 
 

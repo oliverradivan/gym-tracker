@@ -14,6 +14,7 @@ vi.mock('../context/authContext', () => ({
     handleLogout: vi.fn(),
     loading: false,
     message: '',
+    messageType: '',
     }
     return () => auth
   })(),

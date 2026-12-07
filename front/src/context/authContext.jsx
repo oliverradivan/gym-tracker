@@ -22,6 +22,7 @@ function getSessionExpiryMs(session) {
 export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(false)
   const [message, setMessage] = useState('')
+  const [messageType, setMessageType] = useState('')
   const [user, setUser] = useState(() => {
     try {
       const saved = localStorage.getItem(AUTH_STORAGE_KEY)
@@ -63,6 +64,7 @@ export function AuthProvider({ children }) {
   const handleAuth = async (form, mode) => {
     setLoading(true)
     setMessage('')
+    setMessageType('')
 
     try {
       const endpoint = mode || (form.email ? 'register' : 'login')
@@ -94,6 +96,7 @@ export function AuthProvider({ children }) {
       }
 
       if (endpoint === 'register') {
+        setMessageType('success')
         setMessage(`Account created for @${result.username}. You can now log in.`)
         return { success: true }
       }
@@ -101,9 +104,11 @@ export function AuthProvider({ children }) {
       sessionRef.current = result.session
       setUser(result.user)
       setSession(result.session)
+      setMessageType('success')
       setMessage('Logged in successfully.')
       return { success: true }
     } catch (error) {
+      setMessageType('error')
       setMessage(error.message || 'Something went wrong. Please try again.')
       return { success: false }
     } finally {
@@ -117,6 +122,7 @@ export function AuthProvider({ children }) {
     setSession(null)
     localStorage.removeItem(AUTH_STORAGE_KEY)
     setMessage('')
+    setMessageType('')
   }
 
   // Exchanges the refresh_token for a new session via the backend.
@@ -222,6 +228,7 @@ export function AuthProvider({ children }) {
       session,
       loading,
       message,
+      messageType,
       setMessage,
       setUser,
       setSession,
@@ -231,7 +238,7 @@ export function AuthProvider({ children }) {
       getAccessToken,
       refreshSession,
     }),
-    [user, session, loading, message],
+    [user, session, loading, message, messageType],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

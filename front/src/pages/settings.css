@@ -582,7 +582,8 @@
   font-weight: 600;
 }
 
-.form-group input {
+.form-group input,
+.form-group select {
   box-sizing: border-box;
 
   width: 100%;
@@ -614,7 +615,8 @@
   opacity: 0.72;
 }
 
-.form-group input:hover:not(:disabled) {
+.form-group input:hover:not(:disabled),
+.form-group select:hover:not(:disabled) {
   border-color: color-mix(
     in srgb,
     var(--border-color) 65%,
@@ -622,14 +624,16 @@
   );
 }
 
-.form-group input:focus {
+.form-group input:focus,
+.form-group select:focus {
   border-color: var(--settings-accent);
 
   box-shadow:
     0 0 0 3px var(--settings-accent-ring);
 }
 
-.form-group input:disabled {
+.form-group input:disabled,
+.form-group select:disabled {
   opacity: 0.55;
   cursor: not-allowed;
 }
@@ -1091,7 +1095,8 @@
     min-width: 0;
   }
 
-  .form-group input {
+  .form-group input,
+  .form-group select {
     max-width: none;
   }
 }
@@ -1291,19 +1296,6 @@
   font-size: 14px;
   font-weight: 600;
   overflow-wrap: anywhere;
-}
-
-.exercise-editor-category {
-  flex: 0 0 auto;
-  width: fit-content;
-  white-space: nowrap;
-  padding: 1px 7px;
-  border-radius: 999px;
-  background:
-    color-mix(in srgb, var(--exercise-category-color) 12%, transparent);
-  color: color-mix(in srgb, var(--exercise-category-color) 78%, var(--text-primary));
-  font-size: 11px;
-  font-weight: 600;
 }
 
 .exercise-editor-actions {

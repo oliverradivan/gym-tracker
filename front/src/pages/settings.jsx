@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/authContext'
 import { useWorkouts } from '../context/WorkoutsContext'
 import { useTheme } from '../context/themeContext'
@@ -31,6 +31,9 @@ import './settings.css'
 import PageBackground from '../components/PageBackground'
 
 const GRAPH_SCROLL_SETTING_KEY = 'workout-tracker-graph-scroll-enabled'
+const EXERCISE_CREATION_CATEGORIES = Object.values(EXERCISE_CATEGORIES).filter(
+  (category) => category !== EXERCISE_CATEGORIES.CARDIO
+)
 
 const TABS = [
   { id: 'appearance', label: 'Appearance', icon: Palette },
@@ -83,12 +86,15 @@ function PasswordField({
 
 function SettingsPage() {
   const navigate = useNavigate()
+  const location = useLocation()
   const { user, session, setUser, handleLogout, authFetch } = useAuth()
   const { notifyExerciseChange } = useWorkouts()
   const { themePreference, setThemePreference } = useTheme()
 
   // State for forms
-  const [activeTab, setActiveTab] = useState('appearance')
+  const [activeTab, setActiveTab] = useState(() =>
+    location.state?.activeTab === 'exercises' ? 'exercises' : 'appearance'
+  )
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
 
@@ -118,6 +124,9 @@ function SettingsPage() {
   const [exerciseNameDraft, setExerciseNameDraft] = useState('')
   const [exerciseCategoryDraft, setExerciseCategoryDraft] = useState('')
   const [exerciseBusyId, setExerciseBusyId] = useState(null)
+  const [newExerciseName, setNewExerciseName] = useState('')
+  const [newExerciseCategory, setNewExerciseCategory] = useState('')
+  const [exerciseCreating, setExerciseCreating] = useState(false)
 
   const currentUsername = user?.user_metadata?.username || 'User'
   const sortedExercises = sortExercisesByCategory(exercises)
@@ -213,6 +222,46 @@ function SettingsPage() {
       setError(err.message)
     } finally {
       setExerciseBusyId(null)
+    }
+  }
+
+  const handleCreateExercise = async (event) => {
+    event.preventDefault()
+    const name = newExerciseName.trim()
+    if (!name) {
+      setError('Exercise name cannot be empty.')
+      return
+    }
+    if (!newExerciseCategory) {
+      setError('Choose an exercise category.')
+      return
+    }
+
+    setExerciseCreating(true)
+    setError('')
+    setMessage('')
+    try {
+      const response = await authFetch('/exercises', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${session.access_token}`,
+        },
+        body: JSON.stringify({
+          name,
+          category: newExerciseCategory,
+        }),
+      })
+      const result = await parseApiResponse(response, 'Failed to add exercise')
+      setExercises((previous) => [...previous, result.exercise || result])
+      setNewExerciseName('')
+      setNewExerciseCategory('')
+      setMessage('Exercise added.')
+      notifyExerciseChange()
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setExerciseCreating(false)
     }
   }
 
@@ -485,27 +534,61 @@ function SettingsPage() {
                 Manage your personal exercise list. Deleting an exercise also
                 permanently removes its workout logs.
               </p>
+              <form className="settings-form exercise-editor-create" onSubmit={handleCreateExercise}>
+                <h4>Add an exercise</h4>
+                <div className="form-group">
+                  <label htmlFor="new-exercise-name">Exercise name</label>
+                  <input
+                    id="new-exercise-name"
+                    value={newExerciseName}
+                    maxLength={80}
+                    onChange={(event) => setNewExerciseName(event.target.value)}
+                    disabled={exerciseCreating}
+                    required
+                  />
+                </div>
+                <div className="form-group">
+                  <label htmlFor="new-exercise-category">Category</label>
+                  <select
+                    id="new-exercise-category"
+                    value={newExerciseCategory}
+                    onChange={(event) => setNewExerciseCategory(event.target.value)}
+                    disabled={exerciseCreating}
+                    required
+                  >
+                    <option value="" disabled>Select a category</option>
+                    {EXERCISE_CREATION_CATEGORIES.map((category) => (
+                      <option key={category} value={category}>{category}</option>
+                    ))}
+                  </select>
+                </div>
+                <button type="submit" className="primary-btn" disabled={exerciseCreating}>
+                  {exerciseCreating ? 'Adding…' : 'Add exercise'}
+                </button>
+              </form>
               {exercisesLoading ? (
                 <p className="exercise-editor-status" role="status">Loading exercises…</p>
               ) : exercisesError ? (
                 <p className="error-message" role="alert">{exercisesError}</p>
               ) : exercises.length === 0 ? (
                 <p className="exercise-editor-empty">
-                  You haven&apos;t added any exercises yet. Create one from the{' '}
-                  <Link to="/dashboard">dashboard</Link> to see it here.
+                  You haven&apos;t added any exercises yet.
                 </p>
               ) : (
                 <ul className="exercise-editor-list">
                   {sortedExercises.map((exercise) => {
                     const isEditing = editingExerciseId === exercise.id
                     const isBusy = exerciseBusyId === exercise.id
+                    const category = getExerciseCategory(exercise)
                     return (
                       <li
                         className="exercise-editor-item"
                         key={exercise.id}
+                        data-category={category}
+                        aria-label={`${exercise.name}, ${category} category`}
                         style={{
                           '--exercise-category-color': getExerciseCategoryColor(
-                            getExerciseCategory(exercise)
+                            category
                           ),
                         }}
                       >
@@ -533,9 +616,6 @@ function SettingsPage() {
                           ) : (
                             <span className="exercise-editor-name">{exercise.name}</span>
                           )}
-                          <span className="exercise-editor-category">
-                            {getExerciseCategory(exercise)}
-                          </span>
                         </div>
                         <div className="exercise-editor-actions">
                           {isEditing ? (

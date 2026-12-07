@@ -15,7 +15,7 @@ function LoginPage() {
   const [form, setForm] = useState(initialForm)
   const [showPassword, setShowPassword] = useState(false)
   const navigate = useNavigate()
-  const { handleAuth, loading, message, setMessage } = useAuth()
+  const { handleAuth, loading, message, messageType, setMessage } = useAuth()
 
   const handleChange = (event) => {
     const { name, value } = event.target
@@ -102,7 +102,10 @@ function LoginPage() {
             </div>
 
             {message && (
-              <p className="status-message" role="alert">
+              <p
+                className={`status-message${messageType === 'success' ? ' status-message--success' : ''}`}
+                role={messageType === 'success' ? 'status' : 'alert'}
+              >
                 {message}
               </p>
             )}

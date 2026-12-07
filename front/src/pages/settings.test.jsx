@@ -141,7 +141,50 @@ describe('settings exercise editor', () => {
     await screen.findByText('Bench Press')
 
     expect(
-      screen.getAllByText(/^(Cardio|Leg|Other|Pull|Push)$/).map((tag) => tag.textContent)
+      screen.getAllByRole('listitem').map((item) => item.dataset.category)
     ).toEqual(['Cardio', 'Leg', 'Other', 'Pull', 'Push'])
+    expect(screen.getByText('Run').closest('li').textContent).not.toContain('Cardio')
+  })
+
+  it('creates exercises in the editor', async () => {
+    mocks.authFetch.mockImplementation(async (path, options = {}) => {
+      if (path === '/exercises' && options.method === 'POST') {
+        return jsonResponse({
+          exercise: { id: 'exercise-2', name: 'Cycling', category: 'Pull' },
+        })
+      }
+      if (path === '/exercises' && !options.method) {
+        return jsonResponse({ exercises: [] })
+      }
+      throw new Error(`Unexpected request: ${path}`)
+    })
+
+    render(
+      <MemoryRouter initialEntries={[{
+        pathname: '/settings',
+        state: { activeTab: 'exercises' },
+      }]}>
+        <SettingsPage />
+      </MemoryRouter>
+    )
+
+    fireEvent.change(await screen.findByRole('textbox', { name: 'Exercise name' }), {
+      target: { value: 'Cycling' },
+    })
+    expect(screen.queryByRole('option', { name: 'Cardio' })).toBeNull()
+    fireEvent.change(screen.getByRole('combobox', { name: 'Category' }), {
+      target: { value: 'Pull' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Add exercise' }))
+
+    await screen.findByText('Cycling')
+    expect(mocks.authFetch).toHaveBeenCalledWith(
+      '/exercises',
+      expect.objectContaining({
+        method: 'POST',
+        body: JSON.stringify({ name: 'Cycling', category: 'Pull' }),
+      })
+    )
+    expect(mocks.notifyExerciseChange).toHaveBeenCalled()
   })
 })
