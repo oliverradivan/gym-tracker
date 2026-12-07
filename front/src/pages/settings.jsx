@@ -536,24 +536,7 @@ function SettingsPage() {
               <section className="exercise-editor-section">
                 <h3>Add exercise</h3>
                 <form className="settings-form exercise-editor-create" onSubmit={handleCreateExercise}>
-                  <div className="form-group">
-                    <label htmlFor="new-exercise-name">Exercise name</label>
-                    <input
-                      id="new-exercise-name"
-                      value={newExerciseName}
-                      maxLength={80}
-                      onChange={(event) => setNewExerciseName(event.target.value)}
-                      disabled={exerciseCreating || !newExerciseCategory}
-                      placeholder={
-                        newExerciseCategory
-                          ? 'Exercise name'
-                          : 'Choose a category first'
-                      }
-                      required
-                    />
-                  </div>
-                  <div className="form-group">
-                    <label htmlFor="new-exercise-category">Category</label>
+                  <div className="form-group exercise-editor-category-group">
                     <div
                       className={`exercise-editor-category-picker${newExerciseCategory ? ' has-category' : ''}`}
                       style={{
@@ -564,6 +547,7 @@ function SettingsPage() {
                     >
                       <select
                         id="new-exercise-category"
+                        aria-label="Category"
                         value={newExerciseCategory}
                         onChange={(event) => setNewExerciseCategory(event.target.value)}
                         disabled={exerciseCreating}
@@ -582,7 +566,27 @@ function SettingsPage() {
                       </select>
                     </div>
                   </div>
-                  <button type="submit" className="primary-btn" disabled={exerciseCreating}>
+                  <div className="form-group exercise-editor-name-group">
+                    <input
+                      id="new-exercise-name"
+                      aria-label="Exercise name"
+                      value={newExerciseName}
+                      maxLength={80}
+                      onChange={(event) => setNewExerciseName(event.target.value)}
+                      disabled={exerciseCreating || !newExerciseCategory}
+                      placeholder={
+                        newExerciseCategory
+                          ? 'Exercise name'
+                          : 'Choose a category first'
+                      }
+                      required
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    className="primary-btn exercise-editor-submit"
+                    disabled={exerciseCreating}
+                  >
                     {exerciseCreating ? 'Adding…' : 'Add exercise'}
                   </button>
                 </form>
