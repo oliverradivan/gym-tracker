@@ -25,12 +25,6 @@ from exercise_owner_migration as migration
 where logs.exercise_id = migration.source_exercise_id
   and logs.user_id = migration.user_id;
 
-update public.user_exercise_favorites as favorites
-set exercise_id = migration.user_exercise_id
-from exercise_owner_migration as migration
-where favorites.exercise_id = migration.source_exercise_id
-  and favorites.user_id = migration.user_id;
-
 delete from public.exercises where created_by is null;
 
 create unique index exercises_owner_name_unique

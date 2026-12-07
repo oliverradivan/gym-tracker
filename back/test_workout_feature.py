@@ -138,54 +138,6 @@ def test_workout_dashboard_endpoint_returns_compact_summary(monkeypatch):
     }
 
 
-def test_exercise_favorite_routes_are_user_scoped_and_idempotent(monkeypatch):
-    database = SimpleNamespace()
-    user = SimpleNamespace(id="user-1")
-    saved = []
-    monkeypatch.setattr(
-        exercises.exercise_data,
-        "get_exercise",
-        lambda *_args: SimpleNamespace(data=[{"id": "exercise-1"}]),
-    )
-    monkeypatch.setattr(
-        exercises.exercise_favorites,
-        "list_user_favorite_exercises",
-        lambda client, user_id: SimpleNamespace(data=[
-            {"exercise_id": "exercise-1"},
-        ]),
-    )
-    monkeypatch.setattr(
-        exercises.exercise_favorites,
-        "add_user_favorite_exercise",
-        lambda client, user_id, exercise_id: saved.append(
-            ("pin", user_id, exercise_id)
-        ),
-    )
-    monkeypatch.setattr(
-        exercises.exercise_favorites,
-        "remove_user_favorite_exercise",
-        lambda client, user_id, exercise_id: saved.append(
-            ("unpin", user_id, exercise_id)
-        ),
-    )
-    monkeypatch.setitem(
-        app.dependency_overrides,
-        get_current_user_context,
-        lambda: (database, user),
-    )
-
-    client = TestClient(app)
-    list_response = client.get("/api/exercise-favorites")
-    pin_response = client.put("/api/exercise-favorites/exercise-1")
-    unpin_response = client.delete("/api/exercise-favorites/exercise-1")
-
-    assert list_response.json() == {"exercise_ids": ["exercise-1"]}
-    assert pin_response.json() == {"exercise_id": "exercise-1", "pinned": True}
-    assert unpin_response.json() == {"exercise_id": "exercise-1", "pinned": False}
-    assert saved == [
-        ("pin", "user-1", "exercise-1"),
-        ("unpin", "user-1", "exercise-1"),
-    ]
 
 
 def test_database_category_normalization_uses_allowed_casing_and_fallback():

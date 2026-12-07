@@ -24,21 +24,25 @@ The numbered sequence is:
    workouts, and workout logs.
 7. `0007_persistent_auth_rate_limits.sql` — stores authentication rate-limit
    windows atomically in Supabase.
-8. `0008_user_exercise_favorites.sql` — stores account-owned pinned exercises
-   with row-level security.
+8. `0008_user_exercise_favorites.sql` — historical migration that created the
+   removed exercise favorites table.
 9. `0009_add_cardio_distance.sql` — stores distance in kilometers with cardio
    workout logs.
 10. `0010_builtin_cardio_and_distances.sql` — seeds the shared Cardio exercise
     and restricts new cardio logs to the supported distance options. Existing
     logs are retained.
 11. `0011_user_owned_exercise_libraries.sql` — gives existing accounts their
-     own copies of shared exercises, remaps their workout history and favorites,
+     own copies of shared exercises, remaps their workout history,
      and removes shared presets. New accounts start with an empty exercise list.
+12. `0012_default_cardio_for_new_accounts.sql` — creates a default Cardio
+    exercise for each account.
+13. `0013_remove_exercise_favorites.sql` — drops the removed exercise
+    favorites table and its row-level security policies.
 
 Exercise names are unique within each account. All exercises belong to one user
 and can be edited or deleted by that user. Deleting an exercise also deletes its
-associated workout logs and favorites; deleting the account removes its exercise
-library as well.
+associated workout logs; deleting the account removes its exercise library as
+well.
 
 After rebuilding a fresh project, verify the result against the live database:
 compare every table's columns and types, foreign keys and other constraints,
