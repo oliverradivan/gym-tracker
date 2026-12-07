@@ -42,3 +42,10 @@ export function getExerciseCategoryColor(category) {
     CATEGORY_COLORS[EXERCISE_CATEGORIES.OTHER]
   )
 }
+
+export function isDefaultCardioExercise(exercise) {
+  return (
+    String(exercise?.name ?? '').trim().toLowerCase() === 'cardio' &&
+    getExerciseCategory(exercise) === EXERCISE_CATEGORIES.CARDIO
+  )
+}

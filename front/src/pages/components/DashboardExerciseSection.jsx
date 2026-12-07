@@ -1,6 +1,9 @@
 import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { getExerciseCategory } from '../../utils/exerciseCategory'
+import {
+  getExerciseCategory,
+  isDefaultCardioExercise,
+} from '../../utils/exerciseCategory'
 import { ExerciseCategoryIcon } from './ExerciseCategoryIcon'
 
 const CATEGORY_LABELS = { Leg: 'Legs' }
@@ -12,10 +15,15 @@ export default function DashboardExerciseSection({
   loading = false,
   loadError = '',
 }) {
-  const exerciseList = Array.isArray(exercises) ? exercises : []
+  const exerciseList = Array.isArray(exercises)
+    ? exercises.filter((exercise) => !isDefaultCardioExercise(exercise))
+    : []
   const sortedExerciseList = Array.isArray(sortedExercises)
     ? sortedExercises.filter(
-        (exercise) => exercise && typeof exercise === 'object'
+        (exercise) =>
+          exercise &&
+          typeof exercise === 'object' &&
+          !isDefaultCardioExercise(exercise)
       )
     : []
   const [query, setQuery] = useState('')
@@ -33,11 +41,7 @@ export default function DashboardExerciseSection({
     }
   }
 
-  const hasCustomExercises = exerciseList.some(
-    (exercise) =>
-      String(exercise?.name ?? '').trim().toLowerCase() !== 'cardio' ||
-      getSafeCategory(exercise) !== 'Cardio'
-  )
+  const hasCustomExercises = exerciseList.length > 0
   const normalizedQuery = query.trim().toLowerCase()
   const exerciseGroups = []
   sortedExerciseList

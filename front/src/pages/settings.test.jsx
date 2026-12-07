@@ -123,6 +123,7 @@ describe('settings exercise editor', () => {
   it('orders exercises by category', async () => {
     mocks.authFetch.mockResolvedValue(jsonResponse({
       exercises: [
+        { id: 'built-in-cardio', name: 'Cardio', category: 'Cardio' },
         { id: 'push', name: 'Bench Press', category: 'Push' },
         { id: 'cardio', name: 'Run', category: 'Cardio' },
         { id: 'leg', name: 'Squat', category: 'Leg' },
@@ -144,6 +145,9 @@ describe('settings exercise editor', () => {
       screen.getAllByRole('listitem').map((item) => item.dataset.category)
     ).toEqual(['Cardio', 'Leg', 'Other', 'Pull', 'Push'])
     expect(screen.getByText('Run').closest('li').textContent).not.toContain('Cardio')
+    expect(
+      screen.queryByRole('listitem', { name: 'Cardio, Cardio category' })
+    ).toBeNull()
   })
 
   it('creates exercises in the editor', async () => {

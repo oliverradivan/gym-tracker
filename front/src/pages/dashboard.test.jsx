@@ -71,7 +71,7 @@ describe('dashboard exercise viewing', () => {
     expect(screen.getByText(/duration and distance instead of weight and reps/i)).toBeTruthy()
   })
 
-  it('keeps the setup paragraph visible when Cardio is the only exercise', async () => {
+  it('hides built-in Cardio from the exercise list and keeps the setup paragraph visible', async () => {
     mocks.authFetch.mockResolvedValue({
       ok: true,
       json: async () => ({
@@ -85,8 +85,8 @@ describe('dashboard exercise viewing', () => {
       </MemoryRouter>
     )
 
-    expect(await screen.findByRole('link', { name: 'Cardio' })).toBeTruthy()
-    expect(screen.getByText(/add exercises in the/i)).toBeTruthy()
+    expect(await screen.findByText(/add exercises in the/i)).toBeTruthy()
+    expect(screen.queryByRole('link', { name: 'Cardio' })).toBeNull()
     expect(screen.getByText(/cardio is built in/i)).toBeTruthy()
   })
 

@@ -9,6 +9,7 @@ import {
   EXERCISE_CATEGORIES,
   getExerciseCategory,
   getExerciseCategoryColor,
+  isDefaultCardioExercise,
 } from '../utils/exerciseCategory'
 import { sortExercisesByCategory } from '../utils/exerciseSorting'
 import {
@@ -135,7 +136,10 @@ function SettingsPage() {
   const exerciseCategoryOptionRefs = useRef([])
 
   const currentUsername = user?.user_metadata?.username || 'User'
-  const sortedExercises = sortExercisesByCategory(exercises)
+  const visibleExercises = exercises.filter(
+    (exercise) => !isDefaultCardioExercise(exercise)
+  )
+  const sortedExercises = sortExercisesByCategory(visibleExercises)
 
   useEffect(() => {
     if (activeTab !== 'exercises' || !session?.access_token) return
@@ -722,7 +726,7 @@ function SettingsPage() {
                 <p className="exercise-editor-status" role="status">Loading exercises…</p>
               ) : exercisesError ? (
                 <p className="error-message" role="alert">{exercisesError}</p>
-              ) : exercises.length === 0 ? (
+              ) : visibleExercises.length === 0 ? (
                 <p className="exercise-editor-empty">
                   You haven&apos;t added any exercises yet.
                 </p>
