@@ -6,13 +6,27 @@ const todayFormatter = new Intl.DateTimeFormat('en-US', {
 })
 
 export default function DashboardHeaderSection({ username }) {
+  const now = new Date()
+  const hour = now.getHours()
+  const greeting =
+    hour >= 5 && hour < 12
+      ? 'Good morning'
+      : hour >= 12 && hour < 17
+        ? 'Good afternoon'
+        : hour >= 17 && hour < 21
+          ? 'Good evening'
+          : 'Good night'
+  const displayUsername = username
+    ? username.charAt(0).toUpperCase() + username.slice(1)
+    : username
+
   return (
     <header className="dash-header">
       <div className="dash-header-text">
         <h1 className="dash-greeting">
-          Hi,  <span className="dash-username">{username}</span>
+          {greeting}, <span className="dash-username"> {displayUsername}</span>
         </h1>
-        <p className="dash-date">Today · {todayFormatter.format(new Date())}</p>
+        <p className="dash-date">Today · {todayFormatter.format(now)}</p>
       </div>
       <img
         className="dash-avatar"
