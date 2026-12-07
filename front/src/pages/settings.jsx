@@ -533,148 +533,146 @@ function SettingsPage() {
 
           {activeTab === 'exercises' && (
             <section className="settings-section">
-              <h3>Exercise editor</h3>
-              <p className="exercise-editor-intro">
-                Manage your personal exercise list. Deleting an exercise also
-                permanently removes its workout logs.
-              </p>
-              <form className="settings-form exercise-editor-create" onSubmit={handleCreateExercise}>
-                <h4>Add an exercise</h4>
-                <div className="form-group">
-                  <label htmlFor="new-exercise-name">Exercise name</label>
-                  <input
-                    id="new-exercise-name"
-                    value={newExerciseName}
-                    maxLength={80}
-                    onChange={(event) => setNewExerciseName(event.target.value)}
-                    disabled={exerciseCreating}
-                    required
-                  />
-                </div>
-                <div className="form-group">
-                  <label htmlFor="new-exercise-category">Category</label>
-                  <select
-                    id="new-exercise-category"
-                    value={newExerciseCategory}
-                    onChange={(event) => setNewExerciseCategory(event.target.value)}
-                    disabled={exerciseCreating}
-                    required
-                  >
-                    <option value="" disabled>Select a category</option>
-                    {EXERCISE_CREATION_CATEGORIES.map((category) => (
-                      <option key={category} value={category}>{category}</option>
-                    ))}
-                  </select>
-                </div>
-                <button type="submit" className="primary-btn" disabled={exerciseCreating}>
-                  {exerciseCreating ? 'Adding…' : 'Add exercise'}
-                </button>
-              </form>
-              {exercisesLoading ? (
-                <p className="exercise-editor-status" role="status">Loading exercises…</p>
-              ) : exercisesError ? (
-                <p className="error-message" role="alert">{exercisesError}</p>
-              ) : visibleExercises.length === 0 ? (
-                <p className="exercise-editor-empty">
-                  You haven&apos;t added any exercises yet.
-                </p>
-              ) : (
-                <ul className="exercise-editor-list">
-                  {sortedExercises.map((exercise) => {
-                    const isEditing = editingExerciseId === exercise.id
-                    const isBusy = exerciseBusyId === exercise.id
-                    const category = getExerciseCategory(exercise)
-                    return (
-                      <li
-                        className="exercise-editor-item"
-                        key={exercise.id}
-                        data-category={category}
-                        aria-label={`${exercise.name}, ${category} category`}
-                        style={{
-                          '--exercise-category-color': getExerciseCategoryColor(
-                            category
-                          ),
-                        }}
-                      >
-                        <div className="exercise-editor-details">
-                          {isEditing ? (
-                            <>
-                              <input
-                                aria-label={`Edit ${exercise.name}`}
-                                value={exerciseNameDraft}
-                                maxLength={80}
-                                onChange={(event) => setExerciseNameDraft(event.target.value)}
-                                disabled={isBusy}
-                              />
-                              <select
-                                aria-label={`Edit category for ${exercise.name}`}
-                                value={exerciseCategoryDraft}
-                                onChange={(event) => setExerciseCategoryDraft(event.target.value)}
-                                disabled={isBusy}
-                              >
-                                {Object.values(EXERCISE_CATEGORIES).map((category) => (
-                                  <option key={category} value={category}>{category}</option>
-                                ))}
-                              </select>
-                            </>
-                          ) : (
-                            <span className="exercise-editor-name">{exercise.name}</span>
-                          )}
-                        </div>
-                        <div className="exercise-editor-actions">
-                          {isEditing ? (
-                            <>
-                              <button
-                                type="button"
-                                className="exercise-editor-btn"
-                                aria-label={`Save ${exercise.name}`}
-                                onClick={() => handleSaveExercise(exercise)}
-                                disabled={isBusy}
-                              >
-                                <Check size={17} aria-hidden="true" />
-                              </button>
-                              <button
-                                type="button"
-                                className="exercise-editor-btn"
-                                aria-label={`Cancel editing ${exercise.name}`}
-                                onClick={() => setEditingExerciseId(null)}
-                                disabled={isBusy}
-                              >
-                                <X size={17} aria-hidden="true" />
-                              </button>
-                            </>
-                          ) : (
-                            <>
-                              <button
-                                type="button"
-                                className="exercise-editor-btn"
-                                aria-label={`Edit ${exercise.name}`}
-                                onClick={() => {
-                                  setExerciseNameDraft(exercise.name)
-                                  setExerciseCategoryDraft(exercise.category)
-                                  setEditingExerciseId(exercise.id)
-                                }}
-                                disabled={isBusy}
-                              >
-                                <Pencil size={16} aria-hidden="true" />
-                              </button>
-                              <button
-                                type="button"
-                                className="exercise-editor-btn is-danger"
-                                aria-label={`Delete ${exercise.name}`}
-                                onClick={() => handleDeleteExercise(exercise)}
-                                disabled={isBusy}
-                              >
-                                <Trash2 size={16} aria-hidden="true" />
-                              </button>
-                            </>
-                          )}
-                        </div>
-                      </li>
-                    )
-                  })}
-                </ul>
-              )}
+              <section className="exercise-editor-section">
+                <h3>Add exercise</h3>
+                <form className="settings-form exercise-editor-create" onSubmit={handleCreateExercise}>
+                  <div className="form-group">
+                    <label htmlFor="new-exercise-name">Exercise name</label>
+                    <input
+                      id="new-exercise-name"
+                      value={newExerciseName}
+                      maxLength={80}
+                      onChange={(event) => setNewExerciseName(event.target.value)}
+                      disabled={exerciseCreating}
+                      required
+                    />
+                  </div>
+                  <div className="form-group">
+                    <label htmlFor="new-exercise-category">Category</label>
+                    <select
+                      id="new-exercise-category"
+                      value={newExerciseCategory}
+                      onChange={(event) => setNewExerciseCategory(event.target.value)}
+                      disabled={exerciseCreating}
+                      required
+                    >
+                      <option value="" disabled>Select a category</option>
+                      {EXERCISE_CREATION_CATEGORIES.map((category) => (
+                        <option key={category} value={category}>{category}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <button type="submit" className="primary-btn" disabled={exerciseCreating}>
+                    {exerciseCreating ? 'Adding…' : 'Add exercise'}
+                  </button>
+                </form>
+              </section>
+              <section className="exercise-editor-section">
+                <h3>List of exercises</h3>
+                {exercisesLoading ? (
+                  <p className="exercise-editor-status" role="status">Loading…</p>
+                ) : exercisesError ? (
+                  <p className="error-message" role="alert">{exercisesError}</p>
+                ) : visibleExercises.length === 0 ? (
+                  <p className="exercise-editor-empty">No exercises yet.</p>
+                ) : (
+                  <ul className="exercise-editor-list">
+                    {sortedExercises.map((exercise) => {
+                      const isEditing = editingExerciseId === exercise.id
+                      const isBusy = exerciseBusyId === exercise.id
+                      const category = getExerciseCategory(exercise)
+                      return (
+                        <li
+                          className="exercise-editor-item"
+                          key={exercise.id}
+                          data-category={category}
+                          aria-label={`${exercise.name}, ${category} category`}
+                          style={{
+                            '--exercise-category-color': getExerciseCategoryColor(
+                              category
+                            ),
+                          }}
+                        >
+                          <div className="exercise-editor-details">
+                            {isEditing ? (
+                              <>
+                                <input
+                                  aria-label={`Edit ${exercise.name}`}
+                                  value={exerciseNameDraft}
+                                  maxLength={80}
+                                  onChange={(event) => setExerciseNameDraft(event.target.value)}
+                                  disabled={isBusy}
+                                />
+                                <select
+                                  aria-label={`Edit category for ${exercise.name}`}
+                                  value={exerciseCategoryDraft}
+                                  onChange={(event) => setExerciseCategoryDraft(event.target.value)}
+                                  disabled={isBusy}
+                                >
+                                  {Object.values(EXERCISE_CATEGORIES).map((category) => (
+                                    <option key={category} value={category}>{category}</option>
+                                  ))}
+                                </select>
+                              </>
+                            ) : (
+                              <span className="exercise-editor-name">{exercise.name}</span>
+                            )}
+                          </div>
+                          <div className="exercise-editor-actions">
+                            {isEditing ? (
+                              <>
+                                <button
+                                  type="button"
+                                  className="exercise-editor-btn"
+                                  aria-label={`Save ${exercise.name}`}
+                                  onClick={() => handleSaveExercise(exercise)}
+                                  disabled={isBusy}
+                                >
+                                  <Check size={17} aria-hidden="true" />
+                                </button>
+                                <button
+                                  type="button"
+                                  className="exercise-editor-btn"
+                                  aria-label={`Cancel editing ${exercise.name}`}
+                                  onClick={() => setEditingExerciseId(null)}
+                                  disabled={isBusy}
+                                >
+                                  <X size={17} aria-hidden="true" />
+                                </button>
+                              </>
+                            ) : (
+                              <>
+                                <button
+                                  type="button"
+                                  className="exercise-editor-btn"
+                                  aria-label={`Edit ${exercise.name}`}
+                                  onClick={() => {
+                                    setExerciseNameDraft(exercise.name)
+                                    setExerciseCategoryDraft(exercise.category)
+                                    setEditingExerciseId(exercise.id)
+                                  }}
+                                  disabled={isBusy}
+                                >
+                                  <Pencil size={16} aria-hidden="true" />
+                                </button>
+                                <button
+                                  type="button"
+                                  className="exercise-editor-btn is-danger"
+                                  aria-label={`Delete ${exercise.name}`}
+                                  onClick={() => handleDeleteExercise(exercise)}
+                                  disabled={isBusy}
+                                >
+                                  <Trash2 size={16} aria-hidden="true" />
+                                </button>
+                              </>
+                            )}
+                          </div>
+                        </li>
+                      )
+                    })}
+                  </ul>
+                )}
+              </section>
             </section>
           )}
 

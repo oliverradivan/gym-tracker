@@ -134,12 +134,13 @@ export default function DashboardExerciseSection({
 
         {!loading && !hasCustomExercises && !loadError && (
           <p className="dash-empty-note">
+            This section lists your exercises.
+            You currently have no exercises.
             Add exercises in the{' '}
             <Link to="/settings" state={{ activeTab: 'exercises' }}>
               Exercise Editor
             </Link>
-            {' '}in Settings. Cardio is built in; when logging it, enter duration
-            and distance instead of weight and reps.
+            {' '}in Settings.
           </p>
         )}
 

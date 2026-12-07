@@ -115,7 +115,7 @@ describe('settings exercise editor', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Delete Run' }))
     expect(confirm).toHaveBeenCalled()
     await waitFor(() => {
-      expect(screen.getByText(/haven't added any exercises yet/i)).toBeTruthy()
+      expect(screen.getByText('No exercises yet.')).toBeTruthy()
     })
     expect(mocks.notifyExerciseChange).toHaveBeenCalledTimes(2)
   })
@@ -171,6 +171,10 @@ describe('settings exercise editor', () => {
         <SettingsPage />
       </MemoryRouter>
     )
+
+    expect(screen.getByRole('heading', { name: 'Add exercise' })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'List of exercises' })).toBeTruthy()
+    expect(screen.queryByText(/Manage your personal exercise list/)).toBeNull()
 
     fireEvent.change(await screen.findByRole('textbox', { name: 'Exercise name' }), {
       target: { value: 'Cycling' },

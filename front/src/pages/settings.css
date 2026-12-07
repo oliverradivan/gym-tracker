@@ -1228,13 +1228,16 @@
   line-height: 1.45;
 }
 
-.exercise-editor-intro,
 .exercise-editor-empty,
 .exercise-editor-status {
-  margin: -12px 0 18px;
+  margin: 0 0 18px;
   color: var(--text-secondary);
   font-size: 13px;
   line-height: 1.55;
+}
+
+.exercise-editor-section + .exercise-editor-section {
+  margin-top: 32px;
 }
 
 .exercise-editor-list {
