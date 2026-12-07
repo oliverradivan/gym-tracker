@@ -5,9 +5,7 @@ export default function DashboardCalendarSection({
   calendarDays,
   calendarExpanded,
   calendarTrained,
-  loadEarlierDays,
   setCalendarExpanded,
-  weekScrollRef,
   weekStats,
   loading = false,
   weeklyGoal = 7,
@@ -179,16 +177,9 @@ export default function DashboardCalendarSection({
               </div>
             ) : (
               <div
-                className="dash-week-scroll"
-                ref={weekScrollRef}
+                className="dash-week-container"
                 data-swipe-ignore
                 role="region"
-                tabIndex={0}
-                onScroll={() => {
-                  if (weekScrollRef.current?.scrollLeft < 70) {
-                    loadEarlierDays()
-                  }
-                }}
                 aria-label="Workout days"
               >
                 <ol className="dash-week">

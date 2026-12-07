@@ -602,30 +602,18 @@
 
 .dash-week {
   width: 100%;
-  min-width: 100%;
-  flex: 0 0 100%;
   margin: 1rem 0 0;
   padding: 0;
   display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   grid-template-rows: 96px;
-  grid-auto-columns: calc((100% - 6 * var(--cal-gap)) / 7);
-  grid-auto-flow: column;
   gap: var(--cal-gap);
   list-style: none;
 }
 
-.dash-week-scroll {
+.dash-week-container {
   width: 100%;
-  max-width: 100%;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
-  scroll-snap-type: x proximity;
-}
-
-.dash-week-scroll::-webkit-scrollbar {
-  display: none;
+  overflow: hidden;
 }
 
 .dash-week li {

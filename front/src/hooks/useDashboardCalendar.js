@@ -4,10 +4,10 @@ import {
   buildWeekStats,
 } from '../lib/dashboardCalendar'
 
-export function useDashboardCalendar(sessions, daysBeforeWeek) {
+export function useDashboardCalendar(sessions) {
   const weekStats = useMemo(
-    () => buildWeekStats(sessions, new Date(), daysBeforeWeek),
-    [sessions, daysBeforeWeek]
+    () => buildWeekStats(sessions),
+    [sessions]
   )
   const calendarDays = useMemo(
     () => buildCalendarDays(sessions, weekStats.todayKey),

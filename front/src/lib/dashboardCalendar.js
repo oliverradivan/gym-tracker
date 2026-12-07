@@ -29,12 +29,6 @@ export function addDays(date, count) {
   return result
 }
 
-function daysBetween(start, end) {
-  const startUtc = Date.UTC(start.getFullYear(), start.getMonth(), start.getDate())
-  const endUtc = Date.UTC(end.getFullYear(), end.getMonth(), end.getDate())
-  return Math.round((endUtc - startUtc) / 86400000)
-}
-
 function categoryForSession(session) {
   if (session?.category) return getExerciseCategory(session)
 
@@ -49,29 +43,17 @@ function categoryForSession(session) {
   )
 }
 
-export function buildWeekStats(sessions = [], now = new Date(), daysBeforeWeek = 28) {
+export function buildWeekStats(sessions = [], now = new Date()) {
   const sessionRows = sessions || []
   const todayKey = toLocalDateKey(now)
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
   const weekStart = addDays(today, -today.getDay())
-  const weekEnd = addDays(weekStart, 6)
-  const earliestSession = sessionRows
-    .map((session) => session.date)
-    .filter((key) => dateFromKey(key) && key <= todayKey)
-    .sort()[0]
-  const earliestDate = earliestSession ? dateFromKey(earliestSession) : null
-  const startDate = addDays(weekStart, -daysBeforeWeek)
-
-  if (earliestDate && startDate > earliestDate) {
-    startDate.setTime(earliestDate.getTime())
-  }
-
   const sessionsByDate = new Map(sessionRows.map((session) => [session.date, session]))
   const weekStartKey = toLocalDateKey(weekStart)
   const days = Array.from(
-    { length: daysBetween(startDate, weekEnd) + 1 },
+    { length: 7 },
     (_, index) => {
-      const date = addDays(startDate, index)
+      const date = addDays(weekStart, index)
       const key = toLocalDateKey(date)
       const session = sessionsByDate.get(key)
       return {
@@ -96,7 +78,6 @@ export function buildWeekStats(sessions = [], now = new Date(), daysBeforeWeek =
         day.key <= todayKey
     ).length,
     todayKey,
-    earliestKey: earliestSession || null,
   }
 }
 

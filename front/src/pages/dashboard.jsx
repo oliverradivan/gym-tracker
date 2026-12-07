@@ -5,7 +5,6 @@ import { useWorkouts } from '../context/WorkoutsContext'
 import { toLocalDateKey } from '../lib/dashboardCalendar'
 import { sortExercisesByCategory } from '../utils/exerciseSorting'
 import { useDashboardCalendar } from '../hooks/useDashboardCalendar'
-import { useDashboardWeekScroll } from '../hooks/useDashboardWeekScroll'
 import DashboardCalendarSection from './components/DashboardCalendarSection'
 import DashboardExerciseSection from './components/DashboardExerciseSection'
 import DashboardHeaderSection from './components/DashboardHeaderSection'
@@ -17,7 +16,6 @@ import LiquidGlassDefs from '../components/LiquidGlassDefs'
 const EMPTY_EXERCISES = []
 
 function DashboardPage() {
-  const [daysBeforeWeek, setDaysBeforeWeek] = useState(28)
   const [calendarExpanded, setCalendarExpanded] = useState(false)
   const { user, session, authFetch } = useAuth()
   const location = useLocation()
@@ -123,15 +121,8 @@ function DashboardPage() {
    * This week's summary, derived from the sessions the page already loads
    * (no extra request). The week starts on Sunday.
    */
-  const { weekStats, calendarDays, calendarTrained } = useDashboardCalendar(
-    dashboardSessions,
-    daysBeforeWeek
-  )
-  const { weekScrollRef, loadEarlierDays } = useDashboardWeekScroll(
-    weekStats,
-    calendarExpanded,
-    setDaysBeforeWeek
-  )
+  const { weekStats, calendarDays, calendarTrained } =
+    useDashboardCalendar(dashboardSessions)
 
   return (
    <PageBackground>
@@ -154,9 +145,7 @@ function DashboardPage() {
           calendarDays={calendarDays}
           calendarExpanded={calendarExpanded}
           calendarTrained={calendarTrained}
-          loadEarlierDays={loadEarlierDays}
           setCalendarExpanded={setCalendarExpanded}
-          weekScrollRef={weekScrollRef}
           weekStats={weekStats}
         />
 

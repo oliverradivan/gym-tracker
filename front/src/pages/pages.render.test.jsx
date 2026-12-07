@@ -93,9 +93,7 @@ const cases = [
         calendarDays={[]}
         calendarExpanded={false}
         calendarTrained={0}
-        loadEarlierDays={vi.fn()}
         setCalendarExpanded={vi.fn()}
-        weekScrollRef={{ current: null }}
         weekStats={{ days: [], todayKey: '2025-01-01', trained: 0 }}
       />
     ),

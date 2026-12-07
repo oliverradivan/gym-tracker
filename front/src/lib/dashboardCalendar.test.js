@@ -10,7 +10,6 @@ describe('buildWeekStats', () => {
         { date: '2025-01-05', entries: [{ exercise_category: 'Leg' }] },
       ],
       new Date(2024, 11, 31, 12),
-      0
     )
 
     expect(stats.days.map((day) => day.key)).toEqual([
@@ -28,11 +27,23 @@ describe('buildWeekStats', () => {
   })
 
   it('returns a full empty week when there is no session data', () => {
-    const stats = buildWeekStats([], new Date(2024, 0, 3, 12), 0)
+    const stats = buildWeekStats([], new Date(2024, 0, 3, 12))
 
     expect(stats.days).toHaveLength(7)
+    expect(stats.days[0].key).toBe('2023-12-31')
+    expect(stats.days[6].key).toBe('2024-01-06')
     expect(stats.trained).toBe(0)
-    expect(stats.earliestKey).toBeNull()
+  })
+
+  it('does not extend the displayed week to include older sessions', () => {
+    const stats = buildWeekStats(
+      [{ date: '2023-12-01', entries: [{ exercise_category: 'Pull' }] }],
+      new Date(2024, 0, 3, 12)
+    )
+
+    expect(stats.days).toHaveLength(7)
+    expect(stats.days[0].key).toBe('2023-12-31')
+    expect(stats.days[6].key).toBe('2024-01-06')
   })
 })
 
