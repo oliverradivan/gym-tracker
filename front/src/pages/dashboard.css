@@ -296,6 +296,13 @@
   overflow-wrap: anywhere;
 }
 
+.dash-username {
+  color: var(--dash-orange);
+  text-shadow:
+    0 0 8px color-mix(in srgb, var(--dash-orange) 55%, transparent),
+    0 0 20px color-mix(in srgb, var(--dash-orange) 30%, transparent);
+}
+
 .dash-date {
   margin: 10px 0 0;
   color: var(--dash-muted);
