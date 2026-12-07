@@ -153,6 +153,8 @@ describe('page render smoke tests', () => {
       </MemoryRouter>,
     )
 
+    fireEvent.click(await screen.findByRole('button', { name: 'Category' }))
+    fireEvent.mouseDown(screen.getByText('Pull'))
     const exerciseNameInput = await screen.findByPlaceholderText('Exercise name')
     expect(screen.queryByRole('heading', { name: 'Workout history' })).toBeNull()
     fireEvent.change(exerciseNameInput, { target: { value: 'Saved draft' } })

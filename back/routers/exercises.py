@@ -2,6 +2,7 @@ import math
 import re
 
 from fastapi import APIRouter, Depends, HTTPException
+
 from ..data_access import get_admin_client
 from ..data import exercises as exercise_data
 from ..data import exercise_favorites
@@ -14,6 +15,7 @@ from ..exercise_categories import (
 from ..schemas import ExercisePayload, ExerciseUpdatePayload, WorkoutLogPayload
 
 router = APIRouter(prefix="/api")
+
 
 def serialize_exercise(exercise: dict) -> dict:
     return {
@@ -127,19 +129,13 @@ def create_exercise(
 ):
     client, user = user_context
 
-    if normalize_exercise_category(payload.category) == CARDIO_CATEGORY:
-        raise HTTPException(
-            status_code=400,
-            detail="Cardio is a built-in exercise category and cannot be created by users.",
-        )
-
     try:
         name = normalize_exercise_name(payload.name)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
     admin_client = get_admin_client()
-    exercise_data.ensure_exercise_name_available(admin_client, name)
+    exercise_data.ensure_exercise_name_available(admin_client, name, user.id)
     created = exercise_data.create_custom_exercise(
         admin_client,
         name,
@@ -154,9 +150,62 @@ def create_exercise(
 def update_exercise(
     exercise_id: str,
     payload: ExerciseUpdatePayload,
-    _user_context: UserContext = Depends(get_current_user_context),
+    user_context: UserContext = Depends(get_current_user_context),
 ):
-    raise HTTPException(status_code=403, detail="Exercise updates are not allowed. Exercises are managed globally.")
+    _, user = user_context
+
+    try:
+        name = normalize_exercise_name(payload.name)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    admin_client = get_admin_client()
+    existing = exercise_data.get_exercise(
+        admin_client,
+        exercise_id,
+        "id, created_by, category",
+        "Failed to look up exercise",
+    )
+
+    if not existing.data:
+        raise HTTPException(status_code=404, detail="Exercise not found.")
+    if existing.data[0].get("created_by") != user.id:
+        raise HTTPException(
+            status_code=403,
+            detail="You can only edit exercises you created yourself.",
+        )
+
+    current_category = normalize_exercise_category(existing.data[0].get("category"))
+    category = payload.category or current_category
+    if (
+        (current_category == CARDIO_CATEGORY) != (category == CARDIO_CATEGORY)
+        and exercise_data.user_has_workout_logs(admin_client, exercise_id, user.id)
+    ):
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                "The category cannot switch between cardio and strength while "
+                "this exercise has workout logs."
+            ),
+        )
+
+    exercise_data.ensure_exercise_name_available(
+        admin_client,
+        name,
+        user.id,
+        exclude_exercise_id=exercise_id,
+    )
+    updated = exercise_data.update_custom_exercise(
+        admin_client,
+        exercise_id,
+        name,
+        user.id,
+        category if payload.category is not None else None,
+    )
+    if not updated.data:
+        raise HTTPException(status_code=404, detail="Exercise not found.")
+
+    return {"exercise": serialize_exercise(updated.data[0])}
 
 
 @router.delete("/exercises/{exercise_id}")
@@ -178,8 +227,6 @@ def delete_exercise(
 
     exercise_row = existing.data[0]
     if exercise_row.get("created_by") != user.id:
-        # Global exercises (created_by is null) and other users' custom
-        # exercises can't be removed - only the exercise's own creator can.
         raise HTTPException(
             status_code=403,
             detail="You can only delete exercises you created yourself.",

@@ -1223,6 +1223,110 @@
   line-height: 1.45;
 }
 
+.exercise-editor-intro,
+.exercise-editor-empty,
+.exercise-editor-status {
+  margin: -12px 0 18px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.exercise-editor-list {
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--border-color);
+  list-style: none;
+}
+
+.exercise-editor-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 68px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.exercise-editor-details {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.exercise-editor-details input {
+  box-sizing: border-box;
+  width: min(440px, 100%);
+  min-height: 40px;
+  padding: 8px 11px;
+  border: 1px solid var(--border-color);
+  border-radius: 9px;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  font: inherit;
+}
+
+.exercise-editor-details select {
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 13px;
+}
+
+.exercise-editor-name {
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.exercise-editor-category {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.exercise-editor-actions {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 6px;
+}
+
+.exercise-editor-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--border-color);
+  border-radius: 9px;
+  background: var(--bg-primary);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.exercise-editor-btn:hover:not(:disabled) {
+  color: var(--text-primary);
+  background: var(--tab-hover-bg);
+}
+
+.exercise-editor-btn.is-danger {
+  color: var(--danger-color);
+}
+
+.exercise-editor-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.exercise-editor-btn:focus-visible {
+  outline: 2px solid var(--settings-accent);
+  outline-offset: 2px;
+}
+
 @media (max-width: 768px) {
   .password-field {
     max-width: none;

@@ -67,10 +67,28 @@ describe('dashboard exercise creation', () => {
     expect(categoryButton.className).toBe('custom-select-trigger')
 
     fireEvent.click(categoryButton)
-    expect(screen.queryByText('Cardio')).toBeNull()
+    expect(screen.getByText('Cardio')).toBeTruthy()
     fireEvent.mouseDown(screen.getByText('Pull'))
 
     expect(categoryButton.className).toBe('custom-select-trigger select-pull')
+  })
+
+  it('explains exercise setup and cardio logging when the exercise list is empty', async () => {
+    mocks.authFetch.mockResolvedValue({
+      ok: true,
+      json: async () => ({ exercises: [] }),
+    })
+
+    render(
+      <MemoryRouter initialEntries={['/dashboard']}>
+        <DashboardPage />
+      </MemoryRouter>
+    )
+
+    expect(
+      await screen.findByText(/choosing a category and name/i)
+    ).toBeTruthy()
+    expect(screen.getByText(/duration and distance instead of weight and reps/i)).toBeTruthy()
   })
 
   it('alerts when the exercise already exists', async () => {
@@ -93,11 +111,13 @@ describe('dashboard exercise creation', () => {
     const alert = vi.spyOn(window, 'alert').mockImplementation(() => {})
 
     render(
-      <MemoryRouter>
+      <MemoryRouter initialEntries={['/dashboard']}>
         <DashboardPage />
       </MemoryRouter>
     )
 
+    fireEvent.click(await screen.findByRole('button', { name: 'Category' }))
+    fireEvent.mouseDown(screen.getByText('Pull'))
     const nameInput = await screen.findByPlaceholderText('Exercise name')
     fireEvent.change(nameInput, { target: { value: 'Bench Press' } })
     fireEvent.submit(nameInput.closest('form'))

@@ -213,6 +213,9 @@ def test_create_exercise_saves_selected_canonical_category(monkeypatch):
         def select(self, *_args):
             return self
 
+        def eq(self, *_args):
+            return self
+
         def execute(self):
             if self.insert_data is None:
                 return SimpleNamespace(data=[])
@@ -242,16 +245,21 @@ def test_create_exercise_saves_selected_canonical_category(monkeypatch):
         json={"name": "Custom movement", "category": "Cardio"},
     )
 
-    assert response.status_code == 400
-    assert response.json()["detail"] == (
-        "Cardio is a built-in exercise category and cannot be created by users."
-    )
-    assert database.exercise_table.insert_data is None
+    assert response.status_code == 200
+    assert response.json()["exercise"]["category"] == "Cardio"
+    assert database.exercise_table.insert_data == {
+        "name": "Custom movement",
+        "category": "Cardio",
+        "created_by": "user-1",
+    }
 
 
 def test_create_exercise_rejects_an_existing_name_case_insensitively(monkeypatch):
     class FakeTable:
         def select(self, *_args):
+            return self
+
+        def eq(self, *_args):
             return self
 
         def execute(self):
@@ -294,6 +302,9 @@ def test_list_exercises_returns_the_backend_classification(monkeypatch):
         def select(self, *_args):
             return self
 
+        def eq(self, *_args):
+            return self
+
         def or_(self, *_args):
             return self
 
@@ -327,13 +338,99 @@ def test_list_exercises_returns_the_backend_classification(monkeypatch):
     ]
 
 
+def test_update_exercise_renames_only_an_exercise_owned_by_the_user(monkeypatch):
+    database = SimpleNamespace()
+    user = SimpleNamespace(id="user-1")
+    updated = []
+    monkeypatch.setattr(
+        exercises,
+        "get_admin_client",
+        lambda: database,
+    )
+    monkeypatch.setattr(
+        exercises.exercise_data,
+        "get_exercise",
+        lambda *_args: SimpleNamespace(data=[{
+            "id": "exercise-1",
+            "created_by": user.id,
+            "category": "Push",
+        }]),
+    )
+    monkeypatch.setattr(
+        exercises.exercise_data,
+        "ensure_exercise_name_available",
+        lambda *_args, **_kwargs: None,
+    )
+    monkeypatch.setattr(
+        exercises.exercise_data,
+        "update_custom_exercise",
+        lambda _client, exercise_id, name, user_id, category=None: (
+            updated.append((exercise_id, name, user_id))
+            or SimpleNamespace(data=[{
+                "id": exercise_id,
+                "name": name,
+                "category": category or "Push",
+                "created_by": user_id,
+            }])
+        ),
+    )
+    monkeypatch.setitem(
+        app.dependency_overrides,
+        get_current_user_context,
+        lambda: (database, user),
+    )
+
+    response = TestClient(app).patch(
+        "/api/exercises/exercise-1",
+        json={"name": "  Incline Press ", "category": "Pull"},
+    )
+
+    assert response.status_code == 200
+    assert response.json()["exercise"]["name"] == "Incline Press"
+    assert response.json()["exercise"]["category"] == "Pull"
+    assert updated == [("exercise-1", "Incline Press", "user-1")]
+
+
+def test_update_exercise_cannot_change_cardio_type_when_logs_exist(monkeypatch):
+    database = SimpleNamespace()
+    user = SimpleNamespace(id="user-1")
+    monkeypatch.setattr(exercises, "get_admin_client", lambda: database)
+    monkeypatch.setattr(
+        exercises.exercise_data,
+        "get_exercise",
+        lambda *_args: SimpleNamespace(data=[{
+            "id": "exercise-1",
+            "created_by": user.id,
+            "category": "Cardio",
+        }]),
+    )
+    monkeypatch.setattr(
+        exercises.exercise_data,
+        "user_has_workout_logs",
+        lambda *_args: True,
+    )
+    monkeypatch.setitem(
+        app.dependency_overrides,
+        get_current_user_context,
+        lambda: (database, user),
+    )
+
+    response = TestClient(app).patch(
+        "/api/exercises/exercise-1",
+        json={"name": "Run", "category": "Pull"},
+    )
+
+    assert response.status_code == 409
+    assert "cannot switch between cardio and strength" in response.json()["detail"]
+
+
 def test_cardio_payload_requires_duration_and_distance_and_rejects_weight_or_reps():
     validate_workout_log_payload(
         WorkoutLogPayload(
             exercise_id="ex-cardio",
             log_date="2026-01-01",
             duration_seconds=1930,
-            distance_km=5.25,
+            distance_km=5,
         ),
         "Cardio",
     )
@@ -556,8 +653,8 @@ def test_workout_sessions_select_category_and_return_normalized_exercise_categor
     [
         (
             "Cardio",
-            {"duration_seconds": 1930, "distance_km": 5.25},
-            {"weight": None, "reps": None, "duration_seconds": 1930, "distance_km": 5.25},
+            {"duration_seconds": 1930, "distance_km": 5},
+            {"weight": None, "reps": None, "duration_seconds": 1930, "distance_km": 5},
         ),
         (
             "Push",

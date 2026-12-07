@@ -54,6 +54,15 @@ class ExercisePayload(BaseModel):
 
 class ExerciseUpdatePayload(BaseModel):
     name: str
+    category: str | None = None
+
+    @field_validator("category")
+    @classmethod
+    def validate_category(cls, category: str | None) -> str | None:
+        if category is not None and category not in EXERCISE_CATEGORIES:
+            allowed = ", ".join(EXERCISE_CATEGORIES)
+            raise ValueError(f"Category must be one of: {allowed}.")
+        return category
 
 
 class WorkoutLogPayload(BaseModel):

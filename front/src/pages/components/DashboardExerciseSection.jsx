@@ -8,8 +8,7 @@ import DashboardIcon from './DashboardIcon'
 const categories = Object.values(EXERCISE_CATEGORIES || {}).filter(
   (category) =>
     typeof category === 'string' &&
-    category.length > 0 &&
-    category !== EXERCISE_CATEGORIES.CARDIO
+    category.length > 0
 )
 
 const CATEGORY_LABELS = { Leg: 'Legs' }
@@ -118,7 +117,7 @@ export default function DashboardExerciseSection({
     return () => {
       document.removeEventListener('keydown', keydownHandler)
     }
-  }, [categorySelectOpen, categories, focusedOptionIndex, handleChange])
+  }, [categorySelectOpen, focusedOptionIndex, handleChange])
 
   // Safely resolve each exercise's category.
   const getSafeCategory = (exercise) => {
@@ -238,6 +237,15 @@ export default function DashboardExerciseSection({
         )}
         {favoriteError && (
           <p className="dash-load-error" role="alert">{favoriteError}</p>
+        )}
+
+        {!loading && exerciseList.length === 0 && !loadError && (
+          <p className="dash-empty-note">
+            Create an exercise below by choosing a category and name. For
+            cardio, choose the Cardio category, then enter duration and pick a
+            distance (1, 2, 3, 5, 10, 15, 20, or 25 km); cardio uses duration
+            and distance instead of weight and reps.
+          </p>
         )}
 
         {pinnedExercises.length > 0 && (
@@ -416,11 +424,11 @@ export default function DashboardExerciseSection({
             </div>
           ))
         ) : (
-          <p className="dash-empty-note">
-            {exerciseList.length === 0
-              ? 'No exercises yet. Add one below.'
-              : `No exercises match “${query.trim()}”.`}
-          </p>
+          exerciseList.length > 0 && (
+            <p className="dash-empty-note">
+              {`No exercises match “${query.trim()}”.`}
+            </p>
+          )
         )}
       </section>
 

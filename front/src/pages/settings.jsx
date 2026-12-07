@@ -1,10 +1,27 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/authContext'
+import { useWorkouts } from '../context/WorkoutsContext'
 import { useTheme } from '../context/themeContext'
 import { useLocalStorageState } from '../hooks/useLocalStorageState'
 import { parseApiResponse } from '../utils/apiRequest'
-import { Palette, Activity, User, Lock, ShieldAlert, CheckCircle2, AlertCircle, Eye, EyeOff } from 'lucide-react'
+import { EXERCISE_CATEGORIES } from '../utils/exerciseCategory'
+import {
+  Palette,
+  Activity,
+  User,
+  Lock,
+  ShieldAlert,
+  CheckCircle2,
+  AlertCircle,
+  Eye,
+  EyeOff,
+  Dumbbell,
+  Pencil,
+  Trash2,
+  Check,
+  X,
+} from 'lucide-react'
 import './settings.css'
 import PageBackground from '../components/PageBackground'
 
@@ -13,6 +30,7 @@ const GRAPH_SCROLL_SETTING_KEY = 'workout-tracker-graph-scroll-enabled'
 const TABS = [
   { id: 'appearance', label: 'Appearance', icon: Palette },
   { id: 'graph', label: 'Graph', icon: Activity },
+  { id: 'exercises', label: 'Exercise Editor', icon: Dumbbell },
   { id: 'account', label: 'Account', icon: User },
   { id: 'security', label: 'Security', icon: Lock },
   { id: 'danger', label: 'Danger Zone', icon: ShieldAlert, danger: true },
@@ -61,6 +79,7 @@ function PasswordField({
 function SettingsPage() {
   const navigate = useNavigate()
   const { user, session, setUser, handleLogout, authFetch } = useAuth()
+  const { notifyExerciseChange } = useWorkouts()
   const { themePreference, setThemePreference } = useTheme()
 
   // State for forms
@@ -87,8 +106,43 @@ function SettingsPage() {
     GRAPH_SCROLL_SETTING_KEY,
     () => window.matchMedia('(max-width: 640px)').matches
   )
+  const [exercises, setExercises] = useState([])
+  const [exercisesLoading, setExercisesLoading] = useState(false)
+  const [exercisesError, setExercisesError] = useState('')
+  const [editingExerciseId, setEditingExerciseId] = useState(null)
+  const [exerciseNameDraft, setExerciseNameDraft] = useState('')
+  const [exerciseCategoryDraft, setExerciseCategoryDraft] = useState('')
+  const [exerciseBusyId, setExerciseBusyId] = useState(null)
 
   const currentUsername = user?.user_metadata?.username || 'User'
+
+  useEffect(() => {
+    if (activeTab !== 'exercises' || !session?.access_token) return
+
+    let active = true
+    const loadExercises = async () => {
+      setExercisesLoading(true)
+      setExercisesError('')
+      try {
+        const response = await authFetch('/exercises', {
+          headers: { Authorization: `Bearer ${session.access_token}` },
+        })
+        const result = await parseApiResponse(response, 'Failed to load exercises')
+        if (active) {
+          setExercises(Array.isArray(result?.exercises) ? result.exercises : [])
+        }
+      } catch (err) {
+        if (active) setExercisesError(err.message)
+      } finally {
+        if (active) setExercisesLoading(false)
+      }
+    }
+
+    loadExercises()
+    return () => {
+      active = false
+    }
+  }, [activeTab, authFetch, session?.access_token])
 
   // Switching tabs clears any leftover success/error banner from the
   // previous tab so it can't show up somewhere it no longer applies.
@@ -96,6 +150,64 @@ function SettingsPage() {
     setActiveTab(tabId)
     setMessage('')
     setError('')
+  }
+
+  const handleSaveExercise = async (exercise) => {
+    const name = exerciseNameDraft.trim()
+    if (!name) {
+      setError('Exercise name cannot be empty.')
+      return
+    }
+
+    setExerciseBusyId(exercise.id)
+    setError('')
+    setMessage('')
+    try {
+      const response = await authFetch(`/exercises/${exercise.id}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${session.access_token}`,
+        },
+        body: JSON.stringify({ name, category: exerciseCategoryDraft }),
+      })
+      const result = await parseApiResponse(response, 'Failed to update exercise')
+      setExercises((previous) =>
+        previous.map((item) => item.id === exercise.id ? result.exercise : item)
+      )
+      setEditingExerciseId(null)
+      setMessage('Exercise updated.')
+      notifyExerciseChange()
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setExerciseBusyId(null)
+    }
+  }
+
+  const handleDeleteExercise = async (exercise) => {
+    if (!window.confirm(`Delete ${exercise.name} and all its workout logs? This cannot be undone.`)) {
+      return
+    }
+
+    setExerciseBusyId(exercise.id)
+    setError('')
+    setMessage('')
+    try {
+      const response = await authFetch(`/exercises/${exercise.id}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${session.access_token}` },
+      })
+      await parseApiResponse(response, 'Failed to delete exercise')
+      setExercises((previous) => previous.filter((item) => item.id !== exercise.id))
+      if (editingExerciseId === exercise.id) setEditingExerciseId(null)
+      setMessage('Exercise deleted.')
+      notifyExerciseChange()
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setExerciseBusyId(null)
+    }
   }
 
   const resetDeleteForm = () => {
@@ -357,6 +469,112 @@ function SettingsPage() {
                   <span className="toggle-thumb" />
                 </button>
               </div>
+            </section>
+          )}
+
+          {activeTab === 'exercises' && (
+            <section className="settings-section">
+              <h3>Exercise editor</h3>
+              <p className="exercise-editor-intro">
+                Manage your personal exercise list. Deleting an exercise also
+                permanently removes its workout logs.
+              </p>
+              {exercisesLoading ? (
+                <p className="exercise-editor-status" role="status">Loading exercises…</p>
+              ) : exercisesError ? (
+                <p className="error-message" role="alert">{exercisesError}</p>
+              ) : exercises.length === 0 ? (
+                <p className="exercise-editor-empty">
+                  You haven&apos;t added any exercises yet. Create one from the{' '}
+                  <Link to="/dashboard">dashboard</Link> to see it here.
+                </p>
+              ) : (
+                <ul className="exercise-editor-list">
+                  {exercises.map((exercise) => {
+                    const isEditing = editingExerciseId === exercise.id
+                    const isBusy = exerciseBusyId === exercise.id
+                    return (
+                      <li className="exercise-editor-item" key={exercise.id}>
+                        <div className="exercise-editor-details">
+                          {isEditing ? (
+                            <>
+                              <input
+                                aria-label={`Edit ${exercise.name}`}
+                                value={exerciseNameDraft}
+                                maxLength={80}
+                                onChange={(event) => setExerciseNameDraft(event.target.value)}
+                                disabled={isBusy}
+                              />
+                              <select
+                                aria-label={`Edit category for ${exercise.name}`}
+                                value={exerciseCategoryDraft}
+                                onChange={(event) => setExerciseCategoryDraft(event.target.value)}
+                                disabled={isBusy}
+                              >
+                                {Object.values(EXERCISE_CATEGORIES).map((category) => (
+                                  <option key={category} value={category}>{category}</option>
+                                ))}
+                              </select>
+                            </>
+                          ) : (
+                            <span className="exercise-editor-name">{exercise.name}</span>
+                          )}
+                          <span className="exercise-editor-category">{exercise.category}</span>
+                        </div>
+                        <div className="exercise-editor-actions">
+                          {isEditing ? (
+                            <>
+                              <button
+                                type="button"
+                                className="exercise-editor-btn"
+                                aria-label={`Save ${exercise.name}`}
+                                onClick={() => handleSaveExercise(exercise)}
+                                disabled={isBusy}
+                              >
+                                <Check size={17} aria-hidden="true" />
+                              </button>
+                              <button
+                                type="button"
+                                className="exercise-editor-btn"
+                                aria-label={`Cancel editing ${exercise.name}`}
+                                onClick={() => setEditingExerciseId(null)}
+                                disabled={isBusy}
+                              >
+                                <X size={17} aria-hidden="true" />
+                              </button>
+                            </>
+                          ) : (
+                            <>
+                              <button
+                                type="button"
+                                className="exercise-editor-btn"
+                                aria-label={`Edit ${exercise.name}`}
+                                onClick={() => {
+                                  setExerciseNameDraft(exercise.name)
+                                  setExerciseCategoryDraft(exercise.category)
+                                  setEditingExerciseId(exercise.id)
+                                }}
+                                disabled={isBusy}
+                              >
+                                <Pencil size={16} aria-hidden="true" />
+                              </button>
+                              <button
+                                type="button"
+                                className="exercise-editor-btn is-danger"
+                                aria-label={`Delete ${exercise.name}`}
+                                onClick={() => handleDeleteExercise(exercise)}
+                                disabled={isBusy}
+                              >
+                                <Trash2 size={16} aria-hidden="true" />
+                              </button>
+                            </>
+                          )}
+                        </div>
+                      </li>
+                    )
+                  })}
+                </ul>
+              )}
             </section>
           )}
 

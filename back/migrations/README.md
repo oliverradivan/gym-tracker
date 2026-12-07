@@ -31,19 +31,25 @@ The numbered sequence is:
 10. `0010_builtin_cardio_and_distances.sql` — seeds the shared Cardio exercise
     and restricts new cardio logs to the supported distance options. Existing
     logs are retained.
+11. `0011_user_owned_exercise_libraries.sql` — gives existing accounts their
+     own copies of shared exercises, remaps their workout history and favorites,
+     and removes shared presets. New accounts start with an empty exercise list.
+
+Exercise names are unique within each account. All exercises belong to one user
+and can be edited or deleted by that user. Deleting an exercise also deletes its
+associated workout logs and favorites; deleting the account removes its exercise
+library as well.
 
 After rebuilding a fresh project, verify the result against the live database:
 compare every table's columns and types, foreign keys and other constraints,
 indexes, and row-level security policies. Confirm that the result matches the
 intended live schema before using the project.
 
-`0003_restrict_exercise_reads.sql` replaces the open **"Anyone can view
-exercises"** policy with a read policy that allows signed-in users to see
-preset exercises and their own custom exercises. Presets have
-`exercises.created_by IS NULL`; a non-NULL `created_by` identifies the owning
-user. User-facing backend requests use the caller's JWT so these policies are
-enforced; administrative account operations and exercise writes use the service
-role client.
+`0003_restrict_exercise_reads.sql` initially allowed signed-in users to see
+preset exercises and their own custom exercises. Migration 0011 converts those
+presets into per-user rows and restricts reads to the owner. User-facing backend
+requests use the caller's JWT so these policies are enforced; administrative
+account operations and exercise writes use the service role client.
 
 The `old/` directory contains superseded, guessed migration files kept for
 historical reference only. Do not apply them.

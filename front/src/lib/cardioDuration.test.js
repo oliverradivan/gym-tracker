@@ -12,8 +12,8 @@ describe('getValidCardioDuration', () => {
   })
 
   describe('getValidCardioDistanceKm', () => {
-    it('accepts a positive decimal distance', () => {
-      expect(getValidCardioDistanceKm('5.25')).toBe(5.25)
+    it('accepts one of the supported cardio distances', () => {
+      expect(getValidCardioDistanceKm('5')).toBe(5)
     })
 
     it.each(['', '0', '-1', 'abc', 'Infinity'])(
