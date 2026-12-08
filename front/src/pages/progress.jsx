@@ -7,6 +7,7 @@ import {
   getPaceSecondsPerKm,
 } from '../lib/progressSummary'
 import { CARDIO_DISTANCES_KM } from '../lib/cardioDuration'
+import { getCachedExercises } from '../lib/exerciseCache'
 import CardioDistancePicker from '../components/CardioDistancePicker'
 import {
   EXERCISE_CATEGORIES,
@@ -104,7 +105,7 @@ function ProgressLoadingSkeleton({ category, exerciseName }) {
 }
 
 function ProgressPage() {
-  const { session, authFetch } = useAuth()
+  const { user, session, authFetch } = useAuth()
   // `version` bumps whenever a workout is logged or deleted anywhere in the app.
   const { version, exerciseVersion } = useWorkouts()
   const { exerciseId } = useParams()
@@ -125,6 +126,7 @@ function ProgressPage() {
   const loadedExerciseRef = useRef('')
   const [chartScrollPosition, setChartScrollPosition] = useState(0)
   const [chartScrollMax, setChartScrollMax] = useState(0)
+  const parallelProgressRef = useRef(null)
 
   useClickOutside(selectRef, () => setSelectOpen(false))
 
@@ -144,18 +146,56 @@ function ProgressPage() {
   useEffect(() => {
     let cancelled = false
     const loadExercises = async () => {
-      if (!session) return
+      if (!session || !user?.id) return
       try {
         setLoading(true)
-        const response = await authFetch('/exercises')
-        if (!response.ok) throw new Error('Unable to load exercises.')
-        const result = await response.json()
-        const items = Array.isArray(result?.exercises) ? result.exercises : []
+        parallelProgressRef.current = null
+        const progressPromise = exerciseId
+          ? authFetch(`/workout-logs/progress?exercise_id=${exerciseId}`)
+            .then(async (response) => {
+              if (!response.ok) {
+                throw new Error('Unable to load progress.')
+              }
+              return { progress: await response.json() }
+            })
+            .catch((error) => ({ error }))
+          : null
+        if (progressPromise) {
+          parallelProgressRef.current = {
+            exerciseId,
+            session,
+            version,
+            promise: progressPromise,
+          }
+          setLoading(true)
+        }
+
+        const items = await getCachedExercises(user.id, async () => {
+          const response = await authFetch('/exercises')
+          if (!response.ok) throw new Error('Unable to load exercises.')
+          const result = await response.json()
+          return Array.isArray(result?.exercises) ? result.exercises : []
+        })
         if (cancelled) return
         setExercises(items)
         const urlExercise = items.find((item) => String(item.id) === exerciseId)
         if (urlExercise) {
           setSelectedExerciseId(urlExercise.id)
+          if (progressPromise) {
+            const progressResult = await progressPromise
+            if (cancelled) return
+            if (progressResult.error) {
+              console.error(progressResult.error)
+              setProgress([])
+            } else {
+              loadedExerciseRef.current = urlExercise.id
+              setProgress(
+                Array.isArray(progressResult.progress?.progress)
+                  ? progressResult.progress.progress
+                  : []
+              )
+            }
+          }
         } else {
           setSelectedExerciseId('')
           setProgress([])
@@ -168,7 +208,7 @@ function ProgressPage() {
     }
     loadExercises()
     return () => { cancelled = true }
-  }, [exerciseId, session, authFetch, exerciseVersion])
+  }, [exerciseId, session, authFetch, exerciseVersion, user?.id, version])
 
   // Load progress for the selected exercise.
   useEffect(() => {
@@ -177,7 +217,22 @@ function ProgressPage() {
       if (!session || !selectedExerciseId) {
         loadedExerciseRef.current = ''
         setProgress([])
-        setLoading(false)
+        const parallelRequest = parallelProgressRef.current
+        if (
+          !parallelRequest ||
+          parallelRequest.exerciseId !== exerciseId ||
+          parallelRequest.session !== session
+        ) {
+          setLoading(false)
+        }
+        return
+      }
+      const parallelRequest = parallelProgressRef.current
+      if (
+        parallelRequest?.exerciseId === selectedExerciseId &&
+        parallelRequest.session === session &&
+        parallelRequest.version === version
+      ) {
         return
       }
       try {
@@ -198,7 +253,7 @@ function ProgressPage() {
     }
     loadProgress()
     return () => { cancelled = true }
-  }, [selectedExerciseId, session, authFetch, version])
+  }, [exerciseId, selectedExerciseId, session, authFetch, version])
 
   const selectedExercise = exercises.find((exercise) => exercise.id === selectedExerciseId)
   const category = getExerciseCategory(selectedExercise)
@@ -222,13 +277,16 @@ function ProgressPage() {
     }
     return options
   }, [progress])
-  const displayedProgress = category === EXERCISE_CATEGORIES.CARDIO
-    ? progress.filter((point) =>
-      selectedDistanceKm === null
-        ? point.distance_km == null
-        : Number(point.distance_km) === selectedDistanceKm
-    )
-    : progress
+  const displayedProgress = useMemo(
+    () => category === EXERCISE_CATEGORIES.CARDIO
+      ? progress.filter((point) =>
+        selectedDistanceKm === null
+          ? point.distance_km == null
+          : Number(point.distance_km) === selectedDistanceKm
+      )
+      : progress,
+    [category, progress, selectedDistanceKm]
+  )
 
   // Sort dropdown options by category.
   const sortedExercises = useMemo(

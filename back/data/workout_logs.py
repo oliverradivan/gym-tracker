@@ -1,10 +1,30 @@
+from types import SimpleNamespace
+
 from supabase import Client
 
 from ..exception_handlers import execute_query
 
+_PAGE_SIZE = 1000
+
 
 def _user_logs_query(client: Client, user_id: str, columns: str):
     return client.table("workout_logs").select(columns).eq("user_id", user_id)
+
+
+def _execute_all_pages(query, operation: str):
+    rows = []
+    offset = 0
+    while True:
+        result = execute_query(
+            query.range(offset, offset + _PAGE_SIZE - 1),
+            operation,
+        )
+        page = result.data or []
+        rows.extend(page)
+        if not page:
+            break
+        offset += len(page)
+    return SimpleNamespace(data=rows)
 
 
 def get_next_set_number(
@@ -39,7 +59,7 @@ def list_user_workout_logs(
     query = _user_logs_query(client, user_id, "*, exercises(name, category)")
     if exercise_id:
         query = query.eq("exercise_id", exercise_id)
-    return execute_query(
+    return _execute_all_pages(
         query.order("log_date", desc=True).order("created_at", desc=True),
         "Failed to load workout logs",
     )
@@ -56,7 +76,7 @@ def delete_user_workout_log(client: Client, user_id: str, log_id: str):
 
 
 def list_user_session_logs(client: Client, user_id: str):
-    return execute_query(
+    return _execute_all_pages(
         _user_logs_query(
             client,
             user_id,
@@ -67,7 +87,7 @@ def list_user_session_logs(client: Client, user_id: str):
 
 
 def list_user_dashboard_logs(client: Client, user_id: str):
-    return execute_query(
+    return _execute_all_pages(
         _user_logs_query(
             client,
             user_id,
@@ -79,12 +99,19 @@ def list_user_dashboard_logs(client: Client, user_id: str):
     )
 
 
+def get_user_dashboard_summary(client: Client):
+    return execute_query(
+        client.rpc("get_workout_dashboard_summary", {}),
+        "Failed to load dashboard workouts",
+    )
+
+
 def list_user_exercise_progress(
     client: Client,
     user_id: str,
     exercise_id: str,
 ):
-    return execute_query(
+    return _execute_all_pages(
         _user_logs_query(
             client,
             user_id,

@@ -1,5 +1,6 @@
 /* eslint-disable react-refresh/only-export-components */
 import { createContext, useContext, useMemo, useState, useEffect, useRef } from 'react'
+import { clearExerciseCache } from '../lib/exerciseCache'
 
 const AuthContext = createContext(null)
 const API_URL = import.meta.env.VITE_API_URL || '/api'
@@ -51,6 +52,15 @@ export function AuthProvider({ children }) {
   // Coalesces concurrent refresh attempts (e.g. two components fetching
   // at once right as the token expires) into a single network call.
   const refreshInFlightRef = useRef(null)
+  const previousUserIdRef = useRef(user?.id ?? null)
+
+  useEffect(() => {
+    const userId = user?.id ?? null
+    if (previousUserIdRef.current !== userId) {
+      clearExerciseCache()
+      previousUserIdRef.current = userId
+    }
+  }, [user?.id])
 
   useEffect(() => {
     if (user || session) {
@@ -101,6 +111,7 @@ export function AuthProvider({ children }) {
         return { success: true }
       }
 
+      clearExerciseCache()
       sessionRef.current = result.session
       setUser(result.user)
       setSession(result.session)
@@ -117,6 +128,7 @@ export function AuthProvider({ children }) {
   }
 
   const handleLogout = () => {
+    clearExerciseCache()
     sessionRef.current = null
     setUser(null)
     setSession(null)

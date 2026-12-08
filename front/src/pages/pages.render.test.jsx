@@ -148,12 +148,14 @@ describe('page render smoke tests', () => {
       <MemoryRouter initialEntries={['/dashboard']}>
         <Link to="/history">Open history</Link>
         <Link to="/dashboard">Back to dashboard</Link>
+        <Link to="/settings" state={{ activeTab: 'exercises' }}>Open settings</Link>
         <SwipeDeck />
       </MemoryRouter>,
     )
 
+    fireEvent.click(screen.getByRole('link', { name: 'Open settings' }))
     fireEvent.click(await screen.findByRole('button', { name: 'Category' }))
-    fireEvent.mouseDown(screen.getByText('Pull'))
+    fireEvent.click(await screen.findByRole('option', { name: 'Pull' }))
     const exerciseNameInput = await screen.findByPlaceholderText('Exercise name')
     expect(screen.queryByRole('heading', { name: 'Workout history' })).toBeNull()
     fireEvent.change(exerciseNameInput, { target: { value: 'Saved draft' } })

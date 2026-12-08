@@ -11,6 +11,7 @@ import { useEffect, useState } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { AuthProvider, useAuth } from './authContext'
 import { WorkoutsProvider, useWorkouts } from './WorkoutsContext'
+import { getCachedExercises, clearExerciseCache } from '../lib/exerciseCache'
  
 const AUTH_STORAGE_KEY = 'workout-tracker-auth'
 const user = { id: 'user-1', user_metadata: { username: 'tester' } }
@@ -54,16 +55,19 @@ function ExerciseListMutator({ updateLibrary }) {
  
 function ExerciseListSubscriber() {
   const { exerciseVersion } = useWorkouts()
+  const { user } = useAuth()
   const [exercises, setExercises] = useState([])
   useEffect(() => {
     let current = true
-    fetch('/api/exercises')
-      .then((response) => response.json())
-      .then((data) => {
-        if (current) setExercises(data.exercises || [])
-      })
+    getCachedExercises(user.id, async () => {
+      const response = await fetch('/api/exercises')
+      const data = await response.json()
+      return data.exercises || []
+    }).then((items) => {
+      if (current) setExercises(items)
+    })
     return () => { current = false }
-  }, [exerciseVersion])
+  }, [exerciseVersion, user.id])
   return <ul>{exercises.map((exercise) => <li key={exercise.id}>{exercise.name}</li>)}</ul>
 }
  
@@ -71,6 +75,7 @@ afterEach(() => {
   cleanup()
   localStorage.clear()
   vi.unstubAllGlobals()
+  clearExerciseCache()
 })
  
 describe('shared workout data', () => {

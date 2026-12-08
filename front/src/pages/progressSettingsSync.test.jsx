@@ -1,6 +1,22 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { clearExerciseCache } from '../lib/exerciseCache'
+
+const progressSummarySpies = vi.hoisted(() => ({
+  getBestPacePoint: vi.fn(),
+}))
+
+vi.mock('../lib/progressSummary', async (importOriginal) => {
+  const actual = await importOriginal()
+  return {
+    ...actual,
+    getBestPacePoint: (...args) => {
+      progressSummarySpies.getBestPacePoint(...args)
+      return actual.getBestPacePoint(...args)
+    },
+  }
+})
 
 const defaultAuthFetch = async (path) => {
   if (path === '/exercises') {
@@ -26,7 +42,7 @@ const session = { access_token: 'test-token' }
 
 vi.mock('../context/authContext', () => ({
   useAuth: () => ({
-    user: { user_metadata: { username: 'tester' } },
+    user: { id: 'user-1', user_metadata: { username: 'tester' } },
     session,
     authFetch,
     setUser: vi.fn(),
@@ -73,9 +89,159 @@ afterEach(() => {
   localStorage.clear()
   authFetch.mockReset()
   authFetch.mockImplementation(defaultAuthFetch)
+  progressSummarySpies.getBestPacePoint.mockClear()
+  clearExerciseCache()
 })
 
 describe('progress and settings preference synchronization', () => {
+  it('starts URL-selected progress and exercise-list requests together', async () => {
+    let resolveExercises
+    authFetch.mockImplementation((path) => {
+      if (path === '/exercises') {
+        return new Promise((resolve) => {
+          resolveExercises = resolve
+        })
+      }
+
+      if (path === '/workout-logs/progress?exercise_id=bench') {
+        return Promise.resolve({
+          ok: true,
+          json: async () => ({
+            progress: [{ date: '2025-01-01', volume: 100, weight: 100, reps: 5 }],
+          }),
+        })
+      }
+
+      throw new Error(`Unexpected request: ${path}`)
+    })
+
+    Object.defineProperty(window, 'matchMedia', {
+      configurable: true,
+      value: vi.fn().mockImplementation((media) => ({
+        matches: false,
+        media,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      })),
+    })
+
+    render(
+      <MemoryRouter initialEntries={['/progress/bench']}>
+        <Routes>
+          <Route path="/progress/:exerciseId" element={<ProgressPage />} />
+        </Routes>
+      </MemoryRouter>
+    )
+
+    await waitFor(() => {
+      expect(authFetch).toHaveBeenCalledWith('/exercises')
+      expect(authFetch).toHaveBeenCalledWith(
+        '/workout-logs/progress?exercise_id=bench'
+      )
+    })
+    resolveExercises({
+      ok: true,
+      json: async () => ({
+        exercises: [{ id: 'bench', name: 'Bench Press', category: 'Push' }],
+      }),
+    })
+
+    expect(await screen.findByTestId('progress-chart-panel')).toBeTruthy()
+    expect(
+      authFetch.mock.calls.filter(([path]) =>
+        path.startsWith('/workout-logs/progress')
+      )
+    ).toHaveLength(1)
+  })
+
+  it('does not expose failed progress requests for an invalid URL exercise', async () => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
+    authFetch.mockImplementation(async (path) => {
+      if (path === '/exercises') {
+        return { ok: true, json: async () => ({ exercises: [] }) }
+      }
+      return { ok: false, json: async () => ({ detail: 'Exercise not found.' }) }
+    })
+
+    Object.defineProperty(window, 'matchMedia', {
+      configurable: true,
+      value: vi.fn().mockImplementation((media) => ({
+        matches: false,
+        media,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      })),
+    })
+
+    render(
+      <MemoryRouter initialEntries={['/progress/missing']}>
+        <Routes>
+          <Route path="/progress/:exerciseId" element={<ProgressPage />} />
+        </Routes>
+      </MemoryRouter>
+    )
+
+    expect(
+      await screen.findByText('Choose an exercise to see your trend.')
+    ).toBeTruthy()
+    expect(consoleError).not.toHaveBeenCalled()
+    expect(
+      authFetch.mock.calls.filter(([path]) =>
+        path.startsWith('/workout-logs/progress')
+      )
+    ).toHaveLength(1)
+  })
+
+  it('reuses the filtered cardio series across unrelated renders', async () => {
+    authFetch.mockImplementation(async (path) => {
+      if (path === '/exercises') {
+        return {
+          ok: true,
+          json: async () => ({
+            exercises: [{ id: 'run', name: 'Run', category: 'Cardio' }],
+          }),
+        }
+      }
+      return {
+        ok: true,
+        json: async () => ({
+          progress: [
+            { date: '2025-01-01', duration_seconds: 1500, distance_km: 1 },
+          ],
+        }),
+      }
+    })
+
+    Object.defineProperty(window, 'matchMedia', {
+      configurable: true,
+      value: vi.fn().mockImplementation((media) => ({
+        matches: false,
+        media,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      })),
+    })
+
+    render(
+      <MemoryRouter initialEntries={['/progress/run']}>
+        <Routes>
+          <Route path="/progress/:exerciseId" element={<ProgressPage />} />
+        </Routes>
+      </MemoryRouter>
+    )
+
+    await screen.findByTestId('progress-chart-panel')
+    const cardioCalls = () =>
+      progressSummarySpies.getBestPacePoint.mock.calls.filter(
+        ([, isCardio]) => isCardio
+      ).length
+    const initialCalls = cardioCalls()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Exercise' }))
+
+    expect(cardioCalls()).toBe(initialCalls)
+  })
+
   it('shows a progress skeleton while the selected exercise is loading', async () => {
     let resolveProgress
     authFetch.mockImplementation(async (path) => {

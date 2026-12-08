@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom'
 import { useAuth } from '../context/authContext'
 import { useWorkouts } from '../context/WorkoutsContext'
 import { toLocalDateKey } from '../lib/dashboardCalendar'
+import { getCachedExercises } from '../lib/exerciseCache'
 import { sortExercisesByCategory } from '../utils/exerciseSorting'
 import { useDashboardCalendar } from '../hooks/useDashboardCalendar'
 import DashboardCalendarSection from './components/DashboardCalendarSection'
@@ -56,37 +57,40 @@ function DashboardPage() {
     'Athlete'
 
   useEffect(() => {
-    if (!location.pathname.startsWith('/dashboard') || !session?.access_token) {
+    if (
+      !location.pathname.startsWith('/dashboard') ||
+      !session?.access_token ||
+      !user?.id
+    ) {
       return
     }
 
     let active = true
     const loadExercises = async () => {
       try {
-        const response = await authFetchRef.current('/exercises', {
-          headers: {
-            Authorization: `Bearer ${session.access_token}`,
-          },
-        })
-
-        if (response.ok) {
+        const items = await getCachedExercises(user.id, async () => {
+          const response = await authFetchRef.current('/exercises', {
+            headers: {
+              Authorization: `Bearer ${session.access_token}`,
+            },
+          })
+          if (!response.ok) throw new Error('Failed to load exercises.')
           const result = await response.json()
-          if (active) {
-            setExerciseData({
-              userId: user?.id,
-              items: Array.isArray(result?.exercises) ? result.exercises : [],
-              loaded: true,
-              error: '',
-            })
-          }
-        } else {
-          throw new Error('Failed to load exercises.')
+          return Array.isArray(result?.exercises) ? result.exercises : []
+        })
+        if (active) {
+          setExerciseData({
+            userId: user.id,
+            items,
+            loaded: true,
+            error: '',
+          })
         }
       } catch (error) {
         console.error('Failed to load exercises:', error)
         if (active) {
           setExerciseData({
-            userId: user?.id,
+            userId: user.id,
             items: [],
             loaded: true,
             error: 'Unable to load exercises.',

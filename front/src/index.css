@@ -214,12 +214,12 @@
 
   --success: #f5f5f7;
 
-  /* Softer, brighter category accents tuned for layered slate surfaces */
-  --exercise-category-push: #f08b96;
-  --exercise-category-pull: #91b9ee;
-  --exercise-category-leg: #e8bf73;
-  --exercise-category-cardio: #7fd0a0;
-  --exercise-category-other: #a9b6ca;
+  /* Vivid category accents tuned for layered slate surfaces */
+  --exercise-category-push: #ff6b78;
+  --exercise-category-pull: #67b4ff;
+  --exercise-category-leg: #ffc857;
+  --exercise-category-cardio: #47d987;
+  --exercise-category-other: #b49aff;
 
   /* -------------------------------------------------------
      Settings

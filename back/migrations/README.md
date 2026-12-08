@@ -38,6 +38,8 @@ The numbered sequence is:
     exercise for each account.
 13. `0013_remove_exercise_favorites.sql` — drops the removed exercise
     favorites table and its row-level security policies.
+14. `0014_dashboard_summary.sql` — computes the compact dashboard summary in
+    PostgreSQL.
 
 Exercise names are unique within each account. All exercises belong to one user
 and can be edited or deleted by that user. Deleting an exercise also deletes its

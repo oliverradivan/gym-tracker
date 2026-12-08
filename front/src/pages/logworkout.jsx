@@ -13,6 +13,7 @@ import {
 } from '../lib/cardioDuration'
 import { sortExercisesByCategory } from '../utils/exerciseSorting'
 import { formatPace } from '../lib/progressSummary'
+import { getCachedExercises } from '../lib/exerciseCache'
 import CardioDistancePicker from '../components/CardioDistancePicker'
 import { useClickOutside } from '../hooks/useClickOutside'
 import LoadingSpinner from '@/components/LoadingSpinner'
@@ -55,7 +56,7 @@ function LogWorkoutPage() {
   const dateInputRef = useRef(null)
   const selectRef = useRef(null)
   const navigate = useNavigate()
-  const { session, authFetch, setMessage: setGlobalMessage } = useAuth()
+  const { user, session, authFetch, setMessage: setGlobalMessage } = useAuth()
   const { addLog, exerciseVersion } = useWorkouts()
   const authFetchRef = useRef(authFetch)
 
@@ -86,27 +87,34 @@ function LogWorkoutPage() {
   }, [savePhase])
 
   useEffect(() => {
+    let active = true
     const loadExercises = async () => {
       if (!location.pathname.startsWith('/logworkout')) return
-      if (!session?.access_token) return
+      if (!session?.access_token || !user?.id) return
 
       try {
-        const response = await authFetchRef.current('/exercises', {
-          headers: { Authorization: `Bearer ${session.access_token}` },
+        const items = await getCachedExercises(user.id, async () => {
+          const response = await authFetchRef.current('/exercises', {
+            headers: { Authorization: `Bearer ${session.access_token}` },
+          })
+          if (!response.ok) return null
+          const result = await response.json()
+          return Array.isArray(result?.exercises) ? result.exercises : []
         })
-
-        if (!response.ok) return
-
-        const result = await response.json()
-        setExerciseOptions(Array.isArray(result?.exercises) ? result.exercises : [])
+        if (active && items !== null) setExerciseOptions(items)
       } catch (error) {
-        setMessage('Failed to load exercises. Please try again.')
-        console.error('Failed to load exercises', error)
+        if (active) {
+          setMessage('Failed to load exercises. Please try again.')
+          console.error('Failed to load exercises', error)
+        }
       }
     }
 
     loadExercises()
-  }, [session, exerciseVersion, location.pathname])
+    return () => {
+      active = false
+    }
+  }, [session, exerciseVersion, location.pathname, user?.id])
 
   if (
     location.key !== lastAppliedLocationKey &&

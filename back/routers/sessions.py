@@ -198,9 +198,14 @@ def get_workout_sessions(
 def get_workout_dashboard(
     user_context: UserContext = Depends(get_current_user_context),
 ):
-    client, user = user_context
-    result = workout_logs.list_user_dashboard_logs(client, user.id)
-    return build_dashboard_summary(result.data or [])
+    client, _ = user_context
+    result = workout_logs.get_user_dashboard_summary(client)
+    if not isinstance(result.data, dict):
+        raise HTTPException(
+            status_code=500,
+            detail="Failed to load dashboard workouts: unexpected database response.",
+        )
+    return result.data
 
 
 @router.get("/workout-logs/progress")

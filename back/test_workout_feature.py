@@ -109,17 +109,15 @@ def test_workout_dashboard_endpoint_returns_compact_summary(monkeypatch):
     database = SimpleNamespace()
     monkeypatch.setattr(
         sessions.workout_logs,
-        "list_user_dashboard_logs",
-        lambda client, user_id: SimpleNamespace(data=[
-            {
-                "id": "set-1",
-                "exercise_id": "ex-1",
-                "log_date": "2026-01-03",
-                "weight": 40,
-                "reps": 5,
-                "exercises": {"name": "Press", "category": "Push"},
-            },
-        ]),
+        "get_user_dashboard_summary",
+        lambda client: SimpleNamespace(data={
+            "sessions": [{
+                "date": "2026-01-03",
+                "total_volume": 200,
+                "category": "Push",
+            }],
+            "total_days_exercised": 1,
+        }),
     )
     monkeypatch.setitem(
         app.dependency_overrides,
@@ -131,9 +129,11 @@ def test_workout_dashboard_endpoint_returns_compact_summary(monkeypatch):
 
     assert response.status_code == 200
     assert response.json() == {
-        "sessions": [
-            {"date": "2026-01-03", "total_volume": 200, "category": "Push"},
-        ],
+        "sessions": [{
+            "date": "2026-01-03",
+            "total_volume": 200,
+            "category": "Push",
+        }],
         "total_days_exercised": 1,
     }
 
@@ -558,6 +558,9 @@ def test_workout_sessions_select_category_and_return_normalized_exercise_categor
     class FakeTable:
         selected = None
 
+        def __init__(self):
+            self.offset = 0
+
         def select(self, columns):
             self.selected = columns
             return self
@@ -568,8 +571,12 @@ def test_workout_sessions_select_category_and_return_normalized_exercise_categor
         def order(self, *_args, **_kwargs):
             return self
 
+        def range(self, start, _end):
+            self.offset = start
+            return self
+
         def execute(self):
-            return SimpleNamespace(data=[{
+            rows = [{
                 "id": "log-1",
                 "exercise_id": "exercise-1",
                 "log_date": "2026-10-06",
@@ -577,7 +584,8 @@ def test_workout_sessions_select_category_and_return_normalized_exercise_categor
                 "reps": 8,
                 "duration_seconds": None,
                 "exercises": {"name": "Bench Press", "category": "push"},
-            }])
+            }]
+            return SimpleNamespace(data=rows[self.offset : self.offset + 1])
 
     table = FakeTable()
 

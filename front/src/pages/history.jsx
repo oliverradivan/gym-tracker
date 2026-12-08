@@ -7,7 +7,6 @@ import {
 } from '../utils/exerciseCategory'
 import { formatDuration } from '../utils/duration'
 import { formatPace, getPaceSecondsPerKm } from '../lib/progressSummary'
-import LoadingSpinner from '@/components/LoadingSpinner'
 import './history.css'
 import PageBackground from '../components/PageBackground'
 
@@ -372,9 +371,14 @@ function HistoryPage() {
 
                             <div
                               className="delete-spinner"
+                              role="status"
+                              aria-label="Deleting workout"
                               aria-hidden={!isDeleting}
                             >
-                              <LoadingSpinner size={20} />
+                              <span
+                                className="delete-spinner-wheel"
+                                aria-hidden="true"
+                              />
                             </div>
                           </div>
                         </li>

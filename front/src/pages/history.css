@@ -41,6 +41,7 @@
 
   /* Colour: states */
   --h-danger: var(--destructive);
+  --h-delete-spinner: var(--h-danger);
   --h-success: #15803d;
   --h-focus: #3274ee;
 
@@ -70,6 +71,8 @@
 }
 
 .dark .history-page {
+  --h-danger: var(--exercise-category-push);
+  --h-delete-spinner: var(--exercise-category-push);
   --h-success: #4ade80;
   --h-focus: #5b8ff5;
 
@@ -649,9 +652,12 @@
 }
 
 .history-entry.is-deleting {
-  opacity: 0.55;
-
   pointer-events: none;
+}
+
+.history-entry.is-deleting .entry-main,
+.history-entry.is-deleting .entry-volume {
+  opacity: 0.55;
 }
 
 .entry-main {
@@ -787,15 +793,23 @@
   position: absolute;
   inset: 0;
 
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  place-items: center;
 
   opacity: 0;
 
   pointer-events: none;
 
   transition: opacity 0.2s ease;
+}
+
+.delete-spinner-wheel {
+  display: block;
+  width: 26px;
+  height: 26px;
+  background-color: var(--h-delete-spinner);
+  -webkit-mask: url('/loading.webp') center / contain no-repeat;
+  mask: url('/loading.webp') center / contain no-repeat;
 }
 
 .delete-action.is-deleting .delete-workout-btn {

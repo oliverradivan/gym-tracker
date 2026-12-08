@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
+import { clearExerciseCache } from '../lib/exerciseCache'
 
 const mocks = vi.hoisted(() => ({
   authFetch: vi.fn(),
@@ -33,6 +34,7 @@ afterEach(() => {
   vi.restoreAllMocks()
   mocks.authFetch.mockReset()
   mocks.notifyExerciseChange.mockReset()
+  clearExerciseCache()
 })
 
 beforeEach(() => {
@@ -51,7 +53,7 @@ beforeEach(() => {
 })
 
 describe('dashboard exercise viewing', () => {
-  it('links to the editor and explains cardio when there are no custom exercises', async () => {
+  it('links to the editor when there are no custom exercises', async () => {
     mocks.authFetch.mockResolvedValue({
       ok: true,
       json: async () => ({ exercises: [] }),
@@ -68,10 +70,10 @@ describe('dashboard exercise viewing', () => {
     ).toBeTruthy()
     expect(screen.getByRole('link', { name: 'Exercise Editor' }).getAttribute('href'))
       .toBe('/settings')
-    expect(screen.getByText(/duration and distance instead of weight and reps/i)).toBeTruthy()
+    expect(screen.getByText(/you currently have no exercises/i)).toBeTruthy()
   })
 
-  it('hides built-in Cardio from the exercise list and keeps the setup paragraph visible', async () => {
+  it('hides built-in Cardio and keeps the empty state visible', async () => {
     mocks.authFetch.mockResolvedValue({
       ok: true,
       json: async () => ({
@@ -87,7 +89,7 @@ describe('dashboard exercise viewing', () => {
 
     expect(await screen.findByText(/add exercises in the/i)).toBeTruthy()
     expect(screen.queryByRole('link', { name: 'Cardio' })).toBeNull()
-    expect(screen.getByText(/cardio is built in/i)).toBeTruthy()
+    expect(screen.getByText(/you currently have no exercises/i)).toBeTruthy()
   })
 
   it('shows exercises without star, delete, or create controls', async () => {

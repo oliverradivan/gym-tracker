@@ -1,6 +1,7 @@
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { AuthProvider, useAuth } from './authContext'
+import { clearExerciseCache, getCachedExercises } from '../lib/exerciseCache'
 
 const AUTH_STORAGE_KEY = 'workout-tracker-auth'
 const user = { id: 'user-1', user_metadata: { username: 'tester' } }
@@ -19,9 +20,67 @@ afterEach(() => {
   localStorage.clear()
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
+  clearExerciseCache()
 })
 
 describe('authFetch session recovery', () => {
+  it('clears cached exercise lists on login, logout, and account switches', async () => {
+    const firstAccountLoader = vi.fn(async () => [{ id: 'old' }])
+    await getCachedExercises('user-1', firstAccountLoader)
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        new Response(JSON.stringify({
+          user: { id: 'user-2', user_metadata: { username: 'other' } },
+          session: { access_token: 'other-token' },
+        }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        })
+      )
+    )
+
+    const { result } = renderHook(() => useAuth(), {
+      wrapper: AuthProvider,
+    })
+    await act(async () => {
+      await result.current.handleAuth(
+        { username: 'other', password: 'long-password' },
+        'login'
+      )
+    })
+
+    const reloadedAccountList = [{ id: 'fresh' }]
+    await expect(getCachedExercises('user-1', async () => reloadedAccountList))
+      .resolves.toBe(reloadedAccountList)
+    expect(firstAccountLoader).toHaveBeenCalledOnce()
+
+    await getCachedExercises('user-2', async () => [{ id: 'second-account' }])
+    act(() => result.current.handleLogout())
+
+    const afterLogoutList = [{ id: 'after-logout' }]
+    await expect(getCachedExercises('user-2', async () => afterLogoutList))
+      .resolves.toBe(afterLogoutList)
+  })
+
+  it('clears cached exercise lists when the current user changes', async () => {
+    await getCachedExercises('user-1', async () => [{ id: 'old' }])
+
+    const { result } = renderHook(() => useAuth(), {
+      wrapper: AuthProvider,
+    })
+    act(() => result.current.setUser({ id: 'user-2' }))
+
+    await waitFor(() => {
+      expect(result.current.user?.id).toBe('user-2')
+    })
+
+    const freshList = [{ id: 'fresh' }]
+    await expect(getCachedExercises('user-1', async () => freshList))
+      .resolves.toBe(freshList)
+  })
+
   it('marks successful registration messages as success notices', async () => {
     vi.stubGlobal(
       'fetch',

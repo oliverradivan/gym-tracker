@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
+import { clearExerciseCache } from '../lib/exerciseCache'
 
 const mocks = vi.hoisted(() => ({
   authFetch: vi.fn(),
@@ -9,6 +10,7 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('../context/authContext', () => ({
   useAuth: () => ({
+    user: { id: 'user-1' },
     session: { access_token: 'test-token' },
     authFetch: mocks.authFetch,
     setMessage: vi.fn(),
@@ -34,6 +36,7 @@ afterEach(() => {
   vi.restoreAllMocks()
   mocks.authFetch.mockReset()
   mocks.addLog.mockReset()
+  clearExerciseCache()
 })
 
 describe('log workout presets', () => {

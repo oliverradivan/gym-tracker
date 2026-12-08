@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/authContext'
 import { useWorkouts } from '../context/WorkoutsContext'
 import { useTheme } from '../context/themeContext'
 import { useLocalStorageState } from '../hooks/useLocalStorageState'
 import { parseApiResponse } from '../utils/apiRequest'
+import { getCachedExercises } from '../lib/exerciseCache'
 import {
   EXERCISE_CATEGORIES,
   getExerciseCategory,
@@ -270,25 +271,34 @@ function SettingsPage() {
   const [exerciseCreating, setExerciseCreating] = useState(false)
 
   const currentUsername = user?.user_metadata?.username || 'User'
-  const visibleExercises = exercises.filter(
-    (exercise) => !isDefaultCardioExercise(exercise)
+  const visibleExercises = useMemo(
+    () => exercises.filter(
+      (exercise) => !isDefaultCardioExercise(exercise)
+    ),
+    [exercises]
   )
-  const sortedExercises = sortExercisesByCategory(visibleExercises)
+  const sortedExercises = useMemo(
+    () => sortExercisesByCategory(visibleExercises),
+    [visibleExercises]
+  )
 
   useEffect(() => {
-    if (activeTab !== 'exercises' || !session?.access_token) return
+    if (activeTab !== 'exercises' || !session?.access_token || !user?.id) return
 
     let active = true
     const loadExercises = async () => {
       setExercisesLoading(true)
       setExercisesError('')
       try {
-        const response = await authFetch('/exercises', {
-          headers: { Authorization: `Bearer ${session.access_token}` },
+        const items = await getCachedExercises(user.id, async () => {
+          const response = await authFetch('/exercises', {
+            headers: { Authorization: `Bearer ${session.access_token}` },
+          })
+          const result = await parseApiResponse(response, 'Failed to load exercises')
+          return Array.isArray(result?.exercises) ? result.exercises : []
         })
-        const result = await parseApiResponse(response, 'Failed to load exercises')
         if (active) {
-          setExercises(Array.isArray(result?.exercises) ? result.exercises : [])
+          setExercises(items)
         }
       } catch (err) {
         if (active) setExercisesError(err.message)
@@ -301,7 +311,7 @@ function SettingsPage() {
     return () => {
       active = false
     }
-  }, [activeTab, authFetch, session?.access_token])
+  }, [activeTab, authFetch, session?.access_token, user?.id])
 
   // Switching tabs clears any leftover success/error banner from the
   // previous tab so it can't show up somewhere it no longer applies.

@@ -1,6 +1,7 @@
 /* eslint-disable react-refresh/only-export-components */
 import { createContext, useContext, useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import { useAuth } from './authContext'
+import { invalidateExerciseCache } from '../lib/exerciseCache'
 
 const WorkoutsContext = createContext(null)
 
@@ -80,8 +81,9 @@ export function WorkoutsProvider({ children }) {
   }, [refreshSessions, sessionsError, sessionsLoadedFor])
 
   const notifyExerciseChange = useCallback(() => {
+    if (user?.id) invalidateExerciseCache(user.id)
     setExerciseVersion((current) => current + 1)
-  }, [])
+  }, [user])
 
   // Load for each signed-in user and prevent late responses from crossing accounts.
   const userId = user?.id

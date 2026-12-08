@@ -18,6 +18,8 @@ class FakeTable:
         self.insert_values = None
         self.selection = None
         self.operation = "select"
+        self.range_start = 0
+        self.range_end = None
 
     def select(self, columns):
         self.selection = columns
@@ -31,6 +33,11 @@ class FakeTable:
         return self
 
     def limit(self, *_args):
+        return self
+
+    def range(self, start, end):
+        self.range_start = start
+        self.range_end = end
         return self
 
     def insert(self, values):
@@ -64,6 +71,8 @@ class FakeTable:
             row for row in self.database.logs
             if all(row.get(key) == value for key, value in self.filters)
         ]
+        if self.range_end is not None:
+            matches = matches[self.range_start : self.range_end + 1]
         if self.operation == "delete":
             self.database.logs = [
                 row for row in self.database.logs if row not in matches

@@ -1,11 +1,24 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
+import { clearExerciseCache } from '../lib/exerciseCache'
 
 const mocks = vi.hoisted(() => ({
   authFetch: vi.fn(),
   notifyExerciseChange: vi.fn(),
+  sortExercisesByCategory: vi.fn(),
 }))
+
+vi.mock('../utils/exerciseSorting', async (importOriginal) => {
+  const actual = await importOriginal()
+  return {
+    ...actual,
+    sortExercisesByCategory: (...args) => {
+      mocks.sortExercisesByCategory(...args)
+      return actual.sortExercisesByCategory(...args)
+    },
+  }
+})
 
 vi.mock('../context/authContext', () => ({
   useAuth: () => ({
@@ -75,6 +88,8 @@ afterEach(() => {
   vi.restoreAllMocks()
   mocks.authFetch.mockReset()
   mocks.notifyExerciseChange.mockReset()
+  mocks.sortExercisesByCategory.mockClear()
+  clearExerciseCache()
 })
 
 describe('settings exercise editor', () => {
@@ -148,6 +163,25 @@ describe('settings exercise editor', () => {
     expect(
       screen.queryByRole('listitem', { name: 'Cardio, Cardio category' })
     ).toBeNull()
+  })
+
+  it('does not re-sort exercises when unrelated editor state changes', async () => {
+    render(
+      <MemoryRouter initialEntries={[{
+        pathname: '/settings',
+        state: { activeTab: 'exercises' },
+      }]}>
+        <SettingsPage />
+      </MemoryRouter>
+    )
+
+    await screen.findByText('Treadmill')
+    const sortCalls = mocks.sortExercisesByCategory.mock.calls.length
+
+    fireEvent.click(screen.getByRole('button', { name: 'Category' }))
+    fireEvent.click(screen.getByRole('option', { name: 'Pull' }))
+
+    expect(mocks.sortExercisesByCategory).toHaveBeenCalledTimes(sortCalls)
   })
 
   it('creates exercises in the editor', async () => {
