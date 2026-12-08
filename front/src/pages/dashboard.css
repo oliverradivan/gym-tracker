@@ -1773,16 +1773,19 @@ a.dash-calendar-day:hover {
 
 .dark .dash-row[data-category] {
   border-color: var(--row-border);
+  border-left: 6px solid var(--row-accent);
   background: var(--row-background);
   color: var(--row-text);
 }
 
-.dark .dash-row[data-category]:hover {
+.dark .dash-row[data-category]:is(:hover, :focus-within) {
   background: var(--row-background-hover);
+  outline: 1px solid var(--row-border);
+  outline-offset: 1px;
 }
 
 .dark .dash-row-tile {
-  background: color-mix(in srgb, var(--row-accent) 20%, var(--surface-high));
+  background: color-mix(in srgb, var(--row-background) 80%, var(--bg));
 }
 
 .dark .dash-row-title {
@@ -2271,58 +2274,63 @@ a.dash-calendar-day:hover {
 /* Dark-mode options */
 
 .dark .dash-page .dash-category-option.option-push {
-  color: var(--exercise-category-push);
-  background: color-mix(in srgb, var(--exercise-category-push) 14%, var(--lg-fill-hi));
+  color: var(--exercise-category-push-text);
+  background: var(--exercise-category-push-background);
+  border-color: var(--exercise-category-push-border);
 }
 
 .dark .dash-page .dash-category-option.option-push:hover,
+.dark .dash-page .dash-category-option.option-push:focus-visible,
 .dark .dash-page .dash-category-option.option-push.selected {
-  background: color-mix(in srgb, var(--exercise-category-push) 23%, var(--lg-fill-hi));
-  border-color: color-mix(in srgb, var(--exercise-category-push) 36%, transparent);
+  background: var(--exercise-category-push-background-strong);
 }
 
 .dark .dash-page .dash-category-option.option-pull {
-  color: var(--exercise-category-pull);
-  background: color-mix(in srgb, var(--exercise-category-pull) 14%, var(--lg-fill-hi));
+  color: var(--exercise-category-pull-text);
+  background: var(--exercise-category-pull-background);
+  border-color: var(--exercise-category-pull-border);
 }
 
 .dark .dash-page .dash-category-option.option-pull:hover,
+.dark .dash-page .dash-category-option.option-pull:focus-visible,
 .dark .dash-page .dash-category-option.option-pull.selected {
-  background: color-mix(in srgb, var(--exercise-category-pull) 23%, var(--lg-fill-hi));
-  border-color: color-mix(in srgb, var(--exercise-category-pull) 36%, transparent);
+  background: var(--exercise-category-pull-background-strong);
 }
 
 .dark .dash-page .dash-category-option.option-leg {
-  color: var(--exercise-category-leg);
-  background: color-mix(in srgb, var(--exercise-category-leg) 15%, var(--lg-fill-hi));
+  color: var(--exercise-category-leg-text);
+  background: var(--exercise-category-leg-background);
+  border-color: var(--exercise-category-leg-border);
 }
 
 .dark .dash-page .dash-category-option.option-leg:hover,
+.dark .dash-page .dash-category-option.option-leg:focus-visible,
 .dark .dash-page .dash-category-option.option-leg.selected {
-  background: color-mix(in srgb, var(--exercise-category-leg) 24%, var(--lg-fill-hi));
-  border-color: color-mix(in srgb, var(--exercise-category-leg) 38%, transparent);
+  background: var(--exercise-category-leg-background-strong);
 }
 
 .dark .dash-page .dash-category-option.option-cardio {
-  color: var(--exercise-category-cardio);
-  background: color-mix(in srgb, var(--exercise-category-cardio) 14%, var(--lg-fill-hi));
+  color: var(--exercise-category-cardio-text);
+  background: var(--exercise-category-cardio-background);
+  border-color: var(--exercise-category-cardio-border);
 }
 
 .dark .dash-page .dash-category-option.option-cardio:hover,
+.dark .dash-page .dash-category-option.option-cardio:focus-visible,
 .dark .dash-page .dash-category-option.option-cardio.selected {
-  background: color-mix(in srgb, var(--exercise-category-cardio) 23%, var(--lg-fill-hi));
-  border-color: color-mix(in srgb, var(--exercise-category-cardio) 36%, transparent);
+  background: var(--exercise-category-cardio-background-strong);
 }
 
 .dark .dash-page .dash-category-option.option-other {
-  color: var(--exercise-category-other);
-  background: color-mix(in srgb, var(--exercise-category-other) 14%, var(--lg-fill-hi));
+  color: var(--exercise-category-other-text);
+  background: var(--exercise-category-other-background);
+  border-color: var(--exercise-category-other-border);
 }
 
 .dark .dash-page .dash-category-option.option-other:hover,
+.dark .dash-page .dash-category-option.option-other:focus-visible,
 .dark .dash-page .dash-category-option.option-other.selected {
-  background: color-mix(in srgb, var(--exercise-category-other) 23%, var(--lg-fill-hi));
-  border-color: color-mix(in srgb, var(--exercise-category-other) 34%, transparent);
+  background: var(--exercise-category-other-background-strong);
 }
 
 /* Dark-mode trigger and arrow */

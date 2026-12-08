@@ -6,6 +6,8 @@
  *   selected brightness.
  * - Adjust each --exercise-category-*-border and -icon value for brighter
  *   accents. Keep each -text value contrast-safe against both backgrounds.
+ * - Adjust --exercise-category-dark-fill-intensity once to scale every
+ *   dark-mode fill together.
  */
 
 :root {
@@ -46,38 +48,40 @@
 }
 
 .dark {
+  --exercise-category-dark-fill-intensity: 100%;
+
   --exercise-category-push: #dc2626;
-  --exercise-category-push-background: #b91c1c;
-  --exercise-category-push-background-strong: #dc2626;
-  --exercise-category-push-border: #fda4af;
+  --exercise-category-push-background: color-mix(in srgb, #8b2e35 var(--exercise-category-dark-fill-intensity), var(--bg));
+  --exercise-category-push-background-strong: color-mix(in srgb, var(--exercise-category-push-background) 89%, white);
+  --exercise-category-push-border: color-mix(in srgb, var(--exercise-category-push) 55%, white);
   --exercise-category-push-text: #ffffff;
   --exercise-category-push-icon: #fecdd3;
 
   --exercise-category-pull: #2563eb;
-  --exercise-category-pull-background: #1e40af;
-  --exercise-category-pull-background-strong: #2563eb;
-  --exercise-category-pull-border: #93c5fd;
+  --exercise-category-pull-background: color-mix(in srgb, #2f4a9e var(--exercise-category-dark-fill-intensity), var(--bg));
+  --exercise-category-pull-background-strong: color-mix(in srgb, var(--exercise-category-pull-background) 89%, white);
+  --exercise-category-pull-border: color-mix(in srgb, var(--exercise-category-pull) 55%, white);
   --exercise-category-pull-text: #ffffff;
   --exercise-category-pull-icon: #bfdbfe;
 
   --exercise-category-leg: #d97706;
-  --exercise-category-leg-background: #d97706;
-  --exercise-category-leg-background-strong: #f59e0b;
-  --exercise-category-leg-border: #fef3c7;
-  --exercise-category-leg-text: #1c1000;
+  --exercise-category-leg-background: color-mix(in srgb, #91571f var(--exercise-category-dark-fill-intensity), var(--bg));
+  --exercise-category-leg-background-strong: color-mix(in srgb, var(--exercise-category-leg-background) 89%, white);
+  --exercise-category-leg-border: color-mix(in srgb, var(--exercise-category-leg) 55%, white);
+  --exercise-category-leg-text: #ffffff;
   --exercise-category-leg-icon: #ffedd5;
 
   --exercise-category-cardio: #16a34a;
-  --exercise-category-cardio-background: #16a34a;
-  --exercise-category-cardio-background-strong: #22c55e;
-  --exercise-category-cardio-border: #86efac;
-  --exercise-category-cardio-text: #03220f;
+  --exercise-category-cardio-background: color-mix(in srgb, #2f704a var(--exercise-category-dark-fill-intensity), var(--bg));
+  --exercise-category-cardio-background-strong: color-mix(in srgb, var(--exercise-category-cardio-background) 89%, white);
+  --exercise-category-cardio-border: color-mix(in srgb, var(--exercise-category-cardio) 55%, white);
+  --exercise-category-cardio-text: #ffffff;
   --exercise-category-cardio-icon: #dcfce7;
 
   --exercise-category-other: #71717a;
-  --exercise-category-other-background: #52525b;
-  --exercise-category-other-background-strong: #62626c;
-  --exercise-category-other-border: #d4d4d8;
+  --exercise-category-other-background: color-mix(in srgb, #4a4a52 var(--exercise-category-dark-fill-intensity), var(--bg));
+  --exercise-category-other-background-strong: color-mix(in srgb, var(--exercise-category-other-background) 89%, white);
+  --exercise-category-other-border: color-mix(in srgb, var(--exercise-category-other) 55%, white);
   --exercise-category-other-text: #ffffff;
   --exercise-category-other-icon: #e4e4e7;
 }

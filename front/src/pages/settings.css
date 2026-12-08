@@ -1645,13 +1645,15 @@
 
 .dark .settings-page .exercise-editor-item {
   border-color: var(--exercise-category-border);
-  border-left-width: 4px;
+  border-left: 6px solid var(--exercise-category-color);
   background: var(--exercise-category-background);
   transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
-.dark .settings-page .exercise-editor-item:hover {
+.dark .settings-page .exercise-editor-item:is(:hover, :focus-within) {
   background: var(--exercise-category-background-strong);
+  outline: 1px solid var(--exercise-category-border);
+  outline-offset: 1px;
 }
 
 .dark .settings-page .exercise-editor-item .exercise-editor-name,

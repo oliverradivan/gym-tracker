@@ -72,7 +72,7 @@
 
 .dark .history-entry::before {
   width: 6px;
-  background: var(--h-category-border, var(--h-category));
+  background: var(--h-category);
 }
 
 .dark .history-page .history-entry[data-category] .entry-meta {
@@ -687,6 +687,12 @@
   --h-entry-hover: var(--h-category-background-strong);
   --h-entry-press: var(--h-category-background-strong);
   --h-entry-line: color-mix(in srgb, var(--h-category-border) 45%, var(--h-surface));
+}
+
+.dark .history-entry[data-category]:is(:hover, :focus-within) {
+  background: var(--h-entry-hover);
+  outline: 1px solid var(--h-category-border);
+  outline-offset: -1px;
 }
 
 /* Category marker */

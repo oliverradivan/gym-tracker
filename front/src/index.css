@@ -921,12 +921,6 @@ html, body, #root {
   color: var(--row-accent, var(--muted-text));
 }
 
-:root.dark .dash-row[data-category='Push'] { --row-accent: var(--exercise-category-push-icon); }
-:root.dark .dash-row[data-category='Pull'] { --row-accent: var(--exercise-category-pull-icon); }
-:root.dark .dash-row[data-category='Leg'] { --row-accent: var(--exercise-category-leg-icon); }
-:root.dark .dash-row[data-category='Cardio'] { --row-accent: var(--exercise-category-cardio-icon); }
-:root.dark .dash-row[data-category='Other'] { --row-accent: var(--exercise-category-other-icon); }
-
 :root.dark .logworkout-page:not([data-category]) .custom-select-trigger,
 :root.dark .logworkout-page .custom-select-option:not([class*="option-"]),
 :root.dark .dash-create-form .custom-select-option:not([class*="option-"]),
