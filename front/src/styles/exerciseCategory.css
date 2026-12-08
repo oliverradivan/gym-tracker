@@ -1,0 +1,83 @@
+/*
+ * Exercise category colour knobs:
+ * - Adjust each --exercise-category-*-background value to make dark cards and
+ *   rows softer or more saturated.
+ * - Adjust each --exercise-category-*-background-strong value to control how
+ *   vivid hovered and selected states become.
+ * - Adjust --exercise-category-*-accent, -text, and -icon for the category
+ *   edge, label, and dot/icon brightness.
+ */
+
+:root {
+  --exercise-category-push: #b91c1c;
+  --exercise-category-push-background: color-mix(in srgb, #b91c1c 12%, white);
+  --exercise-category-push-background-strong: color-mix(in srgb, #b91c1c 20%, white);
+  --exercise-category-push-border: color-mix(in srgb, #b91c1c 42%, transparent);
+  --exercise-category-push-text: #b91c1c;
+  --exercise-category-push-icon: #b91c1c;
+
+  --exercise-category-pull: #1d4ed8;
+  --exercise-category-pull-background: color-mix(in srgb, #1d4ed8 12%, white);
+  --exercise-category-pull-background-strong: color-mix(in srgb, #1d4ed8 20%, white);
+  --exercise-category-pull-border: color-mix(in srgb, #1d4ed8 42%, transparent);
+  --exercise-category-pull-text: #1d4ed8;
+  --exercise-category-pull-icon: #1d4ed8;
+
+  --exercise-category-leg: #b7791f;
+  --exercise-category-leg-background: color-mix(in srgb, #b7791f 12%, white);
+  --exercise-category-leg-background-strong: color-mix(in srgb, #b7791f 20%, white);
+  --exercise-category-leg-border: color-mix(in srgb, #b7791f 42%, transparent);
+  --exercise-category-leg-text: #b7791f;
+  --exercise-category-leg-icon: #b7791f;
+
+  --exercise-category-cardio: #39904d;
+  --exercise-category-cardio-background: color-mix(in srgb, #39904d 12%, white);
+  --exercise-category-cardio-background-strong: color-mix(in srgb, #39904d 20%, white);
+  --exercise-category-cardio-border: color-mix(in srgb, #39904d 42%, transparent);
+  --exercise-category-cardio-text: #39904d;
+  --exercise-category-cardio-icon: #39904d;
+
+  --exercise-category-other: #64748b;
+  --exercise-category-other-background: color-mix(in srgb, #64748b 12%, white);
+  --exercise-category-other-background-strong: color-mix(in srgb, #64748b 20%, white);
+  --exercise-category-other-border: color-mix(in srgb, #64748b 42%, transparent);
+  --exercise-category-other-text: #64748b;
+  --exercise-category-other-icon: #64748b;
+}
+
+.dark {
+  --exercise-category-push: #fb7185;
+  --exercise-category-push-background: #56252e;
+  --exercise-category-push-background-strong: #71313d;
+  --exercise-category-push-border: #fb7185;
+  --exercise-category-push-text: #ffe4e6;
+  --exercise-category-push-icon: #fda4af;
+
+  --exercise-category-pull: #60a5fa;
+  --exercise-category-pull-background: #1d3655;
+  --exercise-category-pull-background-strong: #274a73;
+  --exercise-category-pull-border: #60a5fa;
+  --exercise-category-pull-text: #dbeafe;
+  --exercise-category-pull-icon: #93c5fd;
+
+  --exercise-category-leg: #fbbf24;
+  --exercise-category-leg-background: #4a391b;
+  --exercise-category-leg-background-strong: #634a20;
+  --exercise-category-leg-border: #fbbf24;
+  --exercise-category-leg-text: #fef3c7;
+  --exercise-category-leg-icon: #fcd34d;
+
+  --exercise-category-cardio: #4ade80;
+  --exercise-category-cardio-background: #183d2b;
+  --exercise-category-cardio-background-strong: #20553a;
+  --exercise-category-cardio-border: #4ade80;
+  --exercise-category-cardio-text: #dcfce7;
+  --exercise-category-cardio-icon: #86efac;
+
+  --exercise-category-other: #cbd5e1;
+  --exercise-category-other-background: #333d49;
+  --exercise-category-other-background-strong: #465362;
+  --exercise-category-other-border: #cbd5e1;
+  --exercise-category-other-text: #f1f5f9;
+  --exercise-category-other-icon: #cbd5e1;
+}

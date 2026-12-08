@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
+import { useTheme } from '../context/themeContext'
 import './BottomNav.css'
 import LiquidGlassDefs from './LiquidGlassDefs'
 
@@ -8,6 +9,7 @@ const navLinkClass = ({ isActive }) =>
 
 function BottomNav() {
   const location = useLocation()
+  const { theme } = useTheme()
   const navRef = useRef(null)
   const linkRefs = useRef({})
   const [indicator, setIndicator] = useState({
@@ -54,12 +56,16 @@ function BottomNav() {
       cancelAnimationFrame(frame)
       window.removeEventListener('resize', measure)
     }
-  }, [location.pathname])
+  }, [location.pathname, theme])
 
   return (
     <>
       <LiquidGlassDefs />
-      <nav className="bottom-nav" ref={navRef}>
+      <nav
+        className="bottom-nav"
+        data-theme={theme}
+        ref={navRef}
+      >
         <span
           className="bottom-nav-indicator"
           style={{

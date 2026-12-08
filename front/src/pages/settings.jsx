@@ -9,7 +9,7 @@ import { getCachedExercises } from '../lib/exerciseCache'
 import {
   EXERCISE_CATEGORIES,
   getExerciseCategory,
-  getExerciseCategoryColor,
+  getExerciseCategoryStyles,
   isDefaultCardioExercise,
 } from '../utils/exerciseCategory'
 import { sortExercisesByCategory } from '../utils/exerciseSorting'
@@ -92,8 +92,6 @@ function ExerciseCategoryPicker({ value, onChange, disabled }) {
   const triggerRef = useRef(null)
   const optionRefs = useRef([])
   const selectedIndex = EXERCISE_CREATION_CATEGORIES.indexOf(value)
-  const selectedColor = value ? getExerciseCategoryColor(value) : 'transparent'
-
   useEffect(() => {
     if (!isOpen) return
 
@@ -154,7 +152,7 @@ function ExerciseCategoryPicker({ value, onChange, disabled }) {
     <div
       className="exercise-editor-category-picker"
       ref={pickerRef}
-      style={{ '--exercise-category-color': selectedColor }}
+      style={value ? getExerciseCategoryStyles(value) : undefined}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) {
           setIsOpen(false)
@@ -211,9 +209,7 @@ function ExerciseCategoryPicker({ value, onChange, disabled }) {
               role="option"
               aria-selected={value === category}
               tabIndex={-1}
-              style={{
-                '--exercise-category-color': getExerciseCategoryColor(category),
-              }}
+              style={getExerciseCategoryStyles(category)}
               onClick={() => selectCategory(category)}
             >
               <span className="exercise-editor-category-dot" aria-hidden="true" />
@@ -740,11 +736,7 @@ function SettingsPage() {
                           key={exercise.id}
                           data-category={category}
                           aria-label={`${exercise.name}, ${category} category`}
-                          style={{
-                            '--exercise-category-color': getExerciseCategoryColor(
-                              category
-                            ),
-                          }}
+                          style={getExerciseCategoryStyles(category)}
                         >
                           <div className="exercise-editor-details">
                             {isEditing ? (

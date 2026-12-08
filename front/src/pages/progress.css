@@ -427,37 +427,60 @@
 }
 
 .dark .option-push {
-  background: color-mix(in srgb, var(--exercise-category-push) 18%, var(--progress-glass-surface));
-  color: var(--exercise-category-push);
+  background: var(--exercise-category-push-background);
+  border-color: var(--exercise-category-push-border);
+  color: var(--exercise-category-push-text);
 }
 .dark .option-pull {
-  background: color-mix(in srgb, var(--exercise-category-pull) 18%, var(--progress-glass-surface));
-  color: var(--exercise-category-pull);
+  background: var(--exercise-category-pull-background);
+  border-color: var(--exercise-category-pull-border);
+  color: var(--exercise-category-pull-text);
 }
 .dark .option-leg {
-  background: color-mix(in srgb, var(--exercise-category-leg) 18%, var(--progress-glass-surface));
-  color: var(--exercise-category-leg);
+  background: var(--exercise-category-leg-background);
+  border-color: var(--exercise-category-leg-border);
+  color: var(--exercise-category-leg-text);
 }
 .dark .option-cardio {
-  background: color-mix(in srgb, var(--exercise-category-cardio) 18%, var(--progress-glass-surface));
-  color: var(--exercise-category-cardio);
+  background: var(--exercise-category-cardio-background);
+  border-color: var(--exercise-category-cardio-border);
+  color: var(--exercise-category-cardio-text);
+}
+.dark .option-other {
+  background: var(--exercise-category-other-background);
+  border-color: var(--exercise-category-other-border);
+  color: var(--exercise-category-other-text);
 }
 
-.dark .option-push:hover {
-  background: color-mix(in srgb, var(--exercise-category-push) 28%, var(--progress-glass-surface));
-  border-color: color-mix(in srgb, var(--exercise-category-push) 45%, transparent);
+.dark .option-push:hover,
+.dark .option-push:focus-visible,
+.dark .option-push.selected {
+  background: var(--exercise-category-push-background-strong);
+  border-color: var(--exercise-category-push-border);
 }
-.dark .option-pull:hover {
-  background: color-mix(in srgb, var(--exercise-category-pull) 28%, var(--progress-glass-surface));
-  border-color: color-mix(in srgb, var(--exercise-category-pull) 45%, transparent);
+.dark .option-pull:hover,
+.dark .option-pull:focus-visible,
+.dark .option-pull.selected {
+  background: var(--exercise-category-pull-background-strong);
+  border-color: var(--exercise-category-pull-border);
 }
-.dark .option-leg:hover {
-  background: color-mix(in srgb, var(--exercise-category-leg) 28%, var(--progress-glass-surface));
-  border-color: color-mix(in srgb, var(--exercise-category-leg) 45%, transparent);
+.dark .option-leg:hover,
+.dark .option-leg:focus-visible,
+.dark .option-leg.selected {
+  background: var(--exercise-category-leg-background-strong);
+  border-color: var(--exercise-category-leg-border);
 }
-.dark .option-cardio:hover {
-  background: color-mix(in srgb, var(--exercise-category-cardio) 28%, var(--progress-glass-surface));
-  border-color: color-mix(in srgb, var(--exercise-category-cardio) 45%, transparent);
+.dark .option-cardio:hover,
+.dark .option-cardio:focus-visible,
+.dark .option-cardio.selected {
+  background: var(--exercise-category-cardio-background-strong);
+  border-color: var(--exercise-category-cardio-border);
+}
+.dark .option-other:hover,
+.dark .option-other:focus-visible,
+.dark .option-other.selected {
+  background: var(--exercise-category-other-background-strong);
+  border-color: var(--exercise-category-other-border);
 }
 
 /* =========================================================

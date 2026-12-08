@@ -6,21 +6,22 @@ export const EXERCISE_CATEGORIES = Object.freeze({
   OTHER: 'Other',
 })
 
-export const CATEGORY_COLORS = {
-  [EXERCISE_CATEGORIES.LEG]: '#b7791f',
-  [EXERCISE_CATEGORIES.PUSH]: '#b91c1c',
-  [EXERCISE_CATEGORIES.PULL]: '#1d4ed8',
-  [EXERCISE_CATEGORIES.CARDIO]: '#39904d',
-  [EXERCISE_CATEGORIES.OTHER]: '#64748b',
+const CATEGORY_COLOR_TOKENS = {
+  [EXERCISE_CATEGORIES.PUSH]: 'push',
+  [EXERCISE_CATEGORIES.PULL]: 'pull',
+  [EXERCISE_CATEGORIES.LEG]: 'leg',
+  [EXERCISE_CATEGORIES.CARDIO]: 'cardio',
+  [EXERCISE_CATEGORIES.OTHER]: 'other',
 }
 
-const CATEGORY_COLOR_TOKENS = {
-  [EXERCISE_CATEGORIES.PUSH]: '--exercise-category-push',
-  [EXERCISE_CATEGORIES.PULL]: '--exercise-category-pull',
-  [EXERCISE_CATEGORIES.LEG]: '--exercise-category-leg',
-  [EXERCISE_CATEGORIES.CARDIO]: '--exercise-category-cardio',
-  [EXERCISE_CATEGORIES.OTHER]: '--exercise-category-other',
-}
+export const CATEGORY_COLORS = Object.freeze(
+  Object.fromEntries(
+    Object.entries(CATEGORY_COLOR_TOKENS).map(([category, token]) => [
+      category,
+      `var(--exercise-category-${token})`,
+    ])
+  )
+)
 
 export function getExerciseCategory(exercise) {
   if (!exercise || typeof exercise !== 'object') {
@@ -45,10 +46,26 @@ export function getExerciseCategory(exercise) {
 }
 
 export function getExerciseCategoryColor(category) {
-  const token =
-    CATEGORY_COLOR_TOKENS[category] ??
-    CATEGORY_COLOR_TOKENS[EXERCISE_CATEGORIES.OTHER]
-  return `var(${token})`
+  const safeCategory = CATEGORY_COLOR_TOKENS[category]
+    ? category
+    : EXERCISE_CATEGORIES.OTHER
+  return CATEGORY_COLORS[safeCategory]
+}
+
+export function getExerciseCategoryStyles(category) {
+  const safeCategory = CATEGORY_COLOR_TOKENS[category]
+    ? category
+    : EXERCISE_CATEGORIES.OTHER
+  const token = `--exercise-category-${CATEGORY_COLOR_TOKENS[safeCategory]}`
+
+  return {
+    '--exercise-category-color': `var(${token})`,
+    '--exercise-category-background': `var(${token}-background)`,
+    '--exercise-category-background-strong': `var(${token}-background-strong)`,
+    '--exercise-category-border': `var(${token}-border)`,
+    '--exercise-category-text': `var(${token}-text)`,
+    '--exercise-category-icon': `var(${token}-icon)`,
+  }
 }
 
 export function isDefaultCardioExercise(exercise) {

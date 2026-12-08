@@ -1733,22 +1733,47 @@ a.dash-calendar-day:hover {
 
 .dark .dash-row[data-category="Push"] {
   --row-accent: var(--exercise-category-push);
+  --row-background: var(--exercise-category-push-background);
+  --row-background-hover: var(--exercise-category-push-background-strong);
+  --row-border: var(--exercise-category-push-border);
 }
 
 .dark .dash-row[data-category="Pull"] {
   --row-accent: var(--exercise-category-pull);
+  --row-background: var(--exercise-category-pull-background);
+  --row-background-hover: var(--exercise-category-pull-background-strong);
+  --row-border: var(--exercise-category-pull-border);
 }
 
 .dark .dash-row[data-category="Leg"] {
   --row-accent: var(--exercise-category-leg);
+  --row-background: var(--exercise-category-leg-background);
+  --row-background-hover: var(--exercise-category-leg-background-strong);
+  --row-border: var(--exercise-category-leg-border);
 }
 
 .dark .dash-row[data-category="Cardio"] {
   --row-accent: var(--exercise-category-cardio);
+  --row-background: var(--exercise-category-cardio-background);
+  --row-background-hover: var(--exercise-category-cardio-background-strong);
+  --row-border: var(--exercise-category-cardio-border);
 }
 
 .dark .dash-row[data-category="Other"] {
   --row-accent: var(--exercise-category-other);
+  --row-background: var(--exercise-category-other-background);
+  --row-background-hover: var(--exercise-category-other-background-strong);
+  --row-border: var(--exercise-category-other-border);
+}
+
+.dark .dash-row[data-category] {
+  border-color: var(--row-border);
+  background: var(--row-background);
+  color: #f1f5f3;
+}
+
+.dark .dash-row[data-category]:hover {
+  background: var(--row-background-hover);
 }
 
 .dark .dash-row-tile {
@@ -1757,6 +1782,64 @@ a.dash-calendar-day:hover {
 
 .dark .dash-row-title {
   color: #f1f5f3;
+}
+
+.dark .dash-create-form :is(.custom-select-option, .dash-category-option).option-push,
+.dark .dash-create-form :is(.custom-select-option, .dash-category-option).option-pull,
+.dark .dash-create-form :is(.custom-select-option, .dash-category-option).option-leg,
+.dark .dash-create-form :is(.custom-select-option, .dash-category-option).option-cardio,
+.dark .dash-create-form :is(.custom-select-option, .dash-category-option).option-other {
+  border-color: var(--exercise-category-border);
+  background: var(--exercise-category-background) !important;
+  color: var(--exercise-category-text);
+}
+
+.dark .dash-create-form :is(.custom-select-option, .dash-category-option).option-push {
+  --exercise-category-background: var(--exercise-category-push-background);
+  --exercise-category-background-strong: var(--exercise-category-push-background-strong);
+  --exercise-category-border: var(--exercise-category-push-border);
+  --exercise-category-text: var(--exercise-category-push-text);
+}
+
+.dark .dash-create-form :is(.custom-select-option, .dash-category-option).option-pull {
+  --exercise-category-background: var(--exercise-category-pull-background);
+  --exercise-category-background-strong: var(--exercise-category-pull-background-strong);
+  --exercise-category-border: var(--exercise-category-pull-border);
+  --exercise-category-text: var(--exercise-category-pull-text);
+}
+
+.dark .dash-create-form :is(.custom-select-option, .dash-category-option).option-leg {
+  --exercise-category-background: var(--exercise-category-leg-background);
+  --exercise-category-background-strong: var(--exercise-category-leg-background-strong);
+  --exercise-category-border: var(--exercise-category-leg-border);
+  --exercise-category-text: var(--exercise-category-leg-text);
+}
+
+.dark .dash-create-form :is(.custom-select-option, .dash-category-option).option-cardio {
+  --exercise-category-background: var(--exercise-category-cardio-background);
+  --exercise-category-background-strong: var(--exercise-category-cardio-background-strong);
+  --exercise-category-border: var(--exercise-category-cardio-border);
+  --exercise-category-text: var(--exercise-category-cardio-text);
+}
+
+.dark .dash-create-form :is(.custom-select-option, .dash-category-option).option-other {
+  --exercise-category-background: var(--exercise-category-other-background);
+  --exercise-category-background-strong: var(--exercise-category-other-background-strong);
+  --exercise-category-border: var(--exercise-category-other-border);
+  --exercise-category-text: var(--exercise-category-other-text);
+}
+
+.dark .dash-create-form :is(.custom-select-option, .dash-category-option).option-push:hover,
+.dark .dash-create-form :is(.custom-select-option, .dash-category-option).option-push:focus,
+.dark .dash-create-form :is(.custom-select-option, .dash-category-option).option-pull:hover,
+.dark .dash-create-form :is(.custom-select-option, .dash-category-option).option-pull:focus,
+.dark .dash-create-form :is(.custom-select-option, .dash-category-option).option-leg:hover,
+.dark .dash-create-form :is(.custom-select-option, .dash-category-option).option-leg:focus,
+.dark .dash-create-form :is(.custom-select-option, .dash-category-option).option-cardio:hover,
+.dark .dash-create-form :is(.custom-select-option, .dash-category-option).option-cardio:focus,
+.dark .dash-create-form :is(.custom-select-option, .dash-category-option).option-other:hover,
+.dark .dash-create-form :is(.custom-select-option, .dash-category-option).option-other:focus {
+  background: var(--exercise-category-background-strong) !important;
 }
 
 .dark .dash-remove-btn:hover:not(:disabled) {

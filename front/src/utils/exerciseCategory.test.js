@@ -4,6 +4,7 @@ import {
   EXERCISE_CATEGORIES,
   getExerciseCategory,
   getExerciseCategoryColor,
+  getExerciseCategoryStyles,
 } from './exerciseCategory'
 
 describe('exercise category response helper', () => {
@@ -28,6 +29,19 @@ describe('exercise category response helper', () => {
     expect(getExerciseCategoryColor(getExerciseCategory({ exercise_category: 'pull' })))
       .toBe('var(--exercise-category-pull)')
     expect(getExerciseCategoryColor(EXERCISE_CATEGORIES.OTHER))
+      .toBe('var(--exercise-category-other)')
+  })
+
+  it('exposes all category appearance roles as shared CSS tokens', () => {
+    expect(getExerciseCategoryStyles(EXERCISE_CATEGORIES.PUSH)).toEqual({
+      '--exercise-category-color': 'var(--exercise-category-push)',
+      '--exercise-category-background': 'var(--exercise-category-push-background)',
+      '--exercise-category-background-strong': 'var(--exercise-category-push-background-strong)',
+      '--exercise-category-border': 'var(--exercise-category-push-border)',
+      '--exercise-category-text': 'var(--exercise-category-push-text)',
+      '--exercise-category-icon': 'var(--exercise-category-push-icon)',
+    })
+    expect(getExerciseCategoryStyles('Unknown')['--exercise-category-color'])
       .toBe('var(--exercise-category-other)')
   })
 

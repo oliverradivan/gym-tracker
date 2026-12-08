@@ -77,19 +77,16 @@
   --h-focus: #5b8ff5;
 
   --h-push: var(--exercise-category-push);
-  --h-push-ink: var(--exercise-category-push);
+  --h-push-ink: var(--exercise-category-push-text);
   --h-pull: var(--exercise-category-pull);
-  --h-pull-ink: var(--exercise-category-pull);
+  --h-pull-ink: var(--exercise-category-pull-text);
   --h-leg: var(--exercise-category-leg);
-  --h-leg-ink: var(--exercise-category-leg);
+  --h-leg-ink: var(--exercise-category-leg-text);
   --h-cardio: var(--exercise-category-cardio);
-  --h-cardio-ink: var(--exercise-category-cardio);
+  --h-cardio-ink: var(--exercise-category-cardio-text);
   --h-other: var(--exercise-category-other);
-  --h-other-ink: var(--exercise-category-other);
+  --h-other-ink: var(--exercise-category-other-text);
 
-  --h-tint: 16%;
-  --h-tint-hover: 22%;
-  --h-tint-press: 28%;
   --h-divider-mix: 45%;
 }
 
@@ -97,6 +94,8 @@
 .history-page [data-category='Push'] {
   --h-category: var(--h-push);
   --h-category-ink: var(--h-push-ink);
+  --h-category-background: var(--exercise-category-push-background);
+  --h-category-background-strong: var(--exercise-category-push-background-strong);
   --h-entry-bg: color-mix(in srgb, var(--h-push) var(--h-tint), var(--h-surface));
   --h-entry-hover: color-mix(in srgb, var(--h-push) var(--h-tint-hover), var(--h-surface));
   --h-entry-press: color-mix(in srgb, var(--h-push) var(--h-tint-press), var(--h-surface));
@@ -106,6 +105,8 @@
 .history-page [data-category='Pull'] {
   --h-category: var(--h-pull);
   --h-category-ink: var(--h-pull-ink);
+  --h-category-background: var(--exercise-category-pull-background);
+  --h-category-background-strong: var(--exercise-category-pull-background-strong);
   --h-entry-bg: color-mix(in srgb, var(--h-pull) var(--h-tint), var(--h-surface));
   --h-entry-hover: color-mix(in srgb, var(--h-pull) var(--h-tint-hover), var(--h-surface));
   --h-entry-press: color-mix(in srgb, var(--h-pull) var(--h-tint-press), var(--h-surface));
@@ -115,6 +116,8 @@
 .history-page [data-category='Leg'] {
   --h-category: var(--h-leg);
   --h-category-ink: var(--h-leg-ink);
+  --h-category-background: var(--exercise-category-leg-background);
+  --h-category-background-strong: var(--exercise-category-leg-background-strong);
   --h-entry-bg: color-mix(in srgb, var(--h-leg) var(--h-tint), var(--h-surface));
   --h-entry-hover: color-mix(in srgb, var(--h-leg) var(--h-tint-hover), var(--h-surface));
   --h-entry-press: color-mix(in srgb, var(--h-leg) var(--h-tint-press), var(--h-surface));
@@ -124,6 +127,8 @@
 .history-page [data-category='Cardio'] {
   --h-category: var(--h-cardio);
   --h-category-ink: var(--h-cardio-ink);
+  --h-category-background: var(--exercise-category-cardio-background);
+  --h-category-background-strong: var(--exercise-category-cardio-background-strong);
   --h-entry-bg: color-mix(in srgb, var(--h-cardio) var(--h-tint), var(--h-surface));
   --h-entry-hover: color-mix(in srgb, var(--h-cardio) var(--h-tint-hover), var(--h-surface));
   --h-entry-press: color-mix(in srgb, var(--h-cardio) var(--h-tint-press), var(--h-surface));
@@ -133,6 +138,8 @@
 .history-page [data-category='Other'] {
   --h-category: var(--h-other);
   --h-category-ink: var(--h-other-ink);
+  --h-category-background: var(--exercise-category-other-background);
+  --h-category-background-strong: var(--exercise-category-other-background-strong);
   --h-entry-bg: color-mix(in srgb, var(--h-other) var(--h-tint), var(--h-surface));
   --h-entry-hover: color-mix(in srgb, var(--h-other) var(--h-tint-hover), var(--h-surface));
   --h-entry-press: color-mix(in srgb, var(--h-other) var(--h-tint-press), var(--h-surface));
@@ -635,6 +642,13 @@
   border-top: 1px solid var(--h-entry-line, var(--h-line-strong));
 }
 
+.dark .history-page .history-entry[data-category] {
+  --h-entry-bg: var(--h-category-background);
+  --h-entry-hover: var(--h-category-background-strong);
+  --h-entry-press: var(--h-category-background-strong);
+  --h-entry-line: color-mix(in srgb, var(--h-category) 55%, var(--h-surface));
+}
+
 /* Category marker */
 .history-entry::before {
   content: '';
@@ -644,7 +658,7 @@
   bottom: var(--h-space-3);
   left: 0;
 
-  width: 3px;
+  width: 4px;
 
   border-radius: 0 3px 3px 0;
 
@@ -738,6 +752,11 @@
 
 .entry-volume strong {
   font-weight: 500;
+}
+
+.dark .entry-volume strong {
+  color: var(--text);
+  font-weight: 650;
 }
 
 

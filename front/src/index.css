@@ -46,13 +46,6 @@
 
   --success: #1f1f1f;
 
-  /* Shared exercise category palette */
-  --exercise-category-push: #b91c1c;
-  --exercise-category-pull: #1d4ed8;
-  --exercise-category-leg: #b7791f;
-  --exercise-category-cardio: #39904d;
-  --exercise-category-other: #64748b;
-
   /* -------------------------------------------------------
      Settings page
      ------------------------------------------------------- */
@@ -216,13 +209,6 @@
   --shadow-soft: none;
 
   --success: #82a98d;
-
-  /* Muted category accents are reserved for small marks and icons. */
-  --exercise-category-push: #c77b7b;
-  --exercise-category-pull: #7fa2c4;
-  --exercise-category-leg: #c6a15c;
-  --exercise-category-cardio: #78a889;
-  --exercise-category-other: #a0a0a0;
 
   /* -------------------------------------------------------
      Settings
@@ -941,24 +927,16 @@ html, body, #root {
   color: var(--row-accent, var(--muted-text));
 }
 
-:root.dark .dash-row[data-category='Push'] { --row-accent: var(--exercise-category-push); }
-:root.dark .dash-row[data-category='Pull'] { --row-accent: var(--exercise-category-pull); }
-:root.dark .dash-row[data-category='Leg'] { --row-accent: var(--exercise-category-leg); }
-:root.dark .dash-row[data-category='Cardio'] { --row-accent: var(--exercise-category-cardio); }
-:root.dark .dash-row[data-category='Other'] { --row-accent: var(--exercise-category-other); }
-
-:root.dark .history-page [data-category] {
-  --h-entry-bg: var(--surface);
-  --h-entry-hover: var(--surface-raised);
-  --h-entry-press: var(--surface-raised);
-  --h-entry-line: var(--border);
-}
+:root.dark .dash-row[data-category='Push'] { --row-accent: var(--exercise-category-push-icon); }
+:root.dark .dash-row[data-category='Pull'] { --row-accent: var(--exercise-category-pull-icon); }
+:root.dark .dash-row[data-category='Leg'] { --row-accent: var(--exercise-category-leg-icon); }
+:root.dark .dash-row[data-category='Cardio'] { --row-accent: var(--exercise-category-cardio-icon); }
+:root.dark .dash-row[data-category='Other'] { --row-accent: var(--exercise-category-other-icon); }
 
 :root.dark .logworkout-page[data-category] .custom-select-trigger,
 :root.dark .logworkout-page .custom-select-option,
-:root.dark .dash-create-form .custom-select-option,
-:root.dark .dash-create-form .dash-category-option,
-:root.dark .progress-page .custom-select-option {
+:root.dark .dash-create-form .custom-select-option:not([class*="option-"]),
+:root.dark .dash-create-form .dash-category-option:not([class*="option-"]) {
   background: var(--surface) !important;
   border-color: var(--border) !important;
   color: var(--text);
@@ -966,12 +944,8 @@ html, body, #root {
 
 :root.dark .logworkout-page .custom-select-option:hover,
 :root.dark .logworkout-page .custom-select-option.selected,
-:root.dark .dash-create-form .custom-select-option:hover,
-:root.dark .dash-create-form .dash-category-option:hover,
-:root.dark .settings-page .exercise-editor-category-option:hover,
-:root.dark .settings-page .exercise-editor-category-option.is-selected,
-:root.dark .progress-page .custom-select-option:hover,
-:root.dark .progress-page .custom-select-option.selected {
+:root.dark .dash-create-form .custom-select-option:not([class*="option-"]):hover,
+:root.dark .dash-create-form .dash-category-option:not([class*="option-"]):hover {
   background: var(--surface-raised) !important;
   border-color: var(--border) !important;
   color: var(--text);
@@ -979,12 +953,6 @@ html, body, #root {
 
 :root.dark :is(.settings-page, .dash-page, .progress-page) :focus-visible {
   outline-color: var(--focus-ring);
-}
-
-:root.dark .settings-page .exercise-editor-category-option,
-:root.dark .settings-page .exercise-editor-category-option:hover,
-:root.dark .settings-page .exercise-editor-category-option.is-selected {
-  color: var(--text);
 }
 
 :root.dark .page-toggle button.active,
