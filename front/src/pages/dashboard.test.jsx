@@ -65,9 +65,11 @@ describe('dashboard exercise viewing', () => {
       </MemoryRouter>
     )
 
+    const greeting = screen.getByRole('heading', { level: 1 })
     const mascot = screen.getByAltText('Hamster lifting weights')
     expect(mascot.getAttribute('src')).toBe('/logo_video.webp')
-    expect(mascot.parentElement.classList.contains('dash-header-main')).toBe(true)
+    expect(greeting.nextElementSibling.classList.contains('dash-header-footer')).toBe(true)
+    expect(mascot.parentElement.classList.contains('dash-header-footer')).toBe(true)
 
     expect(
       await screen.findByText(/add exercises in the/i)
