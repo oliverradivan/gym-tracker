@@ -42,6 +42,11 @@ function ProgressLoadingSkeleton({ category, exerciseName }) {
       aria-label={`Loading progress for ${exerciseName}`}
       aria-busy="true"
     >
+      <LoadingSpinner
+        size={56}
+        label="Make muscles, not excuses."
+        showLabel
+      />
       <div className="progress-summary" aria-hidden="true">
         {['summary-best', 'summary-change', 'summary-sessions'].map((item) => (
           <div key={item}>
@@ -448,7 +453,7 @@ function ProgressPage() {
             exerciseName={selectedExercise.name}
           />
         ) : loading ? (
-          <LoadingSpinner label="Loading your progress..." showLabel />
+          <LoadingSpinner label="Make muscles, not excuses." showLabel />
         ) : !selectedExercise ? (
           <div className="progress-empty">
             <p className="status-message">Choose an exercise to see your trend.</p>

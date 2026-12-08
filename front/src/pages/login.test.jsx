@@ -1,10 +1,14 @@
-import { render, screen } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { MemoryRouter } from 'react-router-dom'
+
+const mocks = vi.hoisted(() => ({
+  handleAuth: vi.fn(),
+}))
 
 vi.mock('../context/authContext', () => ({
   useAuth: () => ({
-    handleAuth: vi.fn(),
+    handleAuth: mocks.handleAuth,
     loading: false,
     message: 'Account created for @newuser. You can now log in.',
     messageType: 'success',
@@ -14,21 +18,53 @@ vi.mock('../context/authContext', () => ({
 
 import LoginPage from './login'
 
-describe('LoginPage status message', () => {
-  it('renders account-created confirmations as success notices', () => {
-    Object.defineProperty(window, 'matchMedia', {
-      configurable: true,
-      value: vi.fn().mockImplementation((media) => ({
-        matches: false,
-        media,
-        addEventListener: vi.fn(),
-        removeEventListener: vi.fn(),
-        addListener: vi.fn(),
-        removeListener: vi.fn(),
-        dispatchEvent: vi.fn(),
-      })),
-    })
+beforeEach(() => {
+  Object.defineProperty(window, 'matchMedia', {
+    configurable: true,
+    value: vi.fn().mockImplementation((media) => ({
+      matches: false,
+      media,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    })),
+  })
+})
 
+afterEach(() => {
+  cleanup()
+  mocks.handleAuth.mockReset()
+})
+
+describe('LoginPage', () => {
+  it('marks the password field after a failed login attempt', async () => {
+    mocks.handleAuth.mockResolvedValue({ success: false })
+
+    render(
+      <MemoryRouter>
+        <LoginPage />
+      </MemoryRouter>
+    )
+
+    fireEvent.change(screen.getByPlaceholderText('Username'), {
+      target: { value: 'tester' },
+    })
+    fireEvent.change(screen.getByPlaceholderText('Password'), {
+      target: { value: 'wrong-password' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Log in' }))
+
+    const passwordInput = screen.getByPlaceholderText('Password')
+    await waitFor(() => {
+      expect(
+        passwordInput.parentElement.classList.contains('login-password-field--error')
+      ).toBe(true)
+    })
+  })
+
+  it('renders account-created confirmations as success notices', () => {
     render(
       <MemoryRouter>
         <LoginPage />

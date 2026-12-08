@@ -829,6 +829,11 @@
   gap: 18px;
 }
 
+.progress-loading-layout .loading-spinner-wrap {
+  min-height: 0;
+  padding: 0.5rem 1rem 1rem;
+}
+
 .progress-skeleton {
   position: relative;
   display: block;

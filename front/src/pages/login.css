@@ -303,6 +303,29 @@
     0 0 0 4px var(--auth-ring);
 }
 
+.auth-form .login-password-field--error input {
+  border-color: var(--auth-error-border);
+  background-color: var(--auth-error-bg);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--auth-error-border) 28%, transparent);
+  animation: login-password-shake 420ms ease;
+}
+
+.auth-form .login-password-field--error input:focus {
+  border-color: var(--auth-error-border);
+  background-color: var(--auth-error-bg);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--auth-error-border) 38%, transparent);
+}
+
+@keyframes login-password-shake {
+  20%, 60% {
+    transform: translateX(-5px);
+  }
+
+  40%, 80% {
+    transform: translateX(5px);
+  }
+}
+
 /* Keep browser autofill readable with the matte field fill */
 .auth-form input:-webkit-autofill,
 .auth-form input:-webkit-autofill:hover,
@@ -561,6 +584,10 @@
   .password-toggle,
   .auth-switch a {
     transition: none;
+  }
+
+  .auth-form .login-password-field--error input {
+    animation: none;
   }
 }
 

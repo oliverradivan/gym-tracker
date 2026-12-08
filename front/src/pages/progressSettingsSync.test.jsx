@@ -282,6 +282,8 @@ describe('progress and settings preference synchronization', () => {
         name: 'Loading progress for Bench Press',
       })
     ).toBeTruthy()
+    expect(screen.getByText('Make muscles, not excuses.')).toBeTruthy()
+    expect(screen.getByAltText('Make muscles, not excuses.')).toBeTruthy()
     expect(screen.queryByTestId('progress-chart-panel')).toBeNull()
 
     resolveProgress({

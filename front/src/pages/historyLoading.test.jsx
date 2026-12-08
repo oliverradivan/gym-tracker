@@ -38,6 +38,8 @@ describe('history loading skeleton', () => {
     expect(
       screen.getByRole('status', { name: 'Loading your history' })
     ).toBeTruthy()
+    expect(screen.getByText('Make muscles, not excuses.')).toBeTruthy()
+    expect(screen.getByAltText('Make muscles, not excuses.')).toBeTruthy()
     expect(container.querySelectorAll('.history-skeleton-session')).toHaveLength(3)
     expect(container.querySelectorAll('.history-skeleton-entry-main')).toHaveLength(7)
   })

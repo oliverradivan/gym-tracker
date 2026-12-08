@@ -298,6 +298,10 @@
   width: 100%;
 }
 
+.history-loading .loading-spinner-wrap {
+  padding: 1.25rem 1rem;
+}
+
 .history-skeleton-list {
   display: flex;
   flex-direction: column;

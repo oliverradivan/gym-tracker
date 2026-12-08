@@ -9,6 +9,7 @@ import { formatDuration } from '../utils/duration'
 import { formatPace, getPaceSecondsPerKm } from '../lib/progressSummary'
 import './history.css'
 import PageBackground from '../components/PageBackground'
+import LoadingSpinner from '../components/LoadingSpinner'
 
 /* Display names for the exercise categories returned by getExerciseCategory. */
 const CATEGORY_LABELS = {
@@ -175,6 +176,11 @@ function HistoryPage() {
             role="status"
             aria-label="Loading your history"
           >
+            <LoadingSpinner
+              size={56}
+              label="Make muscles, not excuses."
+              showLabel
+            />
             <div className="history-skeleton-list" aria-hidden="true">
               {Array.from({ length: 3 }, (_, sessionIndex) => (
                 <section

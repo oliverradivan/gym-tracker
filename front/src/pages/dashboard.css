@@ -242,7 +242,7 @@
   backdrop-filter: none;
 }
 
-.dash-avatar,
+.dash-mascot,
 .dash-calendar-toggle {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
@@ -257,14 +257,20 @@
 
 .dash-header {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
+  flex-direction: column;
+  align-items: stretch;
   padding: 4px 2px 0;
 }
 
-.dash-header-text {
+.dash-header-main {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.dash-greeting {
   min-width: 0;
+  flex: 1;
 }
 
 .dash-greeting {
@@ -278,35 +284,34 @@
 }
 
 .dash-username {
-  color: #e36d1f;
+  color: #a56d00;
   text-shadow:
-    0 0 8px color-mix(in srgb, var(--dash-orange) 55%, transparent),
-    0 0 20px color-mix(in srgb, var(--dash-orange) 30%, transparent);
+    0 0 8px color-mix(in srgb, #d6a52b 55%, transparent),
+    0 0 20px color-mix(in srgb, #d6a52b 30%, transparent);
 }
 
 .dark .dash-username {
-  color: #ffb36b;
+  color: #f4c95d;
+  text-shadow:
+    0 0 8px color-mix(in srgb, #f4c95d 55%, transparent),
+    0 0 20px color-mix(in srgb, #f4c95d 30%, transparent);
 }
 
 .dash-date {
-  margin: 10px 0 0;
+  margin: 10px 0 0 96px;
   color: var(--dash-muted);
   font-size: 0.96rem;
   font-weight: 560;
   letter-spacing: 0.005em;
 }
 
-.dash-avatar {
+.dash-mascot {
   display: block;
   flex: 0 0 auto;
-  width: 66px;
-  height: 66px;
-  padding: 5px;
-  border: 1px solid var(--lg-edge);
-  border-radius: 50%;
-  background: var(--lg-fill), var(--lg-base);
-  box-shadow: var(--lg-rim-soft), var(--lg-drop);
-  object-fit: cover;
+  width: 80px;
+  height: 80px;
+  object-fit: contain;
+  filter: drop-shadow(0 5px 8px rgb(23 35 33 / 16%));
 }
 
 /* ---------- Overview statistics ---------- */
@@ -1414,7 +1419,11 @@ a.dash-calendar-day:hover {
   }
 
   .dash-header {
-    gap: 16px;
+    gap: 0;
+  }
+
+  .dash-header-main {
+    gap: 12px;
   }
 
   .dash-greeting {
@@ -1422,13 +1431,13 @@ a.dash-calendar-day:hover {
   }
 
   .dash-date {
-    margin-top: 7px;
+    margin: 7px 0 0 76px;
     font-size: 0.86rem;
   }
 
-  .dash-avatar {
-    width: 56px;
-    height: 56px;
+  .dash-mascot {
+    width: 64px;
+    height: 64px;
   }
 
   .dash-stats {
@@ -3194,7 +3203,7 @@ a.dash-calendar-day:hover {
   .dash-stat,
   .dash-card,
   .dash-create,
-  .dash-avatar,
+  .dash-mascot,
   .dash-calendar-toggle,
   .dash-row,
   .dash-category-trigger {
@@ -3205,19 +3214,24 @@ a.dash-calendar-day:hover {
 
 /* Matte treatment for the top Overview widgets only. */
 .widget--matte {
-  --matte-orange: #f3e1d3;
-  --matte-orange-icon: #ead0bd;
+  --stat-accent: #a56d00;
+  --matte-gold: #fff3cf;
+  --matte-gold-icon: #f4dfa5;
 
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
-  border-color: color-mix(in srgb, var(--matte-orange) 88%, var(--dash-ink) 12%);
-  background: var(--matte-orange);
-  box-shadow: 0 4px 16px rgb(0 0 0 / 12%);
+  border-color: color-mix(in srgb, var(--matte-gold) 72%, var(--stat-accent) 28%);
+  background: var(--matte-gold);
+  box-shadow:
+    0 0 24px color-mix(in srgb, var(--stat-accent) 20%, transparent),
+    0 4px 16px rgb(0 0 0 / 10%);
 }
 
 .widget--matte:hover {
   transform: none;
-  box-shadow: 0 4px 16px rgb(0 0 0 / 12%);
+  box-shadow:
+    0 0 24px color-mix(in srgb, var(--stat-accent) 20%, transparent),
+    0 4px 16px rgb(0 0 0 / 10%);
 }
 
 .widget--matte::before,
@@ -3226,7 +3240,7 @@ a.dash-calendar-day:hover {
 }
 
 .widget--matte .dash-stat-icon {
-  background: var(--matte-orange-icon);
+  background: var(--matte-gold-icon);
   box-shadow: none;
 }
 
@@ -3239,13 +3253,18 @@ a.dash-calendar-day:hover {
 }
 
 .dark .widget--matte {
-  --matte-orange: #443329;
-  --matte-orange-icon: #574033;
+  --stat-accent: #f4c95d;
+  --matte-gold: #3c321b;
+  --matte-gold-icon: #554319;
 
-  border-color: color-mix(in srgb, var(--matte-orange) 88%, white 12%);
-  box-shadow: 0 4px 16px rgb(0 0 0 / 30%);
+  border-color: color-mix(in srgb, var(--matte-gold) 72%, var(--stat-accent) 28%);
+  box-shadow:
+    0 0 26px color-mix(in srgb, var(--stat-accent) 22%, transparent),
+    0 4px 16px rgb(0 0 0 / 30%);
 }
 
 .dark .widget--matte:hover {
-  box-shadow: 0 4px 16px rgb(0 0 0 / 30%);
+  box-shadow:
+    0 0 26px color-mix(in srgb, var(--stat-accent) 22%, transparent),
+    0 4px 16px rgb(0 0 0 / 30%);
 }

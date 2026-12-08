@@ -14,21 +14,26 @@ const initialForm = {
 function LoginPage() {
   const [form, setForm] = useState(initialForm)
   const [showPassword, setShowPassword] = useState(false)
+  const [loginError, setLoginError] = useState(false)
   const navigate = useNavigate()
   const { handleAuth, loading, message, messageType, setMessage } = useAuth()
 
   const handleChange = (event) => {
     const { name, value } = event.target
+    setLoginError(false)
     setForm((prev) => ({ ...prev, [name]: value }))
   }
 
   const handleSubmit = async (event) => {
     event.preventDefault()
+    setLoginError(false)
     setMessage('')
 
     const result = await handleAuth(form, 'login')
     if (result?.success) {
       navigate('/dashboard')
+    } else {
+      setLoginError(true)
     }
   }
 
@@ -73,7 +78,9 @@ function LoginPage() {
 
             <div className="field">
               <label htmlFor="login-password"></label>
-              <div className="password-field">
+              <div
+                className={`password-field login-password-field${loginError ? ' login-password-field--error' : ''}`}
+              >
                 <input
                   id="login-password"
                   type={showPassword ? 'text' : 'password'}

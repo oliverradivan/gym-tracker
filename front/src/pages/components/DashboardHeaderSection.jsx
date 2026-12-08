@@ -22,17 +22,17 @@ export default function DashboardHeaderSection({ username }) {
 
   return (
     <header className="dash-header">
-      <div className="dash-header-text">
+      <div className="dash-header-main">
+        <img
+          className="dash-mascot"
+          src="/logo_video.webp"
+          alt="Hamster lifting weights"
+        />
         <h1 className="dash-greeting">
           {greeting}, <span className="dash-username"> {displayUsername}</span>
         </h1>
-        <p className="dash-date"> {todayFormatter.format(now)}</p>
       </div>
-      <img
-        className="dash-avatar"
-        src="/logo_video.webp"
-        alt="Workout tracker mascot"
-      />
+      <p className="dash-date"> {todayFormatter.format(now)}</p>
     </header>
   )
 }
