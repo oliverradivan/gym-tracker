@@ -192,34 +192,37 @@
      Core application palette
      ------------------------------------------------------- */
 
-  --bg: #0b1118;
-  --bg-elevated: #151f2c;
-  --surface-high: #202d3b;
-  --bg-soft: #111a24;
-  --bg-strong: #f5f5f7;
+  --bg: #0b0b0b;
+  --surface: #171717;
+  --surface-raised: #242424;
+  --surface-high: var(--surface-raised);
+  --bg-elevated: var(--surface);
+  --bg-soft: #1c1c1c;
+  --bg-strong: #ededed;
 
-  --panel: var(--bg-elevated);
+  --panel: var(--surface);
 
-  --border: rgb(164 185 207 / 14%);
-  --border-strong: rgb(164 185 207 / 24%);
+  --border: #303030;
+  --border-strong: #383838;
+  --focus-ring: #a0a0a0;
 
-  --text: #eef3f8;
+  --text: #ededed;
 
   /* Application text colours */
-  --muted-text: #a9b5c3;
-  --muted-text-soft: #78889a;
+  --muted-text: #a0a0a0;
+  --muted-text-soft: #858585;
 
-  --shadow: 0 8px 24px rgb(0 0 0 / 36%);
-  --shadow-soft: 0 3px 12px rgb(0 0 0 / 26%);
+  --shadow: none;
+  --shadow-soft: none;
 
-  --success: #f5f5f7;
+  --success: #82a98d;
 
-  /* Vivid category accents tuned for layered slate surfaces */
-  --exercise-category-push: #ff6b78;
-  --exercise-category-pull: #67b4ff;
-  --exercise-category-leg: #ffc857;
-  --exercise-category-cardio: #47d987;
-  --exercise-category-other: #b49aff;
+  /* Muted category accents are reserved for small marks and icons. */
+  --exercise-category-push: #c77b7b;
+  --exercise-category-pull: #7fa2c4;
+  --exercise-category-leg: #c6a15c;
+  --exercise-category-cardio: #78a889;
+  --exercise-category-other: #a0a0a0;
 
   /* -------------------------------------------------------
      Settings
@@ -228,11 +231,11 @@
   --bg-primary: var(--bg-elevated);
   --bg-secondary: var(--bg);
 
-  --text-primary: #eef3f8;
-  --text-secondary: #a9b5c3;
+  --text-primary: var(--text);
+  --text-secondary: var(--muted-text);
 
-  --border-color: rgb(164 185 207 / 16%);
-  --primary-color: #f5f5f7;
+  --border-color: var(--border);
+  --primary-color: var(--text);
 
 
   /* -------------------------------------------------------
@@ -240,19 +243,19 @@
      ------------------------------------------------------- */
 
   --background: var(--bg);
-  --foreground: oklch(0.965 0.012 255);
+  --foreground: var(--text);
 
-  --card: var(--bg-elevated);
-  --card-foreground: oklch(0.965 0.012 255);
+  --card: var(--surface);
+  --card-foreground: var(--text);
 
   --popover: var(--surface-high);
-  --popover-foreground: oklch(0.965 0.012 255);
+  --popover-foreground: var(--text);
 
-  --primary: oklch(0.965 0 0);
-  --primary-foreground: oklch(0.16 0.008 260);
+  --primary: var(--text);
+  --primary-foreground: var(--bg);
 
   --secondary: var(--surface-high);
-  --secondary-foreground: oklch(0.965 0.012 255);
+  --secondary-foreground: var(--text);
 
   /*
     Shadcn muted SURFACE.
@@ -260,73 +263,73 @@
   */
   --surface-muted: var(--surface-high);
 
-  --muted-foreground: oklch(0.74 0.025 255);
+  --muted-foreground: var(--muted-text);
 
   --accent: var(--surface-high);
-  --accent-foreground: oklch(0.965 0.012 255);
+  --accent-foreground: var(--text);
 
   --destructive: oklch(0.704 0.191 22.216);
 
-  --input: var(--bg-elevated);
-  --ring: oklch(0.7 0.01 260);
+  --input: var(--surface);
+  --ring: #858585;
 
 
   /* -------------------------------------------------------
      Sidebar
      ------------------------------------------------------- */
 
-  --sidebar: var(--bg-elevated);
-  --sidebar-foreground: oklch(0.965 0.012 255);
+  --sidebar: var(--surface);
+  --sidebar-foreground: var(--text);
 
-  --sidebar-primary: oklch(0.65 0.17 260);
-  --sidebar-primary-foreground: oklch(0.965 0.012 255);
+  --sidebar-primary: var(--text);
+  --sidebar-primary-foreground: var(--bg);
 
   --sidebar-accent: var(--surface-high);
-  --sidebar-accent-foreground: oklch(0.965 0.012 255);
+  --sidebar-accent-foreground: var(--text);
 
-  --sidebar-border: oklch(1 0 0 / 9%);
-  --sidebar-ring: oklch(0.7 0.01 260);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
 
 
   /* -------------------------------------------------------
      Charts - dark
      ------------------------------------------------------- */
 
-  --chart-1: oklch(0.78 0.12 255);
-  --chart-2: oklch(0.68 0.08 255);
-  --chart-3: oklch(0.58 0.06 255);
-  --chart-4: oklch(0.48 0.04 255);
-  --chart-5: oklch(0.38 0.03 255);
+  --chart-1: #d0d0d0;
+  --chart-2: #a0a0a0;
+  --chart-3: #7a7a7a;
+  --chart-4: #555555;
+  --chart-5: #383838;
 
   --chart-background: var(--bg);
 
-  --chart-foreground: oklch(0.9 0.005 260);
-  --chart-foreground-muted: oklch(0.65 0.01 260);
+  --chart-foreground: var(--text);
+  --chart-foreground-muted: var(--muted-text);
 
   --chart-line-primary: var(--chart-1);
   --chart-line-secondary: var(--chart-2);
 
-  --chart-crosshair: oklch(0.72 0.03 260);
-  --chart-grid: oklch(0.25 0.008 260);
+  --chart-crosshair: #a0a0a0;
+  --chart-grid: #303030;
   --chart-brush-border: var(--chart-grid);
 
-  --chart-tooltip-background: oklch(0.19 0.008 260 / 0.94);
+  --chart-tooltip-background: rgb(23 23 23 / 94%);
   --chart-tooltip-foreground: oklch(0.985 0 0);
-  --chart-tooltip-muted: oklch(0.68 0.01 260);
+  --chart-tooltip-muted: var(--muted-text);
 
-  --chart-marker-background: oklch(0.24 0.01 260);
-  --chart-marker-border: oklch(0.4 0.01 260);
-  --chart-marker-foreground: oklch(0.92 0 0);
+  --chart-marker-background: var(--surface);
+  --chart-marker-border: var(--border-strong);
+  --chart-marker-foreground: var(--text);
 
-  --chart-label: oklch(0.72 0.01 260);
+  --chart-label: var(--muted-text);
 
-  --chart-scale-01: oklch(0.22 0.025 260);
-  --chart-scale-02: oklch(0.3 0.035 260);
-  --chart-scale-03: oklch(0.4 0.045 260);
-  --chart-scale-04: oklch(0.5 0.055 260);
-  --chart-scale-05: oklch(0.6 0.065 260);
+  --chart-scale-01: #202020;
+  --chart-scale-02: #303030;
+  --chart-scale-03: #424242;
+  --chart-scale-04: #565656;
+  --chart-scale-05: #6b6b6b;
 
-  --chart-scale-pattern-color: oklch(0.145 0.008 260);
+  --chart-scale-pattern-color: #171717;
 }
 
 
@@ -769,4 +772,258 @@ html, body, #root {
   width: 100%;
   margin: 0;
   padding: 0;
+}
+
+/* Dark surfaces use the shared matte palette. The bottom navigation is
+   intentionally excluded so its existing frosted-glass treatment is intact. */
+:root.dark :not(.bottom-nav):not(.bottom-nav *) {
+  box-shadow: none !important;
+  text-shadow: none !important;
+  filter: none !important;
+}
+
+:root.dark .dash-page {
+  --dash-ink: var(--text);
+  --dash-muted: var(--muted-text);
+  --dash-soft: var(--muted-text-soft);
+  --dash-line: var(--border);
+  --dash-green: var(--exercise-category-cardio);
+  --dash-green-dark: var(--exercise-category-cardio);
+  --dash-orange: var(--exercise-category-leg);
+  --dash-teal: var(--exercise-category-pull);
+  --dash-indigo: var(--muted-text);
+  --dash-action-bg: var(--text);
+  --dash-action-ink: var(--bg);
+  --cal-ring: var(--border-strong);
+}
+
+:root.dark .widget--matte {
+  --stat-accent: var(--exercise-category-leg);
+  --matte-gold: var(--surface);
+  --matte-gold-icon: var(--surface-raised);
+}
+
+:root.dark .logworkout-page {
+  --lw-ink: var(--text);
+  --lw-muted: var(--muted-text);
+  --lw-soft: var(--muted-text-soft);
+  --lw-field-edge: var(--border);
+  --lw-field-edge-hover: var(--border-strong);
+  --lw-field-hover: var(--surface-raised);
+  --lw-field-focus: var(--surface-raised);
+  --lw-list-bg: var(--surface-raised);
+  --lw-list-edge: var(--border);
+}
+
+:root.dark .history-page {
+  --h-surface: var(--surface);
+  --h-ink: var(--text);
+  --h-muted: var(--muted-text);
+  --h-line: var(--border);
+  --h-line-strong: var(--border-strong);
+  --h-tint: 0%;
+  --h-tint-hover: 0%;
+  --h-tint-press: 0%;
+  --h-divider-mix: 0%;
+}
+
+:root.dark .progress-page {
+  --progress-ink: var(--text);
+  --progress-ink-soft: var(--muted-text);
+  --progress-muted: var(--muted-text);
+  --progress-faint: var(--muted-text-soft);
+  --progress-glass-surface: var(--surface);
+  --progress-glass-surface-hover: var(--surface-raised);
+  --progress-glass-edge: var(--border);
+  --progress-glass-edge-soft: var(--border);
+  --progress-glass-shadow: none;
+  --progress-glass-specular: none;
+  --push-soft: var(--surface);
+  --pull-soft: var(--surface);
+  --leg-soft: var(--surface);
+  --cardio-soft: var(--surface);
+  --push-border: var(--border);
+  --pull-border: var(--border);
+  --leg-border: var(--border);
+  --cardio-border: var(--border);
+  --push-glow: transparent;
+  --pull-glow: transparent;
+  --leg-glow: transparent;
+  --cardio-glow: transparent;
+  --progress-category-glow: transparent;
+}
+
+:root.dark .settings-page {
+  --settings-accent: var(--muted-text);
+  --settings-accent-soft: var(--surface-raised);
+  --settings-accent-ring: transparent;
+  --tab-active-bg: var(--surface-raised);
+  --tab-active-text: var(--text);
+  --tab-hover-bg: var(--surface);
+}
+
+:root.dark .login-container,
+:root.dark .auth-shell,
+:root.dark .register-container {
+  --auth-text: var(--text);
+  --auth-text-muted: var(--muted-text);
+  --auth-input-border: var(--border);
+  --auth-input-border-hover: var(--border-strong);
+  --auth-input-bg-hover: var(--surface-raised);
+  --auth-input-bg-focus: var(--surface-raised);
+  --auth-focus: var(--muted-text);
+  --auth-ring: transparent;
+  --reg-text: var(--text);
+  --reg-muted: var(--muted-text);
+  --reg-input-border: var(--border);
+  --reg-input-border-hover: var(--border-strong);
+  --reg-input-bg-hover: var(--surface-raised);
+  --reg-input-bg-focus: var(--surface-raised);
+  --reg-focus: var(--muted-text);
+  --reg-ring: transparent;
+}
+
+:root.dark :is(
+  .auth-card,
+  .welcome-card,
+  .schedule-card,
+  .stat-card,
+  .exercise-list-card,
+  .dash-stat,
+  .dash-card,
+  .dash-create,
+  .dash-row,
+  .dash-week-day,
+  .dash-calendar-day,
+  .dash-calendar-toggle,
+  .dash-category-list,
+  .custom-select-list,
+  .exercise-editor-add-card,
+  .chart-box,
+  .history-empty,
+  .session-entries,
+  .logworkout-card,
+  .not-found-card,
+  .cardio-distance-button
+) {
+  background: var(--surface) !important;
+  border-color: var(--border) !important;
+  color: var(--text);
+}
+
+:root.dark .dash-row-tile,
+:root.dark .dash-stat-icon,
+:root.dark .dash-week-day:hover,
+:root.dark .dash-calendar-day:hover,
+:root.dark .dash-category-option,
+:root.dark .exercise-editor-category-list,
+:root.dark .custom-select-option,
+:root.dark .progress-page .custom-select-option,
+:root.dark .history-entry,
+:root.dark .settings-tab.active,
+:root.dark .cardio-distance-button[aria-pressed='true'] {
+  background-color: var(--surface-raised) !important;
+  border-color: var(--border) !important;
+}
+
+:root.dark .dash-greeting,
+:root.dark .dash-greeting::after {
+  background: var(--surface) !important;
+  border-color: var(--border) !important;
+}
+
+:root.dark .dash-stat-icon {
+  color: var(--stat-accent);
+}
+
+:root.dark .dash-row-tile,
+:root.dark .dash-row[data-category] .dash-row-tile {
+  color: var(--row-accent, var(--muted-text));
+}
+
+:root.dark .dash-row[data-category='Push'] { --row-accent: var(--exercise-category-push); }
+:root.dark .dash-row[data-category='Pull'] { --row-accent: var(--exercise-category-pull); }
+:root.dark .dash-row[data-category='Leg'] { --row-accent: var(--exercise-category-leg); }
+:root.dark .dash-row[data-category='Cardio'] { --row-accent: var(--exercise-category-cardio); }
+:root.dark .dash-row[data-category='Other'] { --row-accent: var(--exercise-category-other); }
+
+:root.dark .history-page [data-category] {
+  --h-entry-bg: var(--surface);
+  --h-entry-hover: var(--surface-raised);
+  --h-entry-press: var(--surface-raised);
+  --h-entry-line: var(--border);
+}
+
+:root.dark .logworkout-page[data-category] .custom-select-trigger,
+:root.dark .logworkout-page .custom-select-option,
+:root.dark .dash-create-form .custom-select-option,
+:root.dark .dash-create-form .dash-category-option,
+:root.dark .progress-page .custom-select-option {
+  background: var(--surface) !important;
+  border-color: var(--border) !important;
+  color: var(--text);
+}
+
+:root.dark .logworkout-page .custom-select-option:hover,
+:root.dark .logworkout-page .custom-select-option.selected,
+:root.dark .dash-create-form .custom-select-option:hover,
+:root.dark .dash-create-form .dash-category-option:hover,
+:root.dark .settings-page .exercise-editor-category-option:hover,
+:root.dark .settings-page .exercise-editor-category-option.is-selected,
+:root.dark .progress-page .custom-select-option:hover,
+:root.dark .progress-page .custom-select-option.selected {
+  background: var(--surface-raised) !important;
+  border-color: var(--border) !important;
+  color: var(--text);
+}
+
+:root.dark :is(.settings-page, .dash-page, .progress-page) :focus-visible {
+  outline-color: var(--focus-ring);
+}
+
+:root.dark .settings-page .exercise-editor-category-option,
+:root.dark .settings-page .exercise-editor-category-option:hover,
+:root.dark .settings-page .exercise-editor-category-option.is-selected {
+  color: var(--text);
+}
+
+:root.dark .page-toggle button.active,
+:root.dark .metric-toggle button.active {
+  background: var(--surface-raised);
+  border-color: var(--border);
+  color: var(--text);
+}
+
+:root.dark :is(.status-message.is-success, .status-message.is-error) {
+  background: var(--surface) !important;
+  border-color: var(--border) !important;
+}
+
+:root.dark .page-background[data-tone] {
+  background-color: var(--bg) !important;
+}
+
+:root.dark :is(.dash-skeleton::after, .history-skeleton::after, .progress-skeleton::after) {
+  background: none !important;
+  animation: none !important;
+}
+
+:root.dark .not-found-ghost {
+  color: var(--muted-text-soft);
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+}
+
+:root.dark .dash-greeting,
+:root.dark .dash-section-title,
+:root.dark .dash-card-value,
+:root.dark .dash-stat-value,
+:root.dark .dash-calendar-date,
+:root.dark .dash-row-title,
+:root.dark .settings-page,
+:root.dark .progress-page,
+:root.dark .history-page,
+:root.dark .logworkout-page {
+  color: var(--text);
 }
