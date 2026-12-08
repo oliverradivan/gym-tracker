@@ -16,12 +16,32 @@
 
 .dark .page-background {
   --page-base: var(--bg);
-  --page-tone-mix: 14%;
-  --page-push: var(--exercise-category-push);
-  --page-pull: var(--exercise-category-pull);
-  --page-leg: var(--exercise-category-leg);
-  --page-cardio: var(--exercise-category-cardio);
-  --page-other: var(--exercise-category-other);
+  --page-tone-mix: 100%;
+  --page-push: var(--exercise-category-push-background);
+  --page-pull: var(--exercise-category-pull-background);
+  --page-leg: var(--exercise-category-leg-background);
+  --page-cardio: var(--exercise-category-cardio-background);
+  --page-other: var(--exercise-category-other-background);
+}
+
+.dark .page-background[data-tone='push'] {
+  background-color: var(--exercise-category-push-background);
+}
+
+.dark .page-background[data-tone='pull'] {
+  background-color: var(--exercise-category-pull-background);
+}
+
+.dark .page-background[data-tone='leg'] {
+  background-color: var(--exercise-category-leg-background);
+}
+
+.dark .page-background[data-tone='cardio'] {
+  background-color: var(--exercise-category-cardio-background);
+}
+
+.dark .page-background[data-tone='other'] {
+  background-color: var(--exercise-category-other-background);
 }
 
 .page-background[data-tone='push'] {
@@ -49,7 +69,7 @@
 }
 
 .dark .page-background[data-success-flash='true'] {
-  background-color: #17492c;
+  background-color: var(--exercise-category-cardio-background);
 }
 
 .page-background__content,

@@ -1603,6 +1603,10 @@
   background: color-mix(in srgb, #a4bad2 8%, var(--surface-high));
 }
 
+.dark .settings-page .exercise-editor-category-trigger.has-category:hover:not(:disabled) {
+  background: var(--exercise-category-background-strong);
+}
+
 .dark .settings-page .exercise-editor-category-trigger:focus-visible {
   border-color: #82aaff;
   box-shadow: 0 0 0 3px rgb(130 170 255 / 24%);
@@ -1647,6 +1651,16 @@
 }
 
 .dark .settings-page .exercise-editor-item:hover {
+  background: var(--exercise-category-background-strong);
+}
+
+.dark .settings-page .exercise-editor-item .exercise-editor-name,
+.dark .settings-page .exercise-editor-item .exercise-editor-btn {
+  color: var(--exercise-category-text);
+}
+
+.dark .settings-page .exercise-editor-item .exercise-editor-btn:hover:not(:disabled) {
+  border-color: var(--exercise-category-border);
   background: var(--exercise-category-background-strong);
 }
 

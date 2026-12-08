@@ -1,5 +1,5 @@
 .cardio-distance-picker {
-  --distance-accent: #39904d;
+  --distance-accent: var(--exercise-category-cardio);
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 72px), 1fr));
   gap: 10px;
@@ -62,19 +62,27 @@
 }
 
 .dark .cardio-distance-button {
-  border-color: color-mix(in srgb, var(--distance-accent) 42%, #59635c);
-  background: var(--card, #171a18);
-  color: var(--foreground, #f3f6f3);
+  border-color: var(--exercise-category-cardio-border);
+  background: var(--exercise-category-cardio-background);
+  color: var(--exercise-category-cardio-text);
 }
 
 .dark .cardio-distance-button:hover {
-  background: color-mix(in srgb, var(--distance-accent) 18%, var(--card, #171a18));
+  background: var(--exercise-category-cardio-background-strong);
 }
 
 .dark .cardio-distance-button[aria-pressed='true'] {
-  border-color: var(--distance-accent);
-  background: var(--distance-accent);
-  color: #fff;
+  border-color: var(--exercise-category-cardio-border);
+  background: var(--exercise-category-cardio-background-strong);
+  color: var(--exercise-category-cardio-text);
+}
+
+.dark .cardio-distance-button[aria-pressed='true']:hover {
+  background: var(--exercise-category-cardio-background-strong);
+}
+
+.dark .cardio-distance-button:focus-visible {
+  outline-color: var(--exercise-category-cardio-border);
 }
 
 @media (max-width: 640px) {

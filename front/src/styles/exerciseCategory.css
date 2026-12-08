@@ -1,11 +1,11 @@
 /*
  * Exercise category colour knobs:
- * - Adjust each --exercise-category-*-background value to make dark cards and
- *   rows softer or more saturated.
- * - Adjust each --exercise-category-*-background-strong value to control how
- *   vivid hovered and selected states become.
- * - Adjust --exercise-category-*-accent, -text, and -icon for the category
- *   edge, label, and dot/icon brightness.
+ * - Adjust each --exercise-category-*-background value to soften or strengthen
+ *   the solid dark-mode fill.
+ * - Adjust each --exercise-category-*-background-strong value for hover and
+ *   selected brightness.
+ * - Adjust each --exercise-category-*-border and -icon value for brighter
+ *   accents. Keep each -text value contrast-safe against both backgrounds.
  */
 
 :root {
@@ -46,38 +46,38 @@
 }
 
 .dark {
-  --exercise-category-push: #fb7185;
-  --exercise-category-push-background: #56252e;
-  --exercise-category-push-background-strong: #71313d;
-  --exercise-category-push-border: #fb7185;
-  --exercise-category-push-text: #ffe4e6;
-  --exercise-category-push-icon: #fda4af;
+  --exercise-category-push: #dc2626;
+  --exercise-category-push-background: #b91c1c;
+  --exercise-category-push-background-strong: #dc2626;
+  --exercise-category-push-border: #fda4af;
+  --exercise-category-push-text: #ffffff;
+  --exercise-category-push-icon: #fecdd3;
 
-  --exercise-category-pull: #60a5fa;
-  --exercise-category-pull-background: #1d3655;
-  --exercise-category-pull-background-strong: #274a73;
-  --exercise-category-pull-border: #60a5fa;
-  --exercise-category-pull-text: #dbeafe;
-  --exercise-category-pull-icon: #93c5fd;
+  --exercise-category-pull: #2563eb;
+  --exercise-category-pull-background: #1e40af;
+  --exercise-category-pull-background-strong: #2563eb;
+  --exercise-category-pull-border: #93c5fd;
+  --exercise-category-pull-text: #ffffff;
+  --exercise-category-pull-icon: #bfdbfe;
 
-  --exercise-category-leg: #fbbf24;
-  --exercise-category-leg-background: #4a391b;
-  --exercise-category-leg-background-strong: #634a20;
-  --exercise-category-leg-border: #fbbf24;
-  --exercise-category-leg-text: #fef3c7;
-  --exercise-category-leg-icon: #fcd34d;
+  --exercise-category-leg: #d97706;
+  --exercise-category-leg-background: #d97706;
+  --exercise-category-leg-background-strong: #f59e0b;
+  --exercise-category-leg-border: #fef3c7;
+  --exercise-category-leg-text: #1c1000;
+  --exercise-category-leg-icon: #ffedd5;
 
-  --exercise-category-cardio: #4ade80;
-  --exercise-category-cardio-background: #183d2b;
-  --exercise-category-cardio-background-strong: #20553a;
-  --exercise-category-cardio-border: #4ade80;
-  --exercise-category-cardio-text: #dcfce7;
-  --exercise-category-cardio-icon: #86efac;
+  --exercise-category-cardio: #16a34a;
+  --exercise-category-cardio-background: #16a34a;
+  --exercise-category-cardio-background-strong: #22c55e;
+  --exercise-category-cardio-border: #86efac;
+  --exercise-category-cardio-text: #03220f;
+  --exercise-category-cardio-icon: #dcfce7;
 
-  --exercise-category-other: #cbd5e1;
-  --exercise-category-other-background: #333d49;
-  --exercise-category-other-background-strong: #465362;
-  --exercise-category-other-border: #cbd5e1;
-  --exercise-category-other-text: #f1f5f9;
-  --exercise-category-other-icon: #cbd5e1;
+  --exercise-category-other: #71717a;
+  --exercise-category-other-background: #52525b;
+  --exercise-category-other-background-strong: #62626c;
+  --exercise-category-other-border: #d4d4d8;
+  --exercise-category-other-text: #ffffff;
+  --exercise-category-other-icon: #e4e4e7;
 }

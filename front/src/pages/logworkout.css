@@ -883,42 +883,87 @@
 
 .dark .logworkout-page[data-category="Push" i] {
   --lw-accent: var(--exercise-category-push);
+  --lw-category-background: var(--exercise-category-push-background);
+  --lw-category-background-strong: var(--exercise-category-push-background-strong);
+  --lw-category-border: var(--exercise-category-push-border);
+  --lw-category-text: var(--exercise-category-push-text);
 }
 
 .dark .logworkout-page[data-category="Pull" i] {
   --lw-accent: var(--exercise-category-pull);
+  --lw-category-background: var(--exercise-category-pull-background);
+  --lw-category-background-strong: var(--exercise-category-pull-background-strong);
+  --lw-category-border: var(--exercise-category-pull-border);
+  --lw-category-text: var(--exercise-category-pull-text);
 }
 
 .dark .logworkout-page[data-category="Leg" i] {
   --lw-accent: var(--exercise-category-leg);
+  --lw-category-background: var(--exercise-category-leg-background);
+  --lw-category-background-strong: var(--exercise-category-leg-background-strong);
+  --lw-category-border: var(--exercise-category-leg-border);
+  --lw-category-text: var(--exercise-category-leg-text);
 }
 
 .dark .logworkout-page[data-category="Cardio" i] {
   --lw-accent: var(--exercise-category-cardio);
+  --lw-category-background: var(--exercise-category-cardio-background);
+  --lw-category-background-strong: var(--exercise-category-cardio-background-strong);
+  --lw-category-border: var(--exercise-category-cardio-border);
+  --lw-category-text: var(--exercise-category-cardio-text);
 }
 
 .dark .logworkout-page[data-category="Other" i] {
   --lw-accent: var(--exercise-category-other);
+  --lw-category-background: var(--exercise-category-other-background);
+  --lw-category-background-strong: var(--exercise-category-other-background-strong);
+  --lw-category-border: var(--exercise-category-other-border);
+  --lw-category-text: var(--exercise-category-other-text);
 }
 
 .dark .logworkout-page .option-push {
-  --opt: var(--exercise-category-push);
+  --opt: var(--exercise-category-push-icon);
+  --opt-hover-background: var(--exercise-category-push-background-strong);
+  --opt-border: var(--exercise-category-push-border);
+  background: var(--exercise-category-push-background);
+  border: 1px solid var(--exercise-category-push-border);
+  color: var(--exercise-category-push-text);
 }
 
 .dark .logworkout-page .option-pull {
-  --opt: var(--exercise-category-pull);
+  --opt: var(--exercise-category-pull-icon);
+  --opt-hover-background: var(--exercise-category-pull-background-strong);
+  --opt-border: var(--exercise-category-pull-border);
+  background: var(--exercise-category-pull-background);
+  border: 1px solid var(--exercise-category-pull-border);
+  color: var(--exercise-category-pull-text);
 }
 
 .dark .logworkout-page .option-leg {
-  --opt: var(--exercise-category-leg);
+  --opt: var(--exercise-category-leg-icon);
+  --opt-hover-background: var(--exercise-category-leg-background-strong);
+  --opt-border: var(--exercise-category-leg-border);
+  background: var(--exercise-category-leg-background);
+  border: 1px solid var(--exercise-category-leg-border);
+  color: var(--exercise-category-leg-text);
 }
 
 .dark .logworkout-page .option-cardio {
-  --opt: var(--exercise-category-cardio);
+  --opt: var(--exercise-category-cardio-icon);
+  --opt-hover-background: var(--exercise-category-cardio-background-strong);
+  --opt-border: var(--exercise-category-cardio-border);
+  background: var(--exercise-category-cardio-background);
+  border: 1px solid var(--exercise-category-cardio-border);
+  color: var(--exercise-category-cardio-text);
 }
 
 .dark .logworkout-page .option-other {
-  --opt: var(--exercise-category-other);
+  --opt: var(--exercise-category-other-icon);
+  --opt-hover-background: var(--exercise-category-other-background-strong);
+  --opt-border: var(--exercise-category-other-border);
+  background: var(--exercise-category-other-background);
+  border: 1px solid var(--exercise-category-other-border);
+  color: var(--exercise-category-other-text);
 }
 
 .dark .logworkout-page .field input[type="number"],
@@ -945,20 +990,24 @@
 }
 
 .dark .logworkout-page[data-category] .custom-select-trigger {
-  border-color: color-mix(in srgb, var(--lw-accent) 52%, transparent);
-  background-color: color-mix(in srgb, var(--lw-accent) 26%, var(--lg-field));
+  border-color: var(--lw-category-border);
+  background-color: var(--lw-category-background);
+  color: var(--lw-category-text);
 }
 
 .dark .logworkout-page .custom-select-list {
   box-shadow: 0 8px 24px rgb(0 0 0 / 40%);
 }
 
-.dark .logworkout-page .custom-select-option:hover {
-  background: color-mix(in srgb, var(--opt) 24%, var(--surface-high));
+.dark .logworkout-page .custom-select-option:hover,
+.dark .logworkout-page .custom-select-option:focus-visible {
+  background: var(--opt-hover-background);
+  border-color: var(--opt-border);
 }
 
 .dark .logworkout-page .custom-select-option.selected {
-  background: color-mix(in srgb, var(--opt) 32%, var(--surface-high));
+  background: var(--opt-hover-background);
+  border-color: var(--opt-border);
 }
 
 .dark .logworkout-page .primary-btn {

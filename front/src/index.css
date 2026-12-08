@@ -878,7 +878,6 @@ html, body, #root {
   .dash-stat,
   .dash-card,
   .dash-create,
-  .dash-row,
   .dash-week-day,
   .dash-calendar-day,
   .dash-calendar-toggle,
@@ -889,25 +888,20 @@ html, body, #root {
   .history-empty,
   .session-entries,
   .logworkout-card,
-  .not-found-card,
-  .cardio-distance-button
+  .not-found-card
 ) {
   background: var(--surface) !important;
   border-color: var(--border) !important;
   color: var(--text);
 }
 
-:root.dark .dash-row-tile,
 :root.dark .dash-stat-icon,
 :root.dark .dash-week-day:hover,
 :root.dark .dash-calendar-day:hover,
-:root.dark .dash-category-option,
 :root.dark .exercise-editor-category-list,
-:root.dark .custom-select-option,
-:root.dark .progress-page .custom-select-option,
-:root.dark .history-entry,
+:root.dark .custom-select-option:not([class*="option-"]),
 :root.dark .settings-tab.active,
-:root.dark .cardio-distance-button[aria-pressed='true'] {
+:root.dark .dash-category-option:not([class*="option-"]) {
   background-color: var(--surface-raised) !important;
   border-color: var(--border) !important;
 }
@@ -933,8 +927,8 @@ html, body, #root {
 :root.dark .dash-row[data-category='Cardio'] { --row-accent: var(--exercise-category-cardio-icon); }
 :root.dark .dash-row[data-category='Other'] { --row-accent: var(--exercise-category-other-icon); }
 
-:root.dark .logworkout-page[data-category] .custom-select-trigger,
-:root.dark .logworkout-page .custom-select-option,
+:root.dark .logworkout-page:not([data-category]) .custom-select-trigger,
+:root.dark .logworkout-page .custom-select-option:not([class*="option-"]),
 :root.dark .dash-create-form .custom-select-option:not([class*="option-"]),
 :root.dark .dash-create-form .dash-category-option:not([class*="option-"]) {
   background: var(--surface) !important;
@@ -942,8 +936,8 @@ html, body, #root {
   color: var(--text);
 }
 
-:root.dark .logworkout-page .custom-select-option:hover,
-:root.dark .logworkout-page .custom-select-option.selected,
+:root.dark .logworkout-page .custom-select-option:not([class*="option-"]):hover,
+:root.dark .logworkout-page .custom-select-option:not([class*="option-"]).selected,
 :root.dark .dash-create-form .custom-select-option:not([class*="option-"]):hover,
 :root.dark .dash-create-form .dash-category-option:not([class*="option-"]):hover {
   background: var(--surface-raised) !important;
@@ -965,10 +959,6 @@ html, body, #root {
 :root.dark :is(.status-message.is-success, .status-message.is-error) {
   background: var(--surface) !important;
   border-color: var(--border) !important;
-}
-
-:root.dark .page-background[data-tone] {
-  background-color: var(--bg) !important;
 }
 
 :root.dark :is(.dash-skeleton::after, .history-skeleton::after, .progress-skeleton::after) {
