@@ -115,10 +115,11 @@ def list_user_exercise_progress(
         _user_logs_query(
             client,
             user_id,
-            "log_date, weight, reps, duration_seconds, distance_km, created_at",
+            "log_date, weight, reps, duration_seconds, distance_km, created_at, id",
         )
         .eq("exercise_id", exercise_id)
         .order("log_date", desc=False)
-        .order("created_at", desc=False),
+        .order("created_at", desc=False)
+        .order("id", desc=False),
         "Failed to load workout progress",
     )

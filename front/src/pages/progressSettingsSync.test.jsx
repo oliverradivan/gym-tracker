@@ -154,6 +154,57 @@ describe('progress and settings preference synchronization', () => {
     ).toHaveLength(1)
   })
 
+  it('shows a progress error and retries the failed request', async () => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
+    let progressCalls = 0
+    authFetch.mockImplementation(async (path) => {
+      if (path === '/exercises') {
+        return {
+          ok: true,
+          json: async () => ({
+            exercises: [{ id: 'bench', name: 'Bench Press', category: 'Push' }],
+          }),
+        }
+      }
+      if (path.startsWith('/workout-logs/progress')) {
+        progressCalls += 1
+        if (progressCalls === 1) return { ok: false }
+        return {
+          ok: true,
+          json: async () => ({
+            progress: [{ date: '2025-01-01', volume: 100, weight: 100, reps: 5 }],
+          }),
+        }
+      }
+      throw new Error(`Unexpected request: ${path}`)
+    })
+
+    Object.defineProperty(window, 'matchMedia', {
+      configurable: true,
+      value: vi.fn().mockImplementation((media) => ({
+        matches: false,
+        media,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      })),
+    })
+
+    render(
+      <MemoryRouter initialEntries={['/progress/bench']}>
+        <Routes>
+          <Route path="/progress/:exerciseId" element={<ProgressPage />} />
+        </Routes>
+      </MemoryRouter>
+    )
+
+    expect(await screen.findByText('Unable to load progress')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }))
+
+    expect(await screen.findByTestId('progress-chart-panel')).toBeTruthy()
+    expect(progressCalls).toBe(2)
+    consoleError.mockRestore()
+  })
+
   it('does not expose failed progress requests for an invalid URL exercise', async () => {
     const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
     authFetch.mockImplementation(async (path) => {

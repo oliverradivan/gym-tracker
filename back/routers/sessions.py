@@ -10,24 +10,32 @@ router = APIRouter(prefix="/api")
 
 def build_progress_series(rows, is_cardio: bool = False):
     if is_cardio:
-        result = []
+        best_by_date = {}
         for row in rows or []:
             date_value = row.get("log_date")
             duration = row.get("duration_seconds")
             if not date_value or duration is None or int(duration) <= 0:
                 continue
             distance = row.get("distance_km")
-            distance = float(distance) if distance is not None else None
-            if distance is not None and distance.is_integer():
-                distance = int(distance)
+            if distance is None or float(distance) <= 0:
+                continue
+            pace = int(duration) / float(distance)
+            current = best_by_date.get(date_value)
+            if current is None or pace < current[0]:
+                best_by_date[date_value] = (pace, row)
+
+        result = []
+        for date_value in sorted(best_by_date):
+            row = best_by_date[date_value][1]
+            distance = float(row["distance_km"])
             result.append({
                 "date": date_value,
-                "duration_seconds": int(duration),
-                "distance_km": distance,
+                "duration_seconds": int(row["duration_seconds"]),
+                "distance_km": int(distance) if distance.is_integer() else distance,
             })
         return result
 
-    grouped = {}
+    best_by_date = {}
 
     for row in rows or []:
         date_value = row.get("log_date")
@@ -36,35 +44,19 @@ def build_progress_series(rows, is_cardio: bool = False):
 
         weight = float(row.get("weight") or 0)
         reps = float(row.get("reps") or 0)
-        volume = weight * reps
-
-        if date_value not in grouped:
-            grouped[date_value] = {"date": date_value, "volume": 0.0, "reps": 0.0, "weight": 0.0}
-
-        grouped[date_value]["volume"] += volume
-        grouped[date_value]["reps"] += reps
-        grouped[date_value]["weight"] += weight
+        current = best_by_date.get(date_value)
+        if current is None or (weight, reps) > current[:2]:
+            best_by_date[date_value] = (weight, reps)
 
     result = []
-    for date_value in sorted(grouped):
-        entry = grouped[date_value]
-        volume_value = entry["volume"]
-        if float(volume_value).is_integer():
-            volume_value = int(volume_value)
-
-        reps_value = entry["reps"]
-        if float(reps_value).is_integer():
-            reps_value = int(reps_value)
-
-        weight_value = entry["weight"]
-        if float(weight_value).is_integer():
-            weight_value = int(weight_value)
-
+    for date_value in sorted(best_by_date):
+        weight, reps = best_by_date[date_value]
+        volume = weight * reps
         result.append({
-            "date": entry["date"],
-            "volume": volume_value,
-            "reps": reps_value,
-            "weight": weight_value,
+            "date": date_value,
+            "volume": int(volume) if volume.is_integer() else volume,
+            "reps": int(reps) if reps.is_integer() else reps,
+            "weight": int(weight) if weight.is_integer() else weight,
         })
 
     return result

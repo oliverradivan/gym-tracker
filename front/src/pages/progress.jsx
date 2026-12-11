@@ -5,6 +5,7 @@ import { useWorkouts } from '../context/WorkoutsContext'
 import {
   getBestPacePoint,
   getPaceSecondsPerKm,
+  parseProgressDate,
 } from '../lib/progressSummary'
 import { CARDIO_DISTANCES_KM } from '../lib/cardioDuration'
 import { getCachedExercises } from '../lib/exerciseCache'
@@ -119,6 +120,8 @@ function ProgressPage() {
   const [selectedExerciseId, setSelectedExerciseId] = useState('')
   const [selectedDistanceKm, setSelectedDistanceKm] = useState(CARDIO_DISTANCES_KM[0])
   const [progress, setProgress] = useState([])
+  const [progressError, setProgressError] = useState(false)
+  const [progressRetry, setProgressRetry] = useState(0)
   const [selectedMetric, setSelectedMetric] = useState('volume')
   const [loading, setLoading] = useState(true)
   const [isMobile, setIsMobile] = useState(() => (typeof window === 'undefined' ? false : window.matchMedia('(max-width: 640px)').matches))
@@ -192,8 +195,10 @@ function ProgressPage() {
             if (progressResult.error) {
               console.error(progressResult.error)
               setProgress([])
+              setProgressError(true)
             } else {
               loadedExerciseRef.current = urlExercise.id
+              setProgressError(false)
               setProgress(
                 Array.isArray(progressResult.progress?.progress)
                   ? progressResult.progress.progress
@@ -204,6 +209,7 @@ function ProgressPage() {
         } else {
           setSelectedExerciseId('')
           setProgress([])
+          setProgressError(false)
         }
       } catch (error) {
         console.error(error)
@@ -222,6 +228,7 @@ function ProgressPage() {
       if (!session || !selectedExerciseId) {
         loadedExerciseRef.current = ''
         setProgress([])
+        setProgressError(false)
         const parallelRequest = parallelProgressRef.current
         if (
           !parallelRequest ||
@@ -241,24 +248,29 @@ function ProgressPage() {
         return
       }
       try {
+        setProgressError(false)
         // Only show the spinner when switching to a different exercise.
-        if (loadedExerciseRef.current !== selectedExerciseId) setLoading(true)
+        if (loadedExerciseRef.current !== selectedExerciseId || progressRetry > 0) {
+          setLoading(true)
+        }
         const response = await authFetch(`/workout-logs/progress?exercise_id=${selectedExerciseId}`)
         if (!response.ok) throw new Error('Unable to load progress.')
         const result = await response.json()
         if (!cancelled) {
           loadedExerciseRef.current = selectedExerciseId
+          setProgressError(false)
           setProgress(Array.isArray(result?.progress) ? result.progress : [])
         }
       } catch (error) {
         console.error(error)
+        if (!cancelled) setProgressError(true)
       } finally {
         if (!cancelled) setLoading(false)
       }
     }
     loadProgress()
     return () => { cancelled = true }
-  }, [exerciseId, selectedExerciseId, session, authFetch, version])
+  }, [exerciseId, selectedExerciseId, session, authFetch, version, progressRetry])
 
   const selectedExercise = exercises.find((exercise) => exercise.id === selectedExerciseId)
   const category = getExerciseCategory(selectedExercise)
@@ -334,10 +346,11 @@ function ProgressPage() {
       const rawValue = category === EXERCISE_CATEGORIES.CARDIO
         ? getPaceSecondsPerKm(point)
         : Number(point[chartMetric] || 0)
-      if (rawValue === null) return []
+      const date = parseProgressDate(point.date)
+      if (rawValue === null || !date) return []
       return {
         progressIndex,
-        date: point.date ? new Date(`${point.date}T00:00:00Z`) : null,
+        date,
         actualValue: rawValue,
       }
     })
@@ -454,6 +467,22 @@ function ProgressPage() {
           />
         ) : loading ? (
           <LoadingSpinner label="Make muscles, not excuses." showLabel />
+        ) : progressError && selectedExercise ? (
+          <div className="progress-error" role="alert">
+            <p className="status-message">Unable to load progress</p>
+            <button
+              type="button"
+              className="metric-toggle"
+              onClick={() => {
+                parallelProgressRef.current = null
+                setProgressError(false)
+                setLoading(true)
+                setProgressRetry((current) => current + 1)
+              }}
+            >
+              Retry
+            </button>
+          </div>
         ) : !selectedExercise ? (
           <div className="progress-empty">
             <p className="status-message">Choose an exercise to see your trend.</p>

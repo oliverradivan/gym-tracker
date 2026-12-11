@@ -76,7 +76,7 @@ class CappedQuery:
 
 
 class CappedClient:
-    def __init__(self, rows, row_cap=333):
+    def __init__(self, rows, row_cap=1000):
         self.rows = rows
         self.row_cap = row_cap
         self.offsets = []

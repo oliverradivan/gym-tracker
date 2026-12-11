@@ -29,18 +29,48 @@ def test_normalize_exercise_name_trims_and_cleans():
     assert normalize_exercise_name("  squat   - 5  ") == "squat 5"
 
 
-def test_build_progress_series_groups_by_date_and_calculates_volume():
+def test_build_progress_series_uses_best_strength_entry_per_date():
     rows = [
         {"log_date": "2026-01-01", "weight": 100, "reps": 5},
         {"log_date": "2026-01-01", "weight": 80, "reps": 8},
+        {"log_date": "2026-01-01", "weight": 100, "reps": 7},
         {"log_date": "2026-01-03", "weight": 110, "reps": 6},
     ]
 
     result = build_progress_series(rows)
 
     assert result == [
-        {"date": "2026-01-01", "volume": 1140, "reps": 13, "weight": 180},
+        {"date": "2026-01-01", "volume": 700, "reps": 7, "weight": 100},
         {"date": "2026-01-03", "volume": 660, "reps": 6, "weight": 110},
+    ]
+
+
+def test_build_progress_series_uses_fastest_valid_cardio_pace_per_date():
+    rows = [
+        {
+            "log_date": "2026-01-01",
+            "duration_seconds": 600,
+            "distance_km": None,
+        },
+        {
+            "log_date": "2026-01-01",
+            "duration_seconds": 1800,
+            "distance_km": 5,
+        },
+        {
+            "log_date": "2026-01-01",
+            "duration_seconds": 2400,
+            "distance_km": 8,
+        },
+        {
+            "log_date": "2026-01-02",
+            "duration_seconds": 900,
+            "distance_km": None,
+        },
+    ]
+
+    assert build_progress_series(rows, is_cardio=True) == [
+        {"date": "2026-01-01", "duration_seconds": 2400, "distance_km": 8},
     ]
 
 
@@ -482,7 +512,7 @@ def test_non_cardio_payload_rejects_distance():
         )
 
 
-def test_cardio_progress_keeps_distance_and_ignores_legacy_rows_without_duration():
+def test_cardio_progress_ignores_entries_without_valid_pace():
     rows = [
         {
             "log_date": "2026-01-01",
@@ -497,7 +527,6 @@ def test_cardio_progress_keeps_distance_and_ignores_legacy_rows_without_duration
 
     assert build_progress_series(rows, is_cardio=True) == [
         {"date": "2026-01-01", "duration_seconds": 1930, "distance_km": 5.25},
-        {"date": "2026-01-02", "duration_seconds": 360, "distance_km": None},
     ]
 
 

@@ -3,7 +3,22 @@ import {
   formatPace,
   getBestPacePoint,
   getPaceSecondsPerKm,
+  parseProgressDate,
 } from './progressSummary'
+
+describe('progress date parsing', () => {
+  it('keeps API calendar dates on the same local calendar day', () => {
+    const date = parseProgressDate('2026-01-01')
+
+    expect(date).not.toBeNull()
+    expect([date.getFullYear(), date.getMonth() + 1, date.getDate()]).toEqual([
+      2026,
+      1,
+      1,
+    ])
+    expect(parseProgressDate('2026-02-30')).toBeNull()
+  })
+})
 
 describe('cardio pace helpers', () => {
   it('returns no best point for non-cardio or empty history', () => {
