@@ -70,8 +70,7 @@ export default function ProgressChartPanel({
         formatValue={category === EXERCISE_CATEGORIES.CARDIO ? (value) => formatPace(Math.abs(value)) : undefined}
       />
       <XAxis
-        tickMode={chartRange === 'month' ? 'interval' : 'data'}
-        intervalDays={1}
+        tickMode="data"
         numTicks={chartData.length}
         formatLabel={chartData.length > 12
           ? (date) => `${date.getMonth() + 1}/${date.getDate()}`
