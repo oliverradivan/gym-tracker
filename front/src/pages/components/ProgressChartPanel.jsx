@@ -33,6 +33,7 @@ export default function ProgressChartPanel({
   bestPacePoint,
   category,
   chartData,
+  chartDateRange,
   chartMetric,
   chartRange,
   chartScrollMax,
@@ -53,6 +54,7 @@ export default function ProgressChartPanel({
     <LineChart
       data={chartData}
       xDataKey="date"
+      xDomain={chartDateRange ? [chartDateRange.startDate, chartDateRange.endDate] : undefined}
       animationDuration={prefersReducedMotion ? 0 : 600}
       animationEasing="cubic-bezier(0.22, 1, 0.36, 1)"
       key={chartMetric}
@@ -71,6 +73,9 @@ export default function ProgressChartPanel({
         tickMode={chartRange === 'month' ? 'interval' : 'data'}
         intervalDays={1}
         numTicks={chartData.length}
+        formatLabel={chartData.length > 12
+          ? (date) => `${date.getMonth() + 1}/${date.getDate()}`
+          : undefined}
       />
       <ChartTooltip
         backgroundColor="var(--tooltip-bg)"
@@ -104,10 +109,10 @@ export default function ProgressChartPanel({
         </p>
       ) : chartData.length === 0 ? (
         <p className="status-message" role="status">No workouts in the last 30 days.</p>
-      ) : isMobile && graphScrollable ? (
+      ) : graphScrollable ? (
         <>
           <div className="chart-scroll-wrapper" ref={chartScrollRef} data-swipe-ignore>
-            <div style={{ width: `${Math.max(800, progressLength * 45)}px`, height: '400px' }}>
+            <div style={{ width: `${Math.max(800, progressLength * (progressLength > 12 ? 72 : 45))}px`, height: '400px' }}>
               {renderChart()}
             </div>
           </div>

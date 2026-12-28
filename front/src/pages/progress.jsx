@@ -33,6 +33,10 @@ const formatDisplayDate = (date) => {
   return year && month && day ? `${day}/${month}/${year}` : String(date || '')
 }
 
+const formatDateObject = (date) => formatDisplayDate(
+  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+)
+
 function ProgressLoadingSkeleton({ category, exerciseName }) {
   const isCardio = category === EXERCISE_CATEGORIES.CARDIO
 
@@ -357,13 +361,27 @@ function ProgressPage() {
     })
   }, [displayedProgress, chartMetric, category])
 
+  const chartDateRange = useMemo(() => {
+    if (chartRange !== 'month') return null
+    const latestDate = displayedProgress.reduce((latest, point) => {
+      const date = parseProgressDate(point.date)
+      return date && (!latest || date > latest) ? date : latest
+    }, null)
+    if (!latestDate) return null
+    const startDate = new Date(latestDate)
+    startDate.setDate(startDate.getDate() - 30)
+    return { startDate, endDate: latestDate }
+  }, [chartRange, displayedProgress])
+
   const visibleChartData = useMemo(() => {
-    if (chartRange === 'all') return chartData
-    const cutoff = new Date()
-    cutoff.setDate(cutoff.getDate() - 30)
-    cutoff.setHours(0, 0, 0, 0)
-    return chartData.filter((point) => point.date >= cutoff)
-  }, [chartData, chartRange])
+    if (!chartDateRange) return chartData
+    return chartData.filter(
+      (point) => point.date >= chartDateRange.startDate && point.date <= chartDateRange.endDate
+    )
+  }, [chartData, chartDateRange])
+
+  const autoScrollDenseHistory = chartRange === 'all' && chartData.length > 12
+  const chartIsScrollable = autoScrollDenseHistory || (isMobile && graphScrollable)
 
   const bestPaceChartPoint = bestPacePoint
     ? visibleChartData.find((point) => point.progressIndex === bestPacePoint.index)
@@ -371,7 +389,7 @@ function ProgressPage() {
 
   useEffect(() => {
     const node = chartScrollRef.current
-    if (!node || !isMobile || !graphScrollable) {
+    if (!node || !chartIsScrollable) {
       setChartScrollPosition(0)
       setChartScrollMax(0)
       return
@@ -396,7 +414,7 @@ function ProgressPage() {
       if (resizeObserver) resizeObserver.disconnect()
       cancelAnimationFrame(frame)
     }
-  }, [isMobile, graphScrollable, visibleChartData.length, chartMetric])
+  }, [chartIsScrollable, visibleChartData.length, chartMetric])
 
   const handleChartSliderChange = (event) => {
     const value = Number(event.target.value)
@@ -568,19 +586,27 @@ function ProgressPage() {
                 All history
               </button>
             </div>
+            {chartRange === 'month' && chartDateRange && (
+              <p className="chart-range-caption" role="status">
+                Most recent workout: {formatDateObject(chartDateRange.endDate)}
+                {' · '}
+                30 days before: {formatDateObject(chartDateRange.startDate)}
+              </p>
+            )}
 
             <ProgressChartPanel
               bestPaceChartPoint={bestPaceChartPoint}
               bestPacePoint={bestPacePoint}
               category={category}
               chartData={visibleChartData}
+              chartDateRange={chartDateRange}
               chartMetric={chartMetric}
               chartRange={chartRange}
               chartScrollMax={chartScrollMax}
               chartScrollPosition={chartScrollPosition}
               chartScrollRef={chartScrollRef}
               chartStroke={chartStroke}
-              graphScrollable={graphScrollable}
+              graphScrollable={chartIsScrollable}
               handleChartSliderChange={handleChartSliderChange}
               isMobile={isMobile}
               metricLabel={metricLabel}

@@ -82,6 +82,7 @@ const XAxisInner = memo(function XAxisInner({
   tickerHalfWidth = 50,
   tickMode = "data",
   intervalDays,
+  formatLabel,
   container
 }) {
   const { xScale, margin, tooltipData, data, xAccessor, dateLabels, xDomain } =
@@ -147,7 +148,7 @@ const XAxisInner = memo(function XAxisInner({
           hoveredLabel={hoveredLabel}
           isHovering={isHovering}
           key={`${item.date.getTime()}-${item.x}`}
-          label={item.label}
+          label={formatLabel ? formatLabel(item.date) : item.label}
           tickerHalfWidth={tickerHalfWidth}
           x={item.x}
         />
