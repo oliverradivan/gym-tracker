@@ -123,6 +123,7 @@ function ProgressPage() {
   const [progressError, setProgressError] = useState(false)
   const [progressRetry, setProgressRetry] = useState(0)
   const [selectedMetric, setSelectedMetric] = useState('volume')
+  const [chartRange, setChartRange] = useState('all')
   const [loading, setLoading] = useState(true)
   const [isMobile, setIsMobile] = useState(() => (typeof window === 'undefined' ? false : window.matchMedia('(max-width: 640px)').matches))
   const [selectOpen, setSelectOpen] = useState(false)
@@ -356,8 +357,16 @@ function ProgressPage() {
     })
   }, [displayedProgress, chartMetric, category])
 
+  const visibleChartData = useMemo(() => {
+    if (chartRange === 'all') return chartData
+    const cutoff = new Date()
+    cutoff.setDate(cutoff.getDate() - 30)
+    cutoff.setHours(0, 0, 0, 0)
+    return chartData.filter((point) => point.date >= cutoff)
+  }, [chartData, chartRange])
+
   const bestPaceChartPoint = bestPacePoint
-    ? chartData.find((point) => point.progressIndex === bestPacePoint.index)
+    ? visibleChartData.find((point) => point.progressIndex === bestPacePoint.index)
     : null
 
   useEffect(() => {
@@ -387,7 +396,7 @@ function ProgressPage() {
       if (resizeObserver) resizeObserver.disconnect()
       cancelAnimationFrame(frame)
     }
-  }, [isMobile, graphScrollable, chartData.length, chartMetric])
+  }, [isMobile, graphScrollable, visibleChartData.length, chartMetric])
 
   const handleChartSliderChange = (event) => {
     const value = Number(event.target.value)
@@ -541,12 +550,32 @@ function ProgressPage() {
               </div>
             )}
 
+            <div className="metric-toggle chart-range-toggle" role="group" aria-label="Chart date range">
+              <button
+                type="button"
+                className={chartRange === 'month' ? 'active' : ''}
+                aria-pressed={chartRange === 'month'}
+                onClick={() => setChartRange('month')}
+              >
+                Last month
+              </button>
+              <button
+                type="button"
+                className={chartRange === 'all' ? 'active' : ''}
+                aria-pressed={chartRange === 'all'}
+                onClick={() => setChartRange('all')}
+              >
+                All history
+              </button>
+            </div>
+
             <ProgressChartPanel
               bestPaceChartPoint={bestPaceChartPoint}
               bestPacePoint={bestPacePoint}
               category={category}
-              chartData={chartData}
+              chartData={visibleChartData}
               chartMetric={chartMetric}
+              chartRange={chartRange}
               chartScrollMax={chartScrollMax}
               chartScrollPosition={chartScrollPosition}
               chartScrollRef={chartScrollRef}
@@ -555,7 +584,7 @@ function ProgressPage() {
               handleChartSliderChange={handleChartSliderChange}
               isMobile={isMobile}
               metricLabel={metricLabel}
-              progressLength={chartData.length}
+              progressLength={visibleChartData.length}
             />
 
             <ProgressHistoryTable

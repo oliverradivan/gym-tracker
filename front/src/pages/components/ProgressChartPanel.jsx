@@ -34,6 +34,7 @@ export default function ProgressChartPanel({
   category,
   chartData,
   chartMetric,
+  chartRange,
   chartScrollMax,
   chartScrollPosition,
   chartScrollRef,
@@ -57,7 +58,7 @@ export default function ProgressChartPanel({
       key={chartMetric}
       style={{ touchAction: isMobile && graphScrollable ? 'pan-x' : 'none' }}
     >
-      <Grid horizontal vertical intervalDays={4} />
+      <Grid horizontal />
       <Line dataKey="actualValue" stroke={chartStroke} curve={curveLinear} fadeEdges showHighlight={true} showMarkers />
       {category === EXERCISE_CATEGORIES.CARDIO && (
         <BestPaceMarker point={bestPaceChartPoint} color={chartStroke} />
@@ -66,7 +67,11 @@ export default function ProgressChartPanel({
         formatLargeNumbers={false}
         formatValue={category === EXERCISE_CATEGORIES.CARDIO ? (value) => formatPace(Math.abs(value)) : undefined}
       />
-      <XAxis tickMode="interval" intervalDays={4} />
+      <XAxis
+        tickMode={chartRange === 'month' ? 'interval' : 'data'}
+        intervalDays={1}
+        numTicks={chartData.length}
+      />
       <ChartTooltip
         backgroundColor="var(--tooltip-bg)"
         animateCrosshair={false}
@@ -93,8 +98,12 @@ export default function ProgressChartPanel({
       )}
       {category === EXERCISE_CATEGORIES.CARDIO && chartData.length === 0 ? (
         <p className="status-message" role="status">
-          Log a cardio workout with distance to see your pace trend.
+          {chartRange === 'month'
+            ? 'No workouts in the last 30 days.'
+            : 'Log a cardio workout with distance to see your pace trend.'}
         </p>
+      ) : chartData.length === 0 ? (
+        <p className="status-message" role="status">No workouts in the last 30 days.</p>
       ) : isMobile && graphScrollable ? (
         <>
           <div className="chart-scroll-wrapper" ref={chartScrollRef} data-swipe-ignore>
