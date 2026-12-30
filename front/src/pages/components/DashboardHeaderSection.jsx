@@ -23,7 +23,7 @@ export default function DashboardHeaderSection({ username }) {
   return (
     <header className="dash-header">
       <h1 className="dash-greeting">
-        {greeting}, <span className="dash-username"> {displayUsername}</span>
+        {greeting} <span className="dash-username"> {displayUsername}</span>
       </h1>
       <div className="dash-header-footer">
         <img
