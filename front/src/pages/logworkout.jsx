@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/authContext'
 import { useWorkouts } from '../context/WorkoutsContext'
@@ -519,7 +520,7 @@ function LogWorkoutPage() {
                     </svg>
                   </span>
                 </button>
-                {pbBurst && (
+                {pbBurst && createPortal(
                   <span key={pbBurst.id} className="pb-confetti" aria-hidden="true">
                     {Array.from({ length: 48 }, (_, index) => {
                       const angle = ((index * 137.5) % 360) * Math.PI / 180
@@ -538,7 +539,8 @@ function LogWorkoutPage() {
                         />
                       )
                     })}
-                  </span>
+                  </span>,
+                  document.body,
                 )}
               </div>
             </div>

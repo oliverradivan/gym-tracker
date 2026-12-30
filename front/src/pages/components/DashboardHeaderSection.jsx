@@ -10,12 +10,12 @@ export default function DashboardHeaderSection({ username }) {
   const hour = now.getHours()
   const greeting =
     hour >= 5 && hour < 12
-      ? 'Good morning'
+      ? 'Good  morning'
       : hour >= 12 && hour < 17
-        ? 'Good afternoon'
+        ? 'Good  afternoon'
         : hour >= 17 && hour < 21
-          ? 'Good evening'
-          : 'Good night'
+          ? 'Good  evening'
+          : 'Good  night'
   const displayUsername = username
     ? username.charAt(0).toUpperCase() + username.slice(1)
     : username
@@ -23,7 +23,7 @@ export default function DashboardHeaderSection({ username }) {
   return (
     <header className="dash-header">
       <h1 className="dash-greeting">
-        {greeting} <span className="dash-username"> {displayUsername}. </span>
+        {greeting } <span className="dash-username"> { displayUsername}. </span>
       </h1>
       <div className="dash-header-footer">
         <img
