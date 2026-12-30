@@ -491,33 +491,40 @@
 }
 
 .logworkout-page .pb-confetti {
-  position: absolute;
-  z-index: 5;
-  inset: 50% auto auto 50%;
-  width: 0;
-  height: 0;
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
   pointer-events: none;
+  overflow: hidden;
 }
 
 .logworkout-page .pb-confetti i {
   position: absolute;
-  left: 0;
-  top: 0;
+  left: var(--confetti-origin-x);
+  top: var(--confetti-origin-y);
   width: 8px;
   height: 12px;
   border-radius: 2px;
   background: hsl(var(--confetti-hue), 88%, 58%);
-  animation: pb-confetti-burst 850ms cubic-bezier(.15,.72,.25,1) both;
+  animation: pb-confetti-fall 2s linear var(--confetti-delay) both;
 }
 
-@keyframes pb-confetti-burst {
-  from {
+@keyframes pb-confetti-fall {
+  0% {
     opacity: 1;
     transform: translate(-50%, -50%) rotate(0deg);
   }
-  to {
+  12% {
+    opacity: 1;
+    transform: translate(calc(-50% + var(--confetti-x)), calc(-50% - 90px)) rotate(180deg);
+  }
+  38% {
+    opacity: 1;
+    transform: translate(calc(-50% + var(--confetti-x)), calc(-50% + var(--confetti-up))) rotate(360deg);
+  }
+  100% {
     opacity: 0;
-    transform: translate(calc(-50% + var(--confetti-x)), calc(-50% + var(--confetti-y))) rotate(540deg);
+    transform: translate(calc(-50% + var(--confetti-x)), calc(100vh - var(--confetti-origin-y) + 30px)) rotate(900deg);
   }
 }
 
@@ -525,6 +532,10 @@
   .logworkout-page .pb-confetti {
     display: none;
   }
+}
+
+.logworkout-page .pb-message {
+  font-weight: 750;
 }
 
 /* Colours are spelled out for every state so hover/press never wash out */

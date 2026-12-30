@@ -25,7 +25,9 @@ import LiquidGlassDefs from '../components/LiquidGlassDefs'
 const MIN_SPINNER_MS = 450
 const SUCCESS_BUTTON_FEEDBACK_MS = 600
 const SUCCESS_REDIRECT_DELAY_MS = 1100
+const PB_REDIRECT_DELAY_MS = 2300
 const SUCCESS_MESSAGE = 'Workout saved!'
+const PB_MESSAGE = 'Well done! New personal best!'
 
 const getTodayKey = () => {
   const date = new Date()
@@ -53,13 +55,15 @@ function LogWorkoutPage() {
   const [selectOpen, setSelectOpen] = useState(false)
   const [savePhase, setSavePhase] = useState('idle')
   const [successFlashLocationKey, setSuccessFlashLocationKey] = useState(null)
-  const [pbBurst, setPbBurst] = useState(0)
+  const [pbBurst, setPbBurst] = useState(null)
+  const [newPersonalBestSaved, setNewPersonalBestSaved] = useState(false)
   const dateInputRef = useRef(null)
   const selectRef = useRef(null)
   const navigate = useNavigate()
   const { user, session, authFetch, setMessage: setGlobalMessage } = useAuth()
   const { addLog, exerciseVersion } = useWorkouts()
   const authFetchRef = useRef(authFetch)
+  const saveActionRef = useRef(null)
 
   useEffect(() => {
     authFetchRef.current = authFetch
@@ -72,10 +76,10 @@ function LogWorkoutPage() {
 
     const timer = window.setTimeout(
       () => navigate('/history'),
-      SUCCESS_REDIRECT_DELAY_MS,
+      newPersonalBestSaved ? PB_REDIRECT_DELAY_MS : SUCCESS_REDIRECT_DELAY_MS,
     )
     return () => window.clearTimeout(timer)
-  }, [location.key, navigate, successFlashLocationKey])
+  }, [location.key, navigate, newPersonalBestSaved, successFlashLocationKey])
 
   useEffect(() => {
     if (savePhase !== 'success') return undefined
@@ -212,6 +216,7 @@ function LogWorkoutPage() {
     }
 
     setMessage('')
+    setNewPersonalBestSaved(false)
     setSavePhase('saving')
     const startedAt = Date.now()
     let newPersonalBest = false
@@ -273,7 +278,15 @@ function LogWorkoutPage() {
       setMessage(SUCCESS_MESSAGE)
       setSavePhase('success')
       setSuccessFlashLocationKey(location.key)
-      if (newPersonalBest) setPbBurst((current) => current + 1)
+      if (newPersonalBest) {
+        const buttonRect = saveActionRef.current?.getBoundingClientRect()
+        setNewPersonalBestSaved(true)
+        setPbBurst({
+          id: Date.now(),
+          x: buttonRect ? buttonRect.left + buttonRect.width / 2 : window.innerWidth / 2,
+          y: buttonRect ? buttonRect.top + buttonRect.height / 2 : window.innerHeight / 2,
+        })
+      }
     } catch (error) {
       setMessage(error.message || 'Something went wrong while saving your workout.')
       setSavePhase('idle')
@@ -470,6 +483,7 @@ function LogWorkoutPage() {
 
             <div className="logworkout-actions">
               <div
+                ref={saveActionRef}
                 className={`save-action${isSaving ? ' is-saving' : ''}${isSaveSuccess ? ' is-success' : ''}`}
               >
                 <button
@@ -505,18 +519,25 @@ function LogWorkoutPage() {
                     </svg>
                   </span>
                 </button>
-                {pbBurst > 0 && (
-                  <span key={pbBurst} className="pb-confetti" aria-hidden="true">
-                    {Array.from({ length: 24 }, (_, index) => (
-                      <i
-                        key={index}
-                        style={{
-                          '--confetti-x': `${Math.cos((index * 15 * Math.PI) / 180) * (66 + (index % 4) * 15)}px`,
-                          '--confetti-y': `${Math.sin((index * 15 * Math.PI) / 180) * (66 + (index % 4) * 15)}px`,
-                          '--confetti-hue': `${index * 47}`,
-                        }}
-                      />
-                    ))}
+                {pbBurst && (
+                  <span key={pbBurst.id} className="pb-confetti" aria-hidden="true">
+                    {Array.from({ length: 48 }, (_, index) => {
+                      const angle = ((index * 137.5) % 360) * Math.PI / 180
+                      const spread = 70 + (index % 6) * 24
+                      return (
+                        <i
+                          key={index}
+                          style={{
+                            '--confetti-origin-x': `${pbBurst.x}px`,
+                            '--confetti-origin-y': `${pbBurst.y}px`,
+                            '--confetti-x': `${Math.cos(angle) * spread}px`,
+                            '--confetti-up': `${-pbBurst.y - 12}px`,
+                            '--confetti-delay': `${(index % 9) * 35}ms`,
+                            '--confetti-hue': `${index * 47}`,
+                          }}
+                        />
+                      )
+                    })}
                   </span>
                 )}
               </div>
@@ -532,6 +553,11 @@ function LogWorkoutPage() {
           >
             <span>{visibleMessage}</span>
             {isSuccess && <img className="proud" src="/proud.png" alt="proud" />}
+          </p>
+        )}
+        {newPersonalBestSaved && (
+          <p className="status-message is-success pb-message" role="status" aria-live="polite">
+            <span>{PB_MESSAGE}</span>
           </p>
         )}
       </div>
