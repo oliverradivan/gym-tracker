@@ -490,6 +490,43 @@
   justify-items: center;
 }
 
+.logworkout-page .pb-confetti {
+  position: absolute;
+  z-index: 5;
+  inset: 50% auto auto 50%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.logworkout-page .pb-confetti i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 8px;
+  height: 12px;
+  border-radius: 2px;
+  background: hsl(var(--confetti-hue), 88%, 58%);
+  animation: pb-confetti-burst 850ms cubic-bezier(.15,.72,.25,1) both;
+}
+
+@keyframes pb-confetti-burst {
+  from {
+    opacity: 1;
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  to {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--confetti-x)), calc(-50% + var(--confetti-y))) rotate(540deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logworkout-page .pb-confetti {
+    display: none;
+  }
+}
+
 /* Colours are spelled out for every state so hover/press never wash out */
 .logworkout-page .primary-btn,
 .logworkout-page .primary-btn:hover,

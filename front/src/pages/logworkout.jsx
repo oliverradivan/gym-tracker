@@ -12,7 +12,7 @@ import {
   getValidCardioDuration,
 } from '../lib/cardioDuration'
 import { sortExercisesByCategory } from '../utils/exerciseSorting'
-import { formatPace } from '../lib/progressSummary'
+import { formatPace, getPaceSecondsPerKm } from '../lib/progressSummary'
 import { getCachedExercises } from '../lib/exerciseCache'
 import CardioDistancePicker from '../components/CardioDistancePicker'
 import { useClickOutside } from '../hooks/useClickOutside'
@@ -53,6 +53,7 @@ function LogWorkoutPage() {
   const [selectOpen, setSelectOpen] = useState(false)
   const [savePhase, setSavePhase] = useState('idle')
   const [successFlashLocationKey, setSuccessFlashLocationKey] = useState(null)
+  const [pbBurst, setPbBurst] = useState(0)
   const dateInputRef = useRef(null)
   const selectRef = useRef(null)
   const navigate = useNavigate()
@@ -213,8 +214,37 @@ function LogWorkoutPage() {
     setMessage('')
     setSavePhase('saving')
     const startedAt = Date.now()
+    let newPersonalBest = false
 
     try {
+      // Compare with this exercise's existing records before the new log is
+      // written, so matching the current PB never triggers a celebration.
+      try {
+        const response = await authFetchRef.current(
+          `/workout-logs?exercise_id=${encodeURIComponent(form.exercise_id)}`,
+          { headers: { Authorization: `Bearer ${session.access_token}` } },
+        )
+        if (response.ok) {
+          const result = await response.json()
+          const logs = Array.isArray(result?.logs) ? result.logs : []
+          if (selectedCategory === EXERCISE_CATEGORIES.CARDIO) {
+            const previousBestPace = logs
+              .map(getPaceSecondsPerKm)
+              .filter((pace) => pace !== null)
+              .reduce((best, pace) => Math.min(best, pace), Infinity)
+            newPersonalBest = durationSeconds / distanceKm < previousBestPace
+          } else {
+            const previousBestVolume = logs.reduce(
+              (best, log) => Math.max(best, (Number(log.weight) || 0) * (Number(log.reps) || 0)),
+              0,
+            )
+            newPersonalBest = Number(form.weight) * Number(form.reps) > previousBestVolume
+          }
+        }
+      } catch (error) {
+        console.error('Failed to check personal best', error)
+      }
+
       // Saves the workout and refreshes the shared store, so Dashboard,
       // History and Progress update straight away.
       const logPayload = {
@@ -243,6 +273,7 @@ function LogWorkoutPage() {
       setMessage(SUCCESS_MESSAGE)
       setSavePhase('success')
       setSuccessFlashLocationKey(location.key)
+      if (newPersonalBest) setPbBurst((current) => current + 1)
     } catch (error) {
       setMessage(error.message || 'Something went wrong while saving your workout.')
       setSavePhase('idle')
@@ -474,6 +505,20 @@ function LogWorkoutPage() {
                     </svg>
                   </span>
                 </button>
+                {pbBurst > 0 && (
+                  <span key={pbBurst} className="pb-confetti" aria-hidden="true">
+                    {Array.from({ length: 24 }, (_, index) => (
+                      <i
+                        key={index}
+                        style={{
+                          '--confetti-x': `${Math.cos((index * 15 * Math.PI) / 180) * (66 + (index % 4) * 15)}px`,
+                          '--confetti-y': `${Math.sin((index * 15 * Math.PI) / 180) * (66 + (index % 4) * 15)}px`,
+                          '--confetti-hue': `${index * 47}`,
+                        }}
+                      />
+                    ))}
+                  </span>
+                )}
               </div>
             </div>
           </fieldset>
